@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>몽글팡 — 말랑말랑 젤리 퍼즐</title>
+<meta name="description" content="5분 말랑 힐링, 젤리 블록 퍼즐 🍮 설치 없이 바로 플레이!">
+<meta property="og:title" content="몽글팡 — 말랑한 두뇌게임">
+<meta property="og:description" content="말랑한 젤리 블록 힐링 퍼즐. 설치 없이 바로 플레이!">
+<meta property="og:type" content="website">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background-color:#FFF8F0;}
+body{font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;-webkit-tap-highlight-color:transparent;}
+@keyframes mgBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes mgBreathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.02)}}
+@keyframes mgBounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-10px) scale(1.06,.94)}65%{transform:translateY(-4px) scale(.98,1.02)}}
+@keyframes mgWiggle{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes mgPop{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes mgPop2{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes mgCellPop{0%{transform:scale(1);opacity:1}35%{transform:scale(1.18,.85);opacity:1}100%{transform:scale(0);opacity:0}}
+@keyframes mgMelt{0%{transform:scale(1);opacity:1}55%{transform:scale(1.12,.55) translateY(5px);opacity:.85}100%{transform:scale(1.2,0) translateY(15px);opacity:0}}
+@keyframes mgDrop{0%{transform:scale(1.25,.75)}55%{transform:scale(.88,1.12)}100%{transform:scale(1)}}
+@keyframes mgGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22) saturate(1.15)}}
+@keyframes mgBubble{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes mgCardIn{0%{transform:translateY(30px) scale(.85) rotate(-3deg);opacity:0}70%{transform:translateY(-6px) scale(1.03) rotate(1deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0)}}
+@keyframes mgSheetIn{0%{transform:translateY(26px) scale(.92);opacity:0}70%{transform:translateY(-4px) scale(1.01);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes mgCrown{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.25)}}
+@keyframes mgFadeIn{0%{opacity:0}100%{opacity:1}}
+@keyframes mgPickup{0%{transform:scale(.5) rotate(-3deg)}62%{transform:scale(1.1) rotate(1.5deg)}100%{transform:scale(1) rotate(0deg)}}
+@keyframes mgSway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+@keyframes mgLand{0%{transform:translateY(-12px) scale(1.15)}45%{transform:translateY(1px) scale(1.24,.72)}72%{transform:translateY(0) scale(.92,1.06)}100%{transform:scale(1)}}
+@keyframes mgJiggle{0%,100%{transform:scale(1)}35%{transform:scale(1.08,.93)}70%{transform:scale(.96,1.04)}}
+@keyframes mgGhostIn{0%{transform:scale(.55);opacity:0}100%{transform:scale(1);opacity:.65}}
+@keyframes mgGhostPulse{0%,100%{opacity:.6}50%{opacity:.85}}
+@keyframes mgSink{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(16px) scale(.92,.7);opacity:0}}
+@keyframes mgLonely{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.93);opacity:.68}}
+@keyframes mgPulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes mgGiftBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes mgDoze{0%,100%{transform:rotate(0deg) translateY(0)}50%{transform:rotate(3deg) translateY(2px)}}
+@keyframes mgZz{0%{transform:translateY(0);opacity:0}25%{opacity:.9}100%{transform:translateY(-16px);opacity:0}}
+</style>
+</helmet>
+<div ref="{{ rootRef }}" data-screen-label="몽글팡" style="height:100dvh;overflow:hidden;background-color:var(--mg-bg,#FFF8F0);background-image:radial-gradient(var(--mg-dot,#F3E4D3) 1.4px,transparent 1.4px);background-size:24px 24px;display:flex;justify-content:center;color:#6B5B52;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background-color .5s;">
+  <div style="width:100%;max-width:420px;padding-top:max(12px, env(safe-area-inset-top));padding-bottom:max(16px, env(safe-area-inset-bottom));padding-left:20px;padding-right:20px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;height:100%;">
+
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:5px;background:var(--mg-board,#FFFFFF);border-radius:999px;padding:7px 11px;box-shadow:0 3px 10px rgba(160,120,90,.10);font-weight:800;font-size:13px;white-space:nowrap;">
+        <span style="{{ crownStyle }}">{{ headPillIcon }}</span><span>{{ headPillText }}</span>
+      </div>
+      <div style="flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <div key="{{ scorePopKey }}" style="{{ scoreStyle }}">{{ scoreText }}</div>
+        <sc-if value="{{ showRecordBar }}" hint-placeholder-val="{{ false }}">
+          <div style="width:88px;height:4px;border-radius:99px;background:var(--mg-empty,#F6EEE5);overflow:hidden;">
+            <div style="{{ recordBarStyle }}"></div>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button onClick="{{ onReset }}" style="width:31px;height:31px;border:none;border-radius:999px;background:var(--mg-board,#FFFFFF);box-shadow:0 3px 10px rgba(160,120,90,.10);font-size:14px;cursor:pointer;color:#8A776C;font-weight:900;transition:transform .25s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;justify-content:center;touch-action:manipulation;padding:0;" style-active="transform:scale(.85)">{{ resetIcon }}</button>
+        <button onClick="{{ onCalm }}" style="{{ calmBtnStyle }}" style-active="transform:scale(.85)">🌙</button>
+        <button onClick="{{ onMute }}" style="width:31px;height:31px;border:none;border-radius:999px;background:var(--mg-board,#FFFFFF);box-shadow:0 3px 10px rgba(160,120,90,.10);font-size:13px;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;justify-content:center;touch-action:manipulation;padding:0;" style-active="transform:scale(.85)">{{ muteIcon }}</button>
+        <button onClick="{{ onTheme }}" style="width:31px;height:31px;border:none;border-radius:999px;background:var(--mg-board,#FFFFFF);box-shadow:0 3px 10px rgba(160,120,90,.10);font-size:13px;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;justify-content:center;touch-action:manipulation;padding:0;" style-active="transform:scale(.85)">🎨</button>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:flex-end;gap:10px;min-height:74px;padding:0 2px;">
+      <div ref="{{ mochiRef }}" onPointerDown="{{ onMochiTap }}" style="{{ mochiBodyStyle }}">
+        <sc-if value="{{ mochiCrown }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:20px;animation:mgCrown .8s infinite;">👑</div>
+        </sc-if>
+        <div style="position:absolute;top:-9px;left:9px;width:17px;height:17px;background:#FFF3E4;border-radius:60% 40% 0 55%;transform:rotate(-12deg);box-shadow:inset -2px -2px 0 rgba(230,190,160,.35);"></div>
+        <div style="position:absolute;top:-9px;right:9px;width:17px;height:17px;background:#FFF3E4;border-radius:40% 60% 55% 0;transform:rotate(12deg);box-shadow:inset 2px -2px 0 rgba(230,190,160,.35);"></div>
+        <sc-if value="{{ nightCap }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:-15px;right:3px;width:22px;height:15px;background:linear-gradient(135deg,#C3B2F7,#A18AE8);border-radius:70% 30% 45% 45%;transform:rotate(16deg);box-shadow:inset 0 -2px 3px rgba(120,90,180,.25);"></div>
+          <div style="position:absolute;top:-19px;right:0px;width:8px;height:8px;background:#FFF3E4;border-radius:50%;box-shadow:0 1px 2px rgba(160,120,90,.3);"></div>
+        </sc-if>
+        <div style="{{ blinkWrapL }}"><div style="{{ eyeStyle }}"></div></div>
+        <div style="{{ blinkWrapR }}"><div style="{{ eyeStyle }}"></div></div>
+        <sc-if value="{{ dozing }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:-13px;right:-9px;font-size:12px;animation:mgZz 1.8s ease-out infinite;">💤</div>
+        </sc-if>
+        <div style="{{ mouthStyle }}"></div>
+        <div style="position:absolute;top:33px;left:6px;width:11px;height:6px;background:#FFC7D6;border-radius:999px;opacity:.85;"></div>
+        <div style="position:absolute;top:33px;right:6px;width:11px;height:6px;background:#FFC7D6;border-radius:999px;opacity:.85;"></div>
+        <sc-if value="{{ isWorried }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:2px;right:-4px;width:8px;height:11px;background:#A5D8FF;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;animation:mgWiggle .7s infinite;"></div>
+        </sc-if>
+      </div>
+      <div key="{{ bubbleKey }}" onPointerDown="{{ onBubbleTap }}" style="background:var(--mg-board,#FFFFFF);border-radius:16px 16px 16px 4px;padding:8px 13px;box-shadow:0 3px 12px rgba(160,120,90,.12);font-size:13.5px;font-weight:700;line-height:1.35;animation:mgBubble .4s cubic-bezier(.34,1.56,.64,1);margin-bottom:12px;max-width:262px;transition:background-color .5s;cursor:pointer;touch-action:manipulation;">{{ bubble }}</div>
+    </div>
+
+    <div ref="{{ boardWrapRef }}" style="position:relative;align-self:center;width:100%;max-width:min(100%, calc(100dvh - 295px));background:var(--mg-board,#FFFFFF);border-radius:26px;padding:10px;box-sizing:border-box;box-shadow:0 10px 30px rgba(160,120,90,.14), 0 2px 6px rgba(160,120,90,.08);transition:box-shadow .45s, background-color .5s;">
+      <sc-if value="{{ comboShow }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;">
+          <div key="{{ comboKey }}" style="{{ comboBadgeStyle }}"><span>{{ comboBadge }}</span><span style="font-size:11px;letter-spacing:2px;opacity:.95;">{{ heartsText }}</span></div>
+        </div>
+      </sc-if>
+      <div ref="{{ boardRef }}" style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;touch-action:none;">
+        <sc-for list="{{ cells }}" as="c" hint-placeholder-count="64">
+          <div style="{{ c.st }}"><div style="{{ c.hi }}"></div></div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div ref="{{ trayRef }}" style="display:flex;gap:6px;background:var(--mg-board,#FFFFFF);border-radius:22px;padding:8px 6px;box-shadow:0 8px 24px rgba(160,120,90,.12);min-height:104px;touch-action:none;-webkit-touch-callout:none;transition:background-color .5s;">
+      <sc-for list="{{ tray }}" as="p" hint-placeholder-count="3">
+        <div onPointerDown="{{ p.onDown }}" style="flex:1;display:flex;align-items:center;justify-content:center;min-height:104px;touch-action:none;border-radius:16px;">
+          <sc-if value="{{ p.exists }}" hint-placeholder-val="{{ false }}">
+            <div style="{{ p.boxStyle }}">
+              <sc-for list="{{ p.cells }}" as="pc">
+                <div style="{{ pc.st }}"><div style="{{ pc.hi }}"></div></div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{ dragging }}" hint-placeholder-val="{{ false }}">
+    <div ref="{{ dragRef }}" style="position:fixed;left:0;top:0;z-index:60;pointer-events:none;will-change:transform;filter:drop-shadow(0 14px 16px rgba(160,120,90,.3));">
+      <div style="{{ dragBoxStyle }}">
+        <sc-for list="{{ dragCells }}" as="dc">
+          <div style="{{ dc.st }}"><div style="{{ dc.hi }}"></div></div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <div ref="{{ fxRef }}" style="position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden;will-change:transform;"></div>
+
+  <sc-if value="{{ notStarted }}" hint-placeholder-val="{{ true }}">
+    <div data-screen-label="시작 화면" style="position:fixed;inset:0;z-index:90;background:var(--mg-ov,rgba(255,248,240,.9));backdrop-filter:blur(10px);display:flex;overflow-y:auto;animation:mgFadeIn .3s;">
+      <div style="margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px;padding:28px 24px;animation:mgCardIn .6s cubic-bezier(.34,1.56,.64,1);width:100%;max-width:340px;box-sizing:border-box;">
+        <div style="position:relative;width:86px;height:71px;background:#FFF3E4;border-radius:48% 48% 46% 46%;box-shadow:inset 0 -9px 0 rgba(230,190,160,.28), 0 8px 20px rgba(160,120,90,.15);animation:mgBreathe 3s ease-in-out infinite;">
+          <sc-if value="{{ nightCap }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;top:-18px;right:6px;width:27px;height:18px;background:linear-gradient(135deg,#C3B2F7,#A18AE8);border-radius:70% 30% 45% 45%;transform:rotate(16deg);box-shadow:inset 0 -2px 3px rgba(120,90,180,.25);"></div>
+            <div style="position:absolute;top:-23px;right:2px;width:10px;height:10px;background:#FFF3E4;border-radius:50%;box-shadow:0 1px 2px rgba(160,120,90,.3);"></div>
+          </sc-if>
+          <div style="position:absolute;top:-11px;left:11px;width:20px;height:20px;background:#FFF3E4;border-radius:60% 40% 0 55%;transform:rotate(-12deg);"></div>
+          <div style="position:absolute;top:-11px;right:11px;width:20px;height:20px;background:#FFF3E4;border-radius:40% 60% 55% 0;transform:rotate(12deg);"></div>
+          <div style="position:absolute;top:28px;left:21px;width:9px;height:9px;background:#6B5B52;border-radius:50%;animation:mgBlink 4s infinite;"></div>
+          <div style="position:absolute;top:28px;right:21px;width:9px;height:9px;background:#6B5B52;border-radius:50%;animation:mgBlink 4s infinite;"></div>
+          <div style="position:absolute;top:40px;left:50%;transform:translateX(-50%);width:9px;height:5px;border-bottom:2.5px solid #6B5B52;border-radius:0 0 60% 60%;"></div>
+          <div style="position:absolute;top:39px;left:9px;width:13px;height:7px;background:#FFC7D6;border-radius:999px;"></div>
+          <div style="position:absolute;top:39px;right:9px;width:13px;height:7px;background:#FFC7D6;border-radius:999px;"></div>
+        </div>
+        <div style="font-size:38px;font-weight:900;letter-spacing:-1px;color:#6B5B52;line-height:1;">몽글팡</div>
+        <div style="font-size:15px;font-weight:700;color:#8A776C;max-width:280px;text-wrap:pretty;">{{ greetLine }}</div>
+
+        <div style="display:flex;flex-direction:column;gap:7px;width:100%;">
+          <button onClick="{{ openDaily }}" style="display:flex;align-items:center;gap:8px;border:none;cursor:pointer;background:var(--mg-board,#FFFFFF);border-radius:16px;padding:12px 14px;box-shadow:0 4px 12px rgba(160,120,90,.10);font-family:inherit;color:#6B5B52;text-align:left;touch-action:manipulation;transition:transform .25s cubic-bezier(.34,1.56,.64,1);" style-active="transform:scale(.97)">
+            <span style="font-size:17px;">🍮</span>
+            <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;">
+              <span style="font-size:13.5px;font-weight:900;">오늘의 몽글</span>
+              <span style="font-size:11px;font-weight:700;color:#B3A195;">{{ dailyWidgetSub }}</span>
+            </span>
+            <span style="{{ dailyWidgetBadgeStyle }}">{{ dailyWidgetBadge }}</span>
+            <span style="color:#C4B5A9;font-weight:900;">›</span>
+          </button>
+          <button onClick="{{ openStreak }}" style="display:flex;align-items:center;gap:8px;border:none;cursor:pointer;background:var(--mg-board,#FFFFFF);border-radius:16px;padding:12px 14px;box-shadow:0 4px 12px rgba(160,120,90,.10);font-family:inherit;color:#6B5B52;text-align:left;touch-action:manipulation;transition:transform .25s cubic-bezier(.34,1.56,.64,1);" style-active="transform:scale(.97)">
+            <span style="font-size:17px;">💗</span>
+            <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;">
+              <span style="font-size:13.5px;font-weight:900;">{{ streakWidgetTitle }}</span>
+              <span style="font-size:11px;font-weight:700;color:#B3A195;">{{ streakWidgetSub }}</span>
+            </span>
+            <span style="color:#C4B5A9;font-weight:900;">›</span>
+          </button>
+          <button onClick="{{ openCard }}" style="display:flex;align-items:center;gap:8px;border:none;cursor:pointer;background:var(--mg-board,#FFFFFF);border-radius:16px;padding:12px 14px;box-shadow:0 4px 12px rgba(160,120,90,.10);font-family:inherit;color:#6B5B52;text-align:left;touch-action:manipulation;transition:transform .25s cubic-bezier(.34,1.56,.64,1);" style-active="transform:scale(.97)">
+            <span style="font-size:17px;">🍬</span>
+            <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;">
+              <span style="font-size:13.5px;font-weight:900;">스탬프 카드 · 별사탕 {{ candyText }}</span>
+              <span style="font-size:11px;font-weight:700;color:#B3A195;">{{ cardWidgetSub }}</span>
+            </span>
+            <sc-if value="{{ cardWidgetGift }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:15px;display:inline-block;animation:mgGiftBob 1.2s ease-in-out infinite;">🎁</span>
+            </sc-if>
+            <span style="color:#C4B5A9;font-weight:900;">›</span>
+          </button>
+        </div>
+
+        <sc-if value="{{ hasSave }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;">
+            <button onClick="{{ onResume }}" style="border:none;cursor:pointer;background:linear-gradient(135deg,#FFA8C5,#FFB9A8);color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:900;padding:14px 40px;border-radius:999px;box-shadow:0 8px 20px rgba(255,168,197,.5), inset 0 2px 3px rgba(255,255,255,.5);transition:transform .3s cubic-bezier(.34,1.56,.64,1);text-shadow:0 1px 2px rgba(200,120,120,.3);white-space:nowrap;touch-action:manipulation;" style-active="transform:scale(.92)" style-hover="transform:scale(1.05)">이어서 하기 ✦ <span style="font-size:13px;font-weight:800;opacity:.9;">{{ saveScoreText }}점</span></button>
+            <button onClick="{{ onStart }}" style="border:none;cursor:pointer;background:#FFFFFF;color:#8A776C;font-family:inherit;font-size:13.5px;font-weight:800;padding:10px 24px;border-radius:999px;box-shadow:0 4px 12px rgba(160,120,90,.15);transition:transform .3s cubic-bezier(.34,1.56,.64,1);touch-action:manipulation;" style-active="transform:scale(.92)">처음부터 다시</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ noSave }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ onStart }}" style="border:none;cursor:pointer;background:linear-gradient(135deg,#FFA8C5,#FFB9A8);color:#FFFFFF;font-family:inherit;font-size:18px;font-weight:900;padding:15px 48px;border-radius:999px;box-shadow:0 8px 20px rgba(255,168,197,.5), inset 0 2px 3px rgba(255,255,255,.5);transition:transform .3s cubic-bezier(.34,1.56,.64,1);text-shadow:0 1px 2px rgba(200,120,120,.3);white-space:nowrap;touch-action:manipulation;" style-active="transform:scale(.92)" style-hover="transform:scale(1.05)">말랑하게 시작 ✦</button>
+        </sc-if>
+        <sc-if value="{{ hasBest }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:12px;font-weight:700;color:#B3A195;">👑 최고 기록 {{ bestText }}점</div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ over }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="오늘의 몽글 기록" style="position:fixed;inset:0;z-index:90;background:rgba(107,91,82,.32);backdrop-filter:blur(8px);display:flex;overflow-y:auto;animation:mgFadeIn .35s;">
+      <div style="margin:auto;display:flex;flex-direction:column;align-items:center;gap:11px;animation:mgCardIn .65s cubic-bezier(.34,1.56,.64,1);padding:24px 20px;">
+        <div style="font-size:18px;font-weight:900;color:#FFF8F0;text-shadow:0 1px 4px rgba(80,60,50,.35);letter-spacing:-.3px;">{{ overTitle }}</div>
+        <div style="display:flex;align-items:center;gap:7px;">
+          <sc-if value="{{ frameArrows }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ onFramePrev }}" style="width:26px;height:26px;border:none;border-radius:999px;background:rgba(255,255,255,.25);color:#FFF8F0;font-size:13px;font-weight:900;cursor:pointer;touch-action:manipulation;padding:0;">‹</button>
+          </sc-if>
+          <div style="font-size:11px;font-weight:800;color:#FFF8F0;background:rgba(255,255,255,.22);padding:5px 12px;border-radius:999px;text-shadow:0 1px 2px rgba(80,60,50,.25);">{{ frameChipText }}</div>
+          <sc-if value="{{ frameArrows }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ onFrameNext }}" style="width:26px;height:26px;border:none;border-radius:999px;background:rgba(255,255,255,.25);color:#FFF8F0;font-size:13px;font-weight:900;cursor:pointer;touch-action:manipulation;padding:0;">›</button>
+          </sc-if>
+        </div>
+        <div style="position:relative;background:#FFFFFF;border-radius:18px;padding:14px 14px 18px;box-shadow:0 20px 50px rgba(80,60,50,.3);width:234px;transform:rotate(-1.5deg);">
+          <div style="{{ resultFrameStyle }}">
+            <sc-if value="{{ moodStampShow }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(160,120,90,.2);display:flex;align-items:center;justify-content:center;font-size:17px;">{{ moodStampEmoji }}</div>
+            </sc-if>
+            <sc-if value="{{ scoreCardShow }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ newRecord }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size:26px;animation:mgCrown 1s infinite;">👑</div>
+              </sc-if>
+              <div style="font-size:12px;font-weight:800;color:#B3A195;letter-spacing:2px;">SCORE</div>
+              <div ref="{{ overScoreRef }}" style="font-size:46px;font-weight:900;letter-spacing:-1px;line-height:1;color:#6B5B52;">{{ scoreText }}</div>
+              <div style="font-size:12.5px;font-weight:900;color:#F27FA8;text-wrap:pretty;line-height:1.4;">{{ tierCopy }}</div>
+              <div style="display:flex;gap:10px;font-size:11px;font-weight:800;color:#8A776C;">
+                <span>🔥 최고 콤보 ×{{ maxComboText }}</span>
+                <span>🍬 줄 {{ linesText }}개</span>
+              </div>
+              <div style="position:relative;width:52px;height:43px;background:#FFF3E4;border-radius:48%;margin-top:2px;box-shadow:inset 0 -5px 0 rgba(230,190,160,.28);">
+                <div style="position:absolute;top:-6px;left:7px;width:12px;height:12px;background:#FFF3E4;border-radius:60% 40% 0 55%;transform:rotate(-12deg);"></div>
+                <div style="position:absolute;top:-6px;right:7px;width:12px;height:12px;background:#FFF3E4;border-radius:40% 60% 55% 0;transform:rotate(12deg);"></div>
+                <div style="position:absolute;top:14px;left:13px;"><div style="{{ ovEyeStyle }}"></div></div>
+                <div style="position:absolute;top:14px;right:13px;"><div style="{{ ovEyeStyle }}"></div></div>
+                <div style="{{ ovMouthStyle }}"></div>
+                <div style="position:absolute;top:23px;left:6px;width:8px;height:4px;background:#FFC7D6;border-radius:999px;"></div>
+                <div style="position:absolute;top:23px;right:6px;width:8px;height:4px;background:#FFC7D6;border-radius:999px;"></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ moodCardOn }}" hint-placeholder-val="{{ false }}">
+              <div style="position:relative;width:78px;height:65px;background:#FFF3E4;border-radius:48% 48% 46% 46%;margin:16px 0 4px;box-shadow:inset 0 -8px 0 rgba(230,190,160,.28);">
+                <div style="position:absolute;top:-10px;left:10px;width:18px;height:18px;background:#FFF3E4;border-radius:60% 40% 0 55%;transform:rotate(-12deg);"></div>
+                <div style="position:absolute;top:-10px;right:10px;width:18px;height:18px;background:#FFF3E4;border-radius:40% 60% 55% 0;transform:rotate(12deg);"></div>
+                <div style="position:absolute;top:24px;left:17px;width:8px;height:4px;border-bottom:2.5px solid #6B5B52;border-radius:0 0 60% 60%;"></div>
+                <div style="position:absolute;top:24px;right:17px;width:8px;height:4px;border-bottom:2.5px solid #6B5B52;border-radius:0 0 60% 60%;"></div>
+                <div style="position:absolute;top:33px;left:50%;transform:translateX(-50%);width:9px;height:5px;border-bottom:2.5px solid #6B5B52;border-radius:0 0 60% 60%;"></div>
+                <div style="position:absolute;top:31px;left:8px;width:13px;height:7px;background:#FFC7D6;border-radius:999px;"></div>
+                <div style="position:absolute;top:31px;right:8px;width:13px;height:7px;background:#FFC7D6;border-radius:999px;"></div>
+              </div>
+              <div style="font-size:11px;font-weight:800;color:#B3A195;letter-spacing:2px;">오늘의 한마디</div>
+              <div style="font-size:14.5px;font-weight:900;color:#6B5B52;line-height:1.5;text-wrap:pretty;padding:0 4px 10px;">{{ moodLineText }}</div>
+            </sc-if>
+          </div>
+          <div style="text-align:center;margin-top:12px;display:flex;flex-direction:column;gap:3px;">
+            <sc-if value="{{ overStampShow }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:11.5px;font-weight:800;color:#F27FA8;">{{ overStampLine }}</div>
+            </sc-if>
+            <div style="font-size:11px;font-weight:700;color:#C4B5A9;">{{ resultDate }} · 몽글팡 🐱</div>
+          </div>
+          <sc-if value="{{ cardImgShow }}" hint-placeholder-val="{{ false }}">
+            <img ref="{{ cardImgRef }}" alt="몽글팡 결과 카드" style="position:absolute;inset:0;width:100%;height:100%;opacity:.012;-webkit-touch-callout:default;">
+          </sc-if>
+        </div>
+        <button onClick="{{ onToggleMoodCard }}" style="{{ moodToggleStyle }}" style-active="transform:scale(.93)">{{ moodToggleLabel }}</button>
+        <div style="font-size:10.5px;font-weight:700;color:#FFF8F0;opacity:.85;text-shadow:0 1px 3px rgba(80,60,50,.3);">카드를 꾹 누르면 이미지로 저장할 수 있어요</div>
+        <div style="font-size:15px;font-weight:800;color:#FFF8F0;text-shadow:0 1px 4px rgba(80,60,50,.3);">{{ overCta }}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button onClick="{{ onShareFeed }}" style="border:none;cursor:pointer;background:#FFFFFF;color:#6B5B52;font-family:inherit;font-size:14px;font-weight:800;padding:12px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(80,60,50,.25);transition:transform .3s cubic-bezier(.34,1.56,.64,1);touch-action:manipulation;" style-active="transform:scale(.92)">📸 카드 공유</button>
+          <button onClick="{{ onShareStory }}" style="border:none;cursor:pointer;background:#FFFFFF;color:#6B5B52;font-family:inherit;font-size:14px;font-weight:800;padding:12px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(80,60,50,.25);transition:transform .3s cubic-bezier(.34,1.56,.64,1);touch-action:manipulation;" style-active="transform:scale(.92)">🎞️ 스토리</button>
+          <button onClick="{{ onRetry }}" style="{{ retryBtnStyle }}" style-active="transform:scale(.92)">{{ retryLabel }}</button>
+        </div>
+        <button onClick="{{ onHome }}" style="border:none;cursor:pointer;background:transparent;color:#FFF8F0;font-family:inherit;font-size:13px;font-weight:800;padding:8px 14px;opacity:.85;text-shadow:0 1px 3px rgba(80,60,50,.3);touch-action:manipulation;">🏠 처음 화면으로</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ rescueShow }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="모찌의 구원" style="position:fixed;inset:0;z-index:93;background:rgba(107,91,82,.30);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;animation:mgFadeIn .3s;padding:24px;">
+      <div style="background:#FFFFFF;border-radius:24px;padding:24px 20px 20px;max-width:295px;width:100%;box-shadow:0 20px 50px rgba(80,60,50,.3);display:flex;flex-direction:column;align-items:center;gap:12px;animation:mgSheetIn .45s cubic-bezier(.34,1.56,.64,1);box-sizing:border-box;">
+        <div style="position:relative;width:64px;height:54px;background:#FFF3E4;border-radius:48% 48% 46% 46%;box-shadow:inset 0 -7px 0 rgba(230,190,160,.28);animation:mgBounce 1s cubic-bezier(.34,1.56,.64,1) infinite;">
+          <div style="position:absolute;top:-9px;left:9px;width:17px;height:17px;background:#FFF3E4;border-radius:60% 40% 0 55%;transform:rotate(-12deg);"></div>
+          <div style="position:absolute;top:-9px;right:9px;width:17px;height:17px;background:#FFF3E4;border-radius:40% 60% 55% 0;transform:rotate(12deg);"></div>
+          <div style="position:absolute;top:22px;left:14px;width:8px;height:8px;background:#6B5B52;border-radius:50%;"></div>
+          <div style="position:absolute;top:22px;right:14px;width:8px;height:8px;background:#6B5B52;border-radius:50%;"></div>
+          <div style="position:absolute;top:34px;left:50%;transform:translateX(-50%);width:9px;height:5px;border-bottom:2.5px solid #6B5B52;border-radius:0 0 60% 60%;"></div>
+          <div style="position:absolute;top:32px;left:6px;width:11px;height:6px;background:#FFC7D6;border-radius:999px;"></div>
+          <div style="position:absolute;top:32px;right:6px;width:11px;height:6px;background:#FFC7D6;border-radius:999px;"></div>
+        </div>
+        <div style="font-size:19px;font-weight:900;color:#6B5B52;">한 입 도와줄까요?</div>
+        <div style="font-size:13px;font-weight:700;color:#8A776C;text-align:center;line-height:1.5;">모찌가 꽉 찬 줄을 살짝 먹어줄게요.<br>오늘 딱 한 번이에요 🍰</div>
+        <button onClick="{{ onRescueYes }}" style="width:100%;border:none;cursor:pointer;background:linear-gradient(135deg,#FFA8C5,#FFB9A8);color:#FFFFFF;font-family:inherit;font-size:16px;font-weight:900;padding:14px 0;border-radius:999px;box-shadow:0 6px 16px rgba(255,168,197,.5);transition:transform .3s cubic-bezier(.34,1.56,.64,1);text-shadow:0 1px 2px rgba(200,120,120,.3);touch-action:manipulation;" style-active="transform:scale(.95)">네, 부탁해요 🍰</button>
+        <button onClick="{{ onRescueNo }}" style="width:100%;border:none;cursor:pointer;background:#FBF6EF;color:#8A776C;font-family:inherit;font-size:14px;font-weight:800;padding:12px 0;border-radius:999px;transition:transform .3s cubic-bezier(.34,1.56,.64,1);touch-action:manipulation;" style-active="transform:scale(.95)">괜찮아요, 여기까지</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ sheetShow }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ onSheetBackdrop }}" style="position:fixed;inset:0;z-index:95;background:rgba(107,91,82,.28);backdrop-filter:blur(6px);display:flex;overflow-y:auto;animation:mgFadeIn .25s;">
+      <div style="margin:auto;background:#FFFFFF;border-radius:24px;padding:20px 18px;max-width:330px;width:calc(100% - 48px);box-shadow:0 20px 50px rgba(80,60,50,.3);display:flex;flex-direction:column;gap:12px;animation:mgSheetIn .4s cubic-bezier(.34,1.56,.64,1);box-sizing:border-box;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="flex:1;font-size:17px;font-weight:900;color:#6B5B52;">{{ sheetTitle }}</div>
+          <button onClick="{{ onSheetClose }}" style="width:30px;height:30px;border:none;border-radius:999px;background:#FBF6EF;color:#8A776C;font-size:13px;font-weight:900;cursor:pointer;touch-action:manipulation;padding:0;">✕</button>
+        </div>
+
+        <sc-if value="{{ sheetDaily }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px;font-weight:700;color:#8A776C;line-height:1.5;">매일 모두에게 똑같은 조각 30개가 와요.<br>오늘의 손끝을 시험해봐요!</div>
+          <div style="background:#FBF6EF;border-radius:14px;padding:11px 13px;font-size:13px;font-weight:800;color:#6B5B52;">{{ dailyStatusLine }}</div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div style="font-size:12px;font-weight:800;color:#B3A195;">{{ calTitle }}</div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
+              <sc-for list="{{ calCells }}" as="cc" hint-placeholder-count="35">
+                <div style="{{ cc.st }}">{{ cc.d }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <button onClick="{{ onDailyPlay }}" style="border:none;cursor:pointer;background:linear-gradient(135deg,#FFA8C5,#FFB9A8);color:#FFFFFF;font-family:inherit;font-size:15.5px;font-weight:900;padding:13px 0;border-radius:999px;box-shadow:0 6px 16px rgba(255,168,197,.5);transition:transform .3s cubic-bezier(.34,1.56,.64,1);text-shadow:0 1px 2px rgba(200,120,120,.3);touch-action:manipulation;" style-active="transform:scale(.95)">{{ dailyCta }}</button>
+        </sc-if>
+
+        <sc-if value="{{ sheetStreak }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center;display:flex;flex-direction:column;gap:4px;padding:6px 0 2px;">
+            <div style="font-size:30px;font-weight:900;color:#F27FA8;letter-spacing:-1px;">{{ streakBig }}</div>
+            <div style="font-size:12.5px;font-weight:700;color:#8A776C;">하루에 한 줄만 지우면 이어져요</div>
+          </div>
+          <div style="background:#FBF6EF;border-radius:14px;padding:11px 13px;font-size:13px;font-weight:800;color:#6B5B52;">{{ streakTodayLine }}</div>
+          <div style="background:#FBF6EF;border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:3px;">
+            <div style="font-size:13px;font-weight:800;color:#6B5B52;">모찌 이불 {{ blanketCount }}/2 🛏️</div>
+            <div style="font-size:11.5px;font-weight:700;color:#B3A195;line-height:1.5;">7일마다 이불을 하나 받아요. 하루 빼먹으면 모찌가 대신 이불을 덮고 자요 — 스트릭은 그대로!</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ sheetCard }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <sc-for list="{{ missionRows }}" as="mr" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:10px;background:#FBF6EF;border-radius:14px;padding:10px 12px;">
+                <div style="{{ mr.dotStyle }}">{{ mr.dotIcon }}</div>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;">
+                  <div style="font-size:12.5px;font-weight:800;color:#6B5B52;">{{ mr.label }}</div>
+                  <div style="font-size:11px;font-weight:700;color:#B3A195;">{{ mr.sub }}</div>
+                </div>
+                <sc-if value="{{ mr.showSwap }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ mr.onSwap }}" style="width:28px;height:28px;border:none;border-radius:999px;background:#FFFFFF;color:#8A776C;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 2px 6px rgba(160,120,90,.12);touch-action:manipulation;padding:0;">↻</button>
+                </sc-if>
+                <sc-if value="{{ mr.showClaim }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ mr.onClaim }}" style="border:none;border-radius:999px;background:linear-gradient(135deg,#FFA8C5,#FFD98E);color:#FFFFFF;font-family:inherit;font-size:12px;font-weight:900;padding:8px 11px;cursor:pointer;box-shadow:0 3px 8px rgba(255,168,197,.4);animation:mgGiftBob 1.2s ease-in-out infinite;touch-action:manipulation;white-space:nowrap;">🎁 +15</button>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:#C4B5A9;text-align:center;">미션 바꾸기 ↻ 는 하루 한 번이에요</div>
+          <div style="background:#FBF6EF;border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;">
+              <div style="flex:1;font-size:13px;font-weight:800;color:#6B5B52;">{{ giftLine }}</div>
+              <div style="font-size:12px;font-weight:900;color:#F27FA8;">🍬 {{ candyText }}</div>
+            </div>
+            <div style="height:6px;border-radius:99px;background:#EFE5D8;overflow:hidden;">
+              <div style="{{ giftBarStyle }}"></div>
+            </div>
+            <sc-if value="{{ giftReadyShow }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ onOpenGift }}" style="border:none;cursor:pointer;background:linear-gradient(135deg,#FFD98E,#FFA8C5);color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:900;padding:11px 0;border-radius:999px;box-shadow:0 5px 14px rgba(255,194,77,.45);animation:mgGiftBob 1.2s ease-in-out infinite;text-shadow:0 1px 2px rgba(180,110,90,.3);touch-action:manipulation;" style-active="transform:scale(.95)">🎁 선물 열기 {{ giftReadyCountText }}</button>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ sheetNotice }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0;">
+            <div style="font-size:34px;">{{ noticeEmoji }}</div>
+            <div style="font-size:14px;font-weight:800;color:#6B5B52;line-height:1.55;text-wrap:pretty;">{{ noticeBody }}</div>
+            <button onClick="{{ onNoticeBtn }}" style="border:none;cursor:pointer;background:linear-gradient(135deg,#FFA8C5,#FFB9A8);color:#FFFFFF;font-family:inherit;font-size:14.5px;font-weight:900;padding:12px 30px;border-radius:999px;box-shadow:0 6px 16px rgba(255,168,197,.5);transition:transform .3s cubic-bezier(.34,1.56,.64,1);text-shadow:0 1px 2px rgba(200,120,120,.3);touch-action:manipulation;" style-active="transform:scale(.95)">{{ noticeBtn }}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ sheetMood }}" hint-placeholder-val="{{ false }}">
+          <div style="text-align:center;font-size:13px;font-weight:700;color:#8A776C;line-height:1.5;">모찌가 살짝 궁금했어요.<br>안 골라도 정말 괜찮아요!</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <sc-for list="{{ moodBtns }}" as="mb" hint-placeholder-count="4">
+              <button onClick="{{ mb.onPick }}" style="display:flex;flex-direction:column;align-items:center;gap:5px;border:none;cursor:pointer;background:#FBF6EF;border-radius:16px;padding:14px 8px;font-family:inherit;touch-action:manipulation;transition:transform .25s cubic-bezier(.34,1.56,.64,1);" style-active="transform:scale(.94)">
+                <span style="font-size:26px;">{{ mb.emoji }}</span>
+                <span style="font-size:12px;font-weight:800;color:#6B5B52;">{{ mb.label }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <button onClick="{{ onMoodSkip }}" style="border:none;background:transparent;color:#C4B5A9;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:4px;touch-action:manipulation;">그냥 넘어갈래요</button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:420,&quot;height&quot;:880},&quot;haptics&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;게임 설정&quot;},&quot;comboFx&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.5,&quot;max&quot;:2,&quot;step&quot;:0.25,&quot;unit&quot;:&quot;x&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;게임 설정&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.COLORS = {
+      pink:    { m: '#FFA8C5', l: '#FFCADC', d: '#F27FA8' },
+      lav:     { m: '#C3B2F7', l: '#DCD2FB', d: '#A18AE8' },
+      mint:    { m: '#9DE6C9', l: '#C2F2DE', d: '#6FCFA6' },
+      butter:  { m: '#FFD98E', l: '#FFE9BC', d: '#F5BE5E' },
+      soda:    { m: '#A5D8FF', l: '#CBE9FF', d: '#77BDF2' }
+    };
+    this.THEMES = {
+      cream:    { bg: '#FFF8F0', dot: '#F3E4D3', board: '#FFFFFF', empty: '#F6EEE5', ov: 'rgba(255,248,240,.9)' },
+      lavender: { bg: '#F1ECFA', dot: '#E0D6F2', board: '#FFFFFF', empty: '#EFE9F9', ov: 'rgba(241,236,250,.9)' },
+      mint:     { bg: '#EAF8F1', dot: '#D6EEE2', board: '#FFFFFF', empty: '#E9F5EE', ov: 'rgba(234,248,241,.9)' }
+    };
+    this.THEME_ORDER = ['cream', 'lavender', 'mint'];
+    const S = (cells, wgt) => {
+      let w = 0, h = 0;
+      cells.forEach(([x, y]) => { w = Math.max(w, x + 1); h = Math.max(h, y + 1); });
+      return { cells, w, h, wgt: wgt || 1 };
+    };
+    this.normShape = S;
+    this.SHAPES = [
+      S([[0,0]], 1.2),
+      S([[0,0],[1,0]], 1.4), S([[0,0],[0,1]], 1.4),
+      S([[0,0],[1,0],[2,0]], 1.4), S([[0,0],[0,1],[0,2]], 1.4),
+      S([[0,0],[1,0],[0,1]], 1), S([[0,0],[1,0],[1,1]], 1), S([[0,0],[0,1],[1,1]], 1), S([[1,0],[0,1],[1,1]], 1),
+      S([[0,0],[1,0],[2,0],[3,0]], 1), S([[0,0],[0,1],[0,2],[0,3]], 1),
+      S([[0,0],[1,0],[2,0],[3,0],[4,0]], .7), S([[0,0],[0,1],[0,2],[0,3],[0,4]], .7),
+      S([[0,0],[1,0],[0,1],[1,1]], 1.3),
+      S([[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]], .45),
+      S([[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]], .7), S([[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]], .7),
+      S([[0,0],[0,1],[0,2],[1,2]], .9), S([[0,0],[1,0],[2,0],[0,1]], .9),
+      S([[0,0],[1,0],[1,1],[1,2]], .9), S([[2,0],[0,1],[1,1],[2,1]], .9),
+      S([[1,0],[2,0],[0,1],[1,1]], .8), S([[0,0],[0,1],[1,1],[1,2]], .8),
+      S([[0,0],[1,0],[1,1],[2,1]], .8), S([[1,0],[0,1],[1,1],[0,2]], .8),
+      S([[0,0],[1,0],[2,0],[1,1]], .8), S([[1,0],[0,1],[1,1],[1,2]], .8),
+      S([[1,0],[0,1],[1,1],[2,1]], .8), S([[0,0],[0,1],[1,1],[0,2]], .8)
+    ];
+    this.MISSIONS = [
+      { id: 'lines6', t: '줄 6번 지우기', type: 'lines', n: 6 },
+      { id: 'combo3', t: '콤보 ×3 달성하기', type: 'combo', n: 3 },
+      { id: 'pieces25', t: '조각 25개 놓기', type: 'pieces', n: 25 },
+      { id: 'multi1', t: '두 줄 동시에 지우기', type: 'multi', n: 1 },
+      { id: 'score300', t: '한 판 300점 넘기기', type: 'runscore', n: 300 },
+      { id: 'lines10', t: '줄 10번 지우기', type: 'lines', n: 10 },
+      { id: 'pieces40', t: '조각 40개 놓기', type: 'pieces', n: 40 }
+    ];
+    this.GIFT_LINES = 20;
+    this.MOODS = [
+      { v: 'sunny', e: '😊', label: '신나요' },
+      { v: 'calm', e: '😌', label: '평온해요' },
+      { v: 'tired', e: '🥱', label: '피곤해요' },
+      { v: 'blue', e: '😔', label: '꿀꿀해요' }
+    ];
+    this.FRAMES = [
+      { name: '딸기우유 프릴', a: '#FFA8C5', l: '#FFCADC' },
+      { name: '라벤더 리본', a: '#C3B2F7', l: '#DCD2FB' },
+      { name: '민트소다 버블', a: '#9DE6C9', l: '#C2F2DE' },
+      { name: '허니 도트', a: '#FFD98E', l: '#FFE9BC' },
+      { name: '소다팝 별', a: '#A5D8FF', l: '#CBE9FF' },
+      { name: '복숭아 필름', a: '#FFB9A8', l: '#FFD9CE' }
+    ];
+    this.COPY = {
+      morning: ['좋은 아침이에요! 오늘도 몽글하게 🌷', '아침 젤리는 유난히 더 말랑하대요', '일어나자마자 와줬어요? 기분 좋아요', '산뜻한 아침, 가볍게 한 판 어때요?'],
+      lunch: ['점심시간의 한 판, 꿀맛이에요 🍱', '밥은 챙겨 먹었어요? 저는 젤리요', '나른해지기 전에 몽글 충전이에요'],
+      afternoon: ['오후엔 당충전이 필요해요 🍬', '잠깐 쉬어가요, 여기 푹신해요', '창밖 보다가 한 판, 딱 좋아요'],
+      evening: ['오늘 하루도 수고했어요 🌙', '저녁엔 마음이 말랑해지는 시간이에요', '하루를 젤리처럼 둥글게 마무리해요'],
+      night: ['자기 전에 딱 한 판…? 🌙', '오늘 하루 잘 버텼어요, 토닥토닥', '밤엔 조용히, 몽글몽글하게', '졸리면 언제든 푹 쉬어요'],
+      monday: ['월요일이에요… 우리 천천히 가요', '월요병엔 젤리가 특효래요 💊', '한 주의 시작을 몽글하게 열어요'],
+      friday: ['금요일이에요! 젤리도 들떠 있어요', '불금엔 팡 소리가 더 달아요 🎉', '한 주 동안 정말 수고했어요'],
+      weekend: ['주말엔 이불 속 한 판이 최고예요', '느긋한 주말, 느긋하게 팡'],
+      clear: ['완벽해요!', '오, 손이 좀 예쁜데요?', '미쳤어요 지금!', '방금 그거 봤어요? 예술이에요', '톡— 팡! 소리 참 좋아요', '이 맛에 몽글팡 하는 거죠'],
+      comboTalk: ['리듬 탔어요, 그대로 가요!', '손끝에 봄바람이 불어요 🌸'],
+      multi: ['두 줄 동시에?! 천재예요??', '우와, 한꺼번에 싹— 시원해요!'],
+      crisis: ['괜찮아요, 천천히 보면 자리 있어요', '숨 한 번 쉬고, 보이는 곳부터요', '좁아도 길은 꼭 있어요', '모찌가 옆에서 응원하고 있어요'],
+      escape: ['휴— 살았다! 정말 잘했어요', '그걸 빠져나오네요?! 대단해요', '위기 탈출! 심장이 쫄깃했어요'],
+      back: ['돌아왔네요! 이어서 가봐요 🧸', '기다리고 있었어요 ♥', '그 자리 그대로 아껴뒀어요'],
+      tap: ['에헤헤 🐾', '간지러워요!', '말랑말랑한 거, 저도 알아요', '얼마든지 또 눌러도 돼요'],
+      doze: ['쿨… 쿨…', '5분만 잘게요…', 'zzZ…'],
+      wake: ['앗, 안 잤어요! 진짜예요', '하암… 이제 말똥말똥해요'],
+      rare: ['…비밀인데, 젤리 하나 몰래 먹었어요', '사실 밤마다 보드를 닦아두고 있어요', '오늘 별사탕이 유난히 반짝여요 ✨', '(모찌가 물끄러미 바라봅니다)', '언젠가 진짜 고양이가 되고 싶어요', '이 보드, 사실 구름으로 만들었대요'],
+      moodLine: ['오늘도 무사히 몽글몽글', '마음이 조금 말랑해졌기를', '수고한 당신에게 젤리 한 조각', '내일도 여기서 만나요'],
+      greetSunny: ['기분 좋은 날엔 젤리도 높이 튀어요!', '신나는 김에 한 판 어때요?!'],
+      greetCalm: ['잔잔한 마음, 그대로 좋아요', '고요하게 톡, 톡. 그런 하루예요'],
+      greetTired: ['피곤한 날엔 무리하지 않기로 해요', '눈만 감아도 돼요. 여긴 느리게 흘러요'],
+      greetBlue: ['꿀꿀한 날엔 폭신한 게 최고예요', '마음 한 조각, 여기 내려놔요']
+    };
+    this.state = {
+      started: false, over: false, sinking: false, newRecord: false, overWarm: false,
+      mode: 'classic', seqPos: 0, dailyOfficial: false,
+      board: new Array(64).fill(null),
+      tray: [null, null, null],
+      score: 0, best: 0, combo: 0, moves: 0,
+      hearts: 3, lostCombo: 0, reviveLeft: 0,
+      maxCombo: 0, lines: 0,
+      hasSave: false, saveScore: 0, resetArmed: false, recordLive: false,
+      mochiCrown: false,
+      rescueShow: false,
+      sheet: null, notice: null, metaTick: 0,
+      bubble: '머리 비우고 한 판 어때요? 🧸', bubbleKey: 0, mood: 'idle',
+      ghost: null, glowRows: [], glowCols: [],
+      fxPop: [], fxMelt: [], placedNow: [], nudged: [],
+      dragIdx: -1, muted: false, calm: false, theme: 'cream',
+      blinkOn: false, dozing: false, frameSel: 0, moodCardOn: false, cardImgUrl: '',
+      greetLine: '머리 비우고 한 판 어때요? 🧸',
+      scorePopKey: 0, comboKey: 0
+    };
+    this.rootRef = React.createRef();
+    this.boardRef = React.createRef();
+    this.boardWrapRef = React.createRef();
+    this.dragRef = React.createRef();
+    this.fxRef = React.createRef();
+    this.trayRef = React.createRef();
+    this.overScoreRef = React.createRef();
+    this.mochiRef = React.createRef();
+    this.cardImgRef = React.createRef();
+    this.drag = null;
+    this.blinkTimer = null;
+    this.idleInt = null;
+    this.lastInput = Date.now();
+    this.cardGen = 0;
+    this.cardFeed = null;
+    this.cardStory = null;
+    this.wasCrisis = false;
+    this.audio = null;
+    this.bubbleTimer = null;
+    this.resetTimer = null;
+    this.overCtx = null;
+    this.recordHinted = false;
+    this.nearHinted = false;
+    this.reducedMotion = false;
+    this.dailySeq = [];
+    this.meta = this.defaultMeta();
+  }
+
+  // ---------- dates / rng ----------
+  todayStr(off) {
+    const d = new Date();
+    if (off) d.setDate(d.getDate() + off);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  dayDiff(a, b) {
+    const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+    const da = new Date(pa[0], pa[1] - 1, pa[2], 12), db = new Date(pb[0], pb[1] - 1, pb[2], 12);
+    return Math.round((db - da) / 86400000);
+  }
+  rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  buildDailySeq(dayStr) {
+    const seed = parseInt(dayStr.replace(/-/g, ''), 10);
+    const r = this.rng(seed);
+    const keys = Object.keys(this.COLORS);
+    let tot = 0; this.SHAPES.forEach(s => tot += s.wgt);
+    const seq = [];
+    for (let k = 0; k < 30; k++) {
+      let x = r() * tot, shape = this.SHAPES[0];
+      for (const s of this.SHAPES) { x -= s.wgt; if (x <= 0) { shape = s; break; } }
+      seq.push({ shape, color: keys[Math.floor(r() * keys.length)] });
+    }
+    return seq;
+  }
+
+  // ---------- meta (retention) ----------
+  defaultMeta() {
+    return {
+      v: 1, candy: 0, giftProgress: 0, giftReady: 0,
+      streak: { count: 0, lastDay: '', blankets: 0 },
+      daily: { startedDay: '', stamps: {}, results: {} },
+      missions: { day: '', list: [], done: [false, false, false, false], claimed: [false, false, false, false], progress: {}, swapUsed: false, poolNext: 3 },
+      rescue: { day: '' },
+      mood: { day: '', value: '' },
+      frames: {},
+      mochiTapDay: ''
+    };
+  }
+  loadMeta() {
+    let m = null;
+    try { m = JSON.parse(localStorage.getItem('mgp-meta') || 'null'); } catch (e) {}
+    const d = this.defaultMeta();
+    if (!m || typeof m !== 'object' || m.v !== 1) return d;
+    const out = Object.assign(d, m);
+    out.streak = Object.assign(this.defaultMeta().streak, m.streak || {});
+    out.daily = Object.assign(this.defaultMeta().daily, m.daily || {});
+    out.missions = Object.assign(this.defaultMeta().missions, m.missions || {});
+    out.rescue = Object.assign(this.defaultMeta().rescue, m.rescue || {});
+    out.mood = Object.assign({ day: '', value: '' }, m.mood || {});
+    if (!out.frames || typeof out.frames !== 'object') out.frames = {};
+    if (typeof out.mochiTapDay !== 'string') out.mochiTapDay = '';
+    if (typeof out.candy !== 'number' || !isFinite(out.candy) || out.candy < 0) out.candy = 0;
+    return out;
+  }
+  saveMeta() { try { localStorage.setItem('mgp-meta', JSON.stringify(this.meta)); } catch (e) {} }
+  tick() { this.setState(s => ({ metaTick: s.metaTick + 1 })); }
+
+  initDayMeta() {
+    const t = this.todayStr();
+    const ms = this.meta.missions;
+    if (ms.day !== t) {
+      const seed = parseInt(t.replace(/-/g, ''), 10) + 7;
+      const r = this.rng(seed);
+      const pool = this.MISSIONS.slice();
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+      this.missionPool = pool;
+      ms.day = t;
+      ms.list = [pool[0].id, pool[1].id, pool[2].id];
+      ms.done = [true, false, false, false];
+      ms.claimed = [false, false, false, false];
+      ms.progress = { lines: 0, pieces: 0, multi: 0, combo: 0, runscore: 0 };
+      ms.swapUsed = false;
+      ms.poolNext = 3;
+      this.saveMeta();
+    } else {
+      const seed = parseInt(t.replace(/-/g, ''), 10) + 7;
+      const r = this.rng(seed);
+      const pool = this.MISSIONS.slice();
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+      this.missionPool = pool;
+      if (!ms.done[0]) { ms.done[0] = true; this.saveMeta(); }
+    }
+  }
+  streakLoadCheck() {
+    const t = this.todayStr();
+    const st = this.meta.streak;
+    if (!(st.count > 0) || !st.lastDay || st.lastDay === t) return null;
+    const gap = this.dayDiff(st.lastDay, t);
+    if (gap <= 1) return null;
+    const missed = gap - 1;
+    if (st.blankets >= missed) {
+      st.blankets -= missed;
+      st.lastDay = this.todayStr(-1);
+      this.saveMeta();
+      return {
+        kind: 'blanket', emoji: '🛏️',
+        body: '어제는 모찌가 이불 덮고 폭 잤어요. 스트릭은 그대로예요!\n남은 이불 ' + st.blankets + '개',
+        btn: '다행이에요 💗'
+      };
+    }
+    const old = st.count;
+    st.count = 0; st.blankets = 0; st.lastDay = '';
+    this.saveMeta();
+    return {
+      kind: 'broken', emoji: '🐱', gift: 20, claimed: false,
+      body: st ? (old + '일 동안 함께해서 좋았어요.\n모찌는 계속 여기 있었어요 — 오늘부터 다시 몽글몽글 시작해요!') : '',
+      btn: '위로 선물 받기 🎁 +20'
+    };
+  }
+  missionValue(def) {
+    const p = this.meta.missions.progress || {};
+    return Math.min(p[def.type] || 0, def.n);
+  }
+  updateMissions(ev) {
+    const ms = this.meta.missions;
+    const p = ms.progress;
+    if (ev.pieces) p.pieces = (p.pieces || 0) + ev.pieces;
+    if (ev.lines) { p.lines = (p.lines || 0) + ev.lines; if (ev.lines >= 2) p.multi = (p.multi || 0) + 1; }
+    if (ev.combo) p.combo = Math.max(p.combo || 0, ev.combo);
+    if (ev.runscore) p.runscore = Math.max(p.runscore || 0, ev.runscore);
+    let newly = null;
+    ms.list.forEach((id, k) => {
+      const def = this.MISSIONS.find(mm => mm.id === id);
+      if (def && !ms.done[k + 1] && (p[def.type] || 0) >= def.n) { ms.done[k + 1] = true; newly = def; }
+    });
+    return newly;
+  }
+  onLinesEvent(nLines, combo, runScore, pieceCells) {
+    const st = this.meta.streak;
+    const t = this.todayStr();
+    let streakUp = 0;
+    if (st.lastDay !== t) {
+      st.count = (st.lastDay && this.dayDiff(st.lastDay, t) === 1) ? st.count + 1 : 1;
+      st.lastDay = t;
+      streakUp = st.count;
+      if (st.count % 7 === 0) { st.blankets = Math.min(2, st.blankets + 1); this.blanketEarned = true; }
+    }
+    this.meta.giftProgress += nLines;
+    while (this.meta.giftProgress >= this.GIFT_LINES) { this.meta.giftProgress -= this.GIFT_LINES; this.meta.giftReady += 1; }
+    const newly = this.updateMissions({ lines: nLines, combo, runscore: runScore, pieces: 0 });
+    this.saveMeta();
+    return { streakUp, newly };
+  }
+
+  componentDidMount() {
+    let best = 0, theme = 'cream', muted = false, calm = false;
+    try {
+      best = parseInt(localStorage.getItem('mgp-best') || '0', 10) || 0;
+      theme = localStorage.getItem('mgp-theme') || 'cream';
+      muted = localStorage.getItem('mgp-mute') === '1';
+      calm = localStorage.getItem('mgp-calm') === '1';
+    } catch (e) {}
+    if (!this.THEMES[theme]) theme = 'cream';
+    this.meta = this.loadMeta();
+    this.initDayMeta();
+    const notice = this.streakLoadCheck();
+    this.savedClassic = this.readSave('mgp-save');
+    this.savedDaily = this.readSave('mgp-save-daily');
+    let autoSheet = null;
+    if (notice) autoSheet = 'notice';
+    else if (this.meta.mood.day !== this.todayStr()) autoSheet = 'moodcheck';
+    this.setState({
+      best, theme, muted, calm,
+      hasSave: !!this.savedClassic,
+      saveScore: this.savedClassic ? this.savedClassic.score : 0,
+      greetLine: this.getGreeting(),
+      sheet: autoSheet, notice
+    }, () => this.applyTheme(theme));
+    try {
+      this._mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.reducedMotion = this._mql.matches;
+      this._mqlFn = () => { this.reducedMotion = this._mql.matches; };
+      if (this._mql.addEventListener) this._mql.addEventListener('change', this._mqlFn);
+    } catch (e) {}
+    this._mv = (e) => { this.lastInput = Date.now(); this.onMove(e); };
+    this._up = (e) => this.onUp(e);
+    this._cancel = (e) => this.onCancel(e);
+    window.addEventListener('pointermove', this._mv, { passive: false });
+    window.addEventListener('pointerup', this._up);
+    window.addEventListener('pointercancel', this._cancel);
+    this._remeasure = () => { if (this.drag) { const m = this.measure(); if (m) this.drag.m = m; } };
+    window.addEventListener('resize', this._remeasure);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', this._remeasure);
+      window.visualViewport.addEventListener('scroll', this._remeasure);
+    }
+    this._vis = () => {
+      if (document.visibilityState === 'hidden') { this.saveGame(); }
+      else if (this.audio && this.audio.state !== 'running') { try { this.audio.resume(); } catch (e) {} }
+    };
+    document.addEventListener('visibilitychange', this._vis);
+    this._pageshow = (e) => { if (e.persisted && this.audio && this.audio.state !== 'running') { try { this.audio.resume(); } catch (er) {} } };
+    window.addEventListener('pageshow', this._pageshow);
+    this._hide = () => this.saveGame();
+    window.addEventListener('pagehide', this._hide);
+    this._pd = () => this.wakeInput();
+    window.addEventListener('pointerdown', this._pd);
+    this.scheduleBlink();
+    this.idleInt = setInterval(() => this.checkIdle(), 5000);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('pointermove', this._mv);
+    window.removeEventListener('pointerup', this._up);
+    window.removeEventListener('pointercancel', this._cancel);
+    window.removeEventListener('resize', this._remeasure);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener('resize', this._remeasure);
+      window.visualViewport.removeEventListener('scroll', this._remeasure);
+    }
+    document.removeEventListener('visibilitychange', this._vis);
+    window.removeEventListener('pageshow', this._pageshow);
+    window.removeEventListener('pagehide', this._hide);
+    if (this._mql && this._mql.removeEventListener) this._mql.removeEventListener('change', this._mqlFn);
+    window.removeEventListener('pointerdown', this._pd);
+    clearTimeout(this.blinkTimer);
+    clearInterval(this.idleInt);
+  }
+
+  isCalm() { return this.state.calm || this.reducedMotion; }
+
+  applyTheme(name) {
+    const t = this.THEMES[name], el = this.rootRef.current;
+    if (el) {
+      el.style.setProperty('--mg-bg', t.bg);
+      el.style.setProperty('--mg-dot', t.dot);
+      el.style.setProperty('--mg-board', t.board);
+      el.style.setProperty('--mg-empty', t.empty);
+      el.style.setProperty('--mg-ov', t.ov);
+    }
+    try {
+      document.body.style.backgroundColor = t.bg;
+      document.documentElement.style.backgroundColor = t.bg;
+    } catch (e) {}
+  }
+
+  // ---------- run persistence ----------
+  saveKey(mode) { return mode === 'daily' ? 'mgp-save-daily' : 'mgp-save'; }
+  readSave(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      return this.validSave(JSON.parse(raw));
+    } catch (e) { return null; }
+  }
+  validSave(d) {
+    if (!d || d.v !== 1) return null;
+    if (!Array.isArray(d.board) || d.board.length !== 64) return null;
+    for (const v of d.board) if (v !== null && !this.COLORS[v]) return null;
+    if (!Array.isArray(d.tray) || d.tray.length !== 3) return null;
+    for (const p of d.tray) {
+      if (p === null) continue;
+      if (!p || !this.COLORS[p.color] || !Array.isArray(p.cells) || !p.cells.length || p.cells.length > 25) return null;
+      for (const c of p.cells) {
+        if (!Array.isArray(c) || c.length !== 2) return null;
+        if (!Number.isInteger(c[0]) || !Number.isInteger(c[1]) || c[0] < 0 || c[0] > 7 || c[1] < 0 || c[1] > 7) return null;
+      }
+    }
+    for (const k of ['score', 'combo', 'moves', 'maxCombo', 'lines', 'hearts', 'lostCombo', 'reviveLeft'])
+      if (typeof d[k] !== 'number' || !isFinite(d[k]) || d[k] < 0) return null;
+    if (d.mode === 'daily') {
+      if (d.day !== this.todayStr()) return null;
+      if (!Number.isInteger(d.seqPos) || d.seqPos < 0 || d.seqPos > 30) return null;
+      if (typeof d.official !== 'boolean') return null;
+    }
+    return d;
+  }
+  saveGame() {
+    const s = this.state;
+    if (!s.started || s.over || s.sinking || s.rescueShow) return;
+    try {
+      localStorage.setItem(this.saveKey(s.mode), JSON.stringify({
+        v: 1, mode: s.mode, day: this.todayStr(), seqPos: s.seqPos, official: s.dailyOfficial,
+        board: s.board,
+        tray: s.tray.map(p => p ? { cells: p.shape.cells, color: p.color } : null),
+        score: s.score, combo: s.combo, moves: s.moves,
+        hearts: s.hearts, lostCombo: s.lostCombo, reviveLeft: s.reviveLeft,
+        maxCombo: s.maxCombo, lines: s.lines
+      }));
+    } catch (e) {}
+  }
+  clearSave(mode) {
+    try { localStorage.removeItem(this.saveKey(mode)); } catch (e) {}
+    if (mode === 'daily') this.savedDaily = null; else this.savedClassic = null;
+  }
+
+  // ---------- audio ----------
+  ensureAudio() {
+    if (this.audio) { if (this.audio.state !== 'running') { try { this.audio.resume(); } catch (e) {} } return; }
+    try {
+      if ('audioSession' in navigator) { try { navigator.audioSession.type = 'playback'; } catch (e) {} }
+      this.audio = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {}
+  }
+  ready() {
+    if (!this.audio || this.state.muted) return false;
+    if (this.audio.state !== 'running') { try { this.audio.resume(); } catch (e) {} }
+    return true;
+  }
+  tone(freq, dur, type, vol, when) {
+    if (!this.ready()) return;
+    const ctx = this.audio, t = ctx.currentTime + (when || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol || .15, t + .01);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  glide(f1, f2, dur, type, vol, when) {
+    if (!this.ready()) return;
+    const ctx = this.audio, t = ctx.currentTime + (when || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol || .15, t + .012);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  bell(f, dur, vol, when) {
+    this.tone(f, dur, 'sine', vol, when);
+    this.tone(f * 2.76, dur * .6, 'sine', vol * .22, when);
+    this.tone(f * 5.4, dur * .35, 'sine', vol * .07, when);
+  }
+  sTok() {
+    this.glide(780, 1560, .07, 'sine', .11);
+    this.tone(2093, .05, 'sine', .05, .04);
+  }
+  sBok() {
+    this.glide(720, 260, .1, 'sine', .18);
+    this.glide(260, 392, .08, 'sine', .1, .1);
+    this.tone(1319, .04, 'sine', .04, .02);
+  }
+  sNo() {
+    this.glide(392, 330, .09, 'sine', .08);
+    this.glide(349, 294, .11, 'sine', .08, .1);
+  }
+  sPang(combo) {
+    const scale = [523, 587, 659, 698, 784, 880, 988, 1047];
+    const f = scale[Math.min(combo - 1, scale.length - 1)] || 523;
+    this.bell(f, .34, .2);
+    this.bell(f * 1.5, .22, .07, .04);
+    this.tone(f * 2, .18, 'sine', .05, .07);
+  }
+  sArp() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.bell(f, .3, .14, i * .085));
+    this.bell(2093, .45, .06, .34);
+  }
+  sCandy() { this.bell(1319, .12, .1); this.bell(1760, .18, .1, .07); }
+  sNom() { this.glide(520, 300, .1, 'sine', .13); this.glide(470, 260, .1, 'sine', .13, .13); this.bell(1047, .12, .06, .28); }
+  sSad() { this.glide(494, 440, .22, 'sine', .11); this.glide(392, 349, .3, 'sine', .11, .2); this.bell(523, .4, .05, .55); }
+  buzz(p) { if ((this.props.haptics ?? true) && ('vibrate' in navigator)) { try { navigator.vibrate(p); } catch (e) {} } }
+
+  // ---------- game core ----------
+  fits(board, shape, r, c) {
+    for (const [x, y] of shape.cells) {
+      const rr = r + y, cc = c + x;
+      if (rr < 0 || rr > 7 || cc < 0 || cc > 7 || board[rr * 8 + cc]) return false;
+    }
+    return true;
+  }
+  anyFit(board, shape) {
+    for (let r = 0; r <= 8 - shape.h; r++)
+      for (let c = 0; c <= 8 - shape.w; c++)
+        if (this.fits(board, shape, r, c)) return true;
+    return false;
+  }
+  canClearShape(board, shape) {
+    for (let r = 0; r <= 8 - shape.h; r++) {
+      for (let c = 0; c <= 8 - shape.w; c++) {
+        if (!this.fits(board, shape, r, c)) continue;
+        const b = board.slice();
+        shape.cells.forEach(([x, y]) => b[(r + y) * 8 + (c + x)] = 'x');
+        const L = this.fullLines(b);
+        if (L.rows.length + L.cols.length > 0) return true;
+      }
+    }
+    return false;
+  }
+  nearLineCount(board) {
+    let n = 0;
+    for (let r = 0; r < 8; r++) { let e = 0; for (let c = 0; c < 8; c++) if (!board[r * 8 + c]) e++; if (e > 0 && e <= 2) n++; }
+    for (let c = 0; c < 8; c++) { let e = 0; for (let r = 0; r < 8; r++) if (!board[r * 8 + c]) e++; if (e > 0 && e <= 2) n++; }
+    return n;
+  }
+  buildShapeInfo(board, moves) {
+    const prefer = moves < 9 ? 14 : 5;
+    const clearBoost = moves < 9 ? 1.6 : (this.state.combo >= 1 ? 3.4 : 2.2);
+    return this.SHAPES.map(s => {
+      const fit = this.anyFit(board, s);
+      const clear = fit && this.canClearShape(board, s);
+      return { s, fit, clear, w: s.wgt * (fit ? prefer : 1) * (clear ? clearBoost : 1) };
+    });
+  }
+  pickFromInfo(info, filter) {
+    const pool = filter ? info.filter(filter) : info;
+    if (!pool.length) return null;
+    let tot = 0; pool.forEach(p => tot += p.w);
+    let x = Math.random() * tot;
+    for (const p of pool) { x -= p.w; if (x <= 0) return p; }
+    return pool[pool.length - 1];
+  }
+  refill(board, moves) {
+    const keys = Object.keys(this.COLORS);
+    const rc = () => keys[Math.floor(Math.random() * keys.length)];
+    const info = this.buildShapeInfo(board, moves);
+    const tray = [];
+    for (let i = 0; i < 3; i++) {
+      const p = this.pickFromInfo(info);
+      tray.push({ shape: p.s, color: rc() });
+    }
+    if (this.nearLineCount(board) > 0 && !tray.some(tp => this.canClearShape(board, tp.shape))) {
+      const cp = this.pickFromInfo(info, q => q.clear);
+      if (cp) tray[Math.floor(Math.random() * 3)] = { shape: cp.s, color: rc() };
+    }
+    if (!tray.some(tp => this.anyFit(board, tp.shape))) {
+      const fp = this.pickFromInfo(info, q => q.fit);
+      if (fp) tray[0] = { shape: fp.s, color: rc() };
+    }
+    return tray;
+  }
+  takeDaily(seqPos) {
+    const out = [null, null, null];
+    let p = seqPos;
+    for (let i = 0; i < 3 && p < 30; i++, p++) out[i] = { shape: this.dailySeq[p].shape, color: this.dailySeq[p].color };
+    return { tray: out, seqPos: p };
+  }
+  fullLines(board) {
+    const rows = [], cols = [];
+    for (let r = 0; r < 8; r++) { let f = true; for (let c = 0; c < 8; c++) if (!board[r * 8 + c]) { f = false; break; } if (f) rows.push(r); }
+    for (let c = 0; c < 8; c++) { let f = true; for (let r = 0; r < 8; r++) if (!board[r * 8 + c]) { f = false; break; } if (f) cols.push(c); }
+    return { rows, cols };
+  }
+
+  setBubble(text, mood, ms) {
+    clearTimeout(this.bubbleTimer);
+    this.setState(s => ({ bubble: text, mood, bubbleKey: s.bubbleKey + 1 }));
+    this.bubbleTimer = setTimeout(() => {
+      if (this.state.over || this.state.sinking) return;
+      const empty = this.state.board.filter(v => !v).length;
+      const heartsLow = this.state.hearts === 1 && this.state.combo >= 2;
+      if (empty < 15 && this.state.started) this.setState(s => ({ bubble: this.pickFrom(this.COPY.crisis), mood: 'worried', bubbleKey: s.bubbleKey + 1 }));
+      else this.setState({ mood: heartsLow ? 'worried' : 'idle' });
+    }, ms || 2400);
+  }
+
+  beginRun(mode, official) {
+    this.ensureAudio();
+    this.recordHinted = false;
+    this.nearHinted = false;
+    this.overCtx = null;
+    this.wasCrisis = false;
+    const board = new Array(64).fill(null);
+    let tray, seqPos = 0;
+    if (mode === 'daily') {
+      this.dailySeq = this.buildDailySeq(this.todayStr());
+      const tk = this.takeDaily(0);
+      tray = tk.tray; seqPos = tk.seqPos;
+    } else {
+      tray = this.refill(board, 0);
+    }
+    this.setState({
+      started: true, over: false, sinking: false, newRecord: false, overWarm: false,
+      mode, seqPos, dailyOfficial: !!official, board, tray,
+      score: 0, combo: 0, moves: 0,
+      hearts: 3, lostCombo: 0, reviveLeft: 0,
+      maxCombo: 0, lines: 0, resetArmed: false, recordLive: false, mochiCrown: false, rescueShow: false,
+      sheet: null, moodCardOn: false, cardImgUrl: '', fxPop: [], fxMelt: [], placedNow: [], nudged: [], ghost: null, glowRows: [], glowCols: [],
+      bubble: mode === 'daily'
+        ? (official ? '오늘의 조각 30개, 시작해요 🍮' : '연습 판이에요. 편하게 놓아봐요 🍮')
+        : (this.state.best === 0 ? '조각을 잡아 보드로 끌어와 보세요!' : this.getGreeting()),
+      mood: 'idle'
+    });
+  }
+  startGame = () => {
+    this.clearSave('classic');
+    this.beginRun('classic', false);
+  };
+  startDaily = () => {
+    const t = this.todayStr();
+    const resumable = this.savedDaily && this.savedDaily.day === t;
+    if (resumable) { this.resumeRun(this.savedDaily, 'daily'); return; }
+    const official = this.meta.daily.startedDay !== t;
+    this.meta.daily.startedDay = t;
+    this.saveMeta();
+    this.clearSave('daily');
+    this.beginRun('daily', official);
+  };
+  onRetryRun = () => {
+    if (this.state.mode === 'daily') this.startDaily();
+    else this.startGame();
+  };
+  resumeRun(d, mode) {
+    this.ensureAudio();
+    this.recordHinted = false;
+    this.nearHinted = false;
+    this.overCtx = null;
+    if (mode === 'daily') this.dailySeq = this.buildDailySeq(this.todayStr());
+    const tray = d.tray.map(p => p ? { shape: this.normShape(p.cells), color: p.color } : null);
+    const recordLive = mode === 'classic' && this.state.best > 0 && d.score > this.state.best;
+    this.recordHinted = recordLive;
+    if (recordLive) this.nearHinted = true;
+    this.setState({
+      started: true, over: false, sinking: false, newRecord: false, overWarm: false,
+      mode, seqPos: d.seqPos || 0, dailyOfficial: !!d.official,
+      board: d.board, tray, score: d.score, combo: d.combo, moves: d.moves,
+      hearts: Math.min(3, d.hearts), lostCombo: d.lostCombo, reviveLeft: Math.min(3, d.reviveLeft),
+      maxCombo: d.maxCombo, lines: d.lines, recordLive, resetArmed: false, mochiCrown: false, rescueShow: false,
+      sheet: null, moodCardOn: false, cardImgUrl: '', fxPop: [], fxMelt: [], placedNow: [], nudged: [], ghost: null, glowRows: [], glowCols: [],
+      bubble: this.pickFrom(this.COPY.back), mood: 'idle'
+    }, () => this.checkOver());
+  }
+  resumeClassic = () => {
+    if (this.savedClassic) this.resumeRun(this.savedClassic, this.savedClassic.mode === 'daily' ? 'classic' : 'classic');
+    else this.startGame();
+  };
+  goHome = () => {
+    this.saveGame();
+    this.savedClassic = this.readSave('mgp-save');
+    this.savedDaily = this.readSave('mgp-save-daily');
+    this.setState({
+      started: false, over: false, sinking: false, rescueShow: false, resetArmed: false,
+      hasSave: !!this.savedClassic,
+      saveScore: this.savedClassic ? this.savedClassic.score : 0,
+      greetLine: this.getGreeting(),
+      bubble: '머리 비우고 한 판 어때요? 🧸', mood: 'idle'
+    });
+  };
+
+  measure() {
+    const grid = this.boardRef.current;
+    if (!grid) return null;
+    const rect = grid.getBoundingClientRect();
+    const pitch = (rect.width + 4) / 8;
+    return { left: rect.left, top: rect.top, pitch, cell: pitch - 4 };
+  }
+  cellCenterM(i, m) {
+    return { x: m.left + (i % 8) * m.pitch + m.cell / 2, y: m.top + Math.floor(i / 8) * m.pitch + m.cell / 2 };
+  }
+
+  // ---------- drag ----------
+  onSlotDown(i, e) {
+    const p = this.state.tray[i];
+    if (!p || this.state.over || this.state.sinking || this.state.rescueShow || !this.state.started || this.drag) return;
+    e.preventDefault();
+    this.ensureAudio();
+    if (!this.anyFit(this.state.board, p.shape)) {
+      this.sNo(); this.buzz(25);
+      const box = e.currentTarget.querySelector('div');
+      if (box) box.animate([
+        { transform: 'translateX(0)' }, { transform: 'translateX(-5px) rotate(-2.5deg)' },
+        { transform: 'translateX(5px) rotate(2.5deg)' }, { transform: 'translateX(0)' }
+      ], { duration: 300, easing: 'ease-in-out' });
+      this.setBubble('그 조각은 지금 자리가 없어요 🥺', 'worried');
+      return;
+    }
+    this.sTok(); this.buzz(8);
+    const m = this.measure();
+    if (!m) return;
+    const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    const lift = e.pointerType === 'mouse' ? 26 : ((vh - e.clientY) <= 20 ? 100 : 80);
+    this.drag = { idx: i, piece: p, m, lift, x: e.clientX, y: e.clientY, pid: e.pointerId };
+    this.setState({ dragIdx: i }, () => this.moveDrag(e.clientX, e.clientY));
+  }
+  moveDrag(x, y) {
+    const d = this.drag; if (!d) return;
+    d.x = x; d.y = y;
+    const pw = d.piece.shape.w * d.m.pitch, ph = d.piece.shape.h * d.m.pitch;
+    const vx = x - pw / 2, vy = y - d.lift - ph / 2;
+    const el = this.dragRef.current;
+    if (el) el.style.transform = 'translate(' + vx + 'px,' + vy + 'px) scale(1.15)';
+    const fCol = (vx - d.m.left) / d.m.pitch, fRow = (vy - d.m.top) / d.m.pitch;
+    const r0 = Math.round(fRow), c0 = Math.round(fCol);
+    let ghost = null, glowRows = [], glowCols = [];
+    const cands = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]]
+      .map(([dr, dc]) => ({ r: r0 + dr, c: c0 + dc, dist: Math.hypot(fRow - (r0 + dr), fCol - (c0 + dc)) }))
+      .filter(k => k.dist <= .95)
+      .sort((a, b) => a.dist - b.dist);
+    for (const k of cands) {
+      if (k.r >= 0 && k.c >= 0 && k.r + d.piece.shape.h <= 8 && k.c + d.piece.shape.w <= 8 && this.fits(this.state.board, d.piece.shape, k.r, k.c)) {
+        ghost = { r: k.r, c: k.c }; break;
+      }
+    }
+    if (ghost) {
+      const b = this.state.board.slice();
+      d.piece.shape.cells.forEach(([px, py]) => b[(ghost.r + py) * 8 + (ghost.c + px)] = d.piece.color);
+      const L = this.fullLines(b);
+      glowRows = L.rows; glowCols = L.cols;
+    }
+    const g0 = this.state.ghost;
+    if ((g0 && ghost && g0.r === ghost.r && g0.c === ghost.c) || (!g0 && !ghost)) return;
+    this.setState({ ghost, glowRows, glowCols });
+  }
+  onMove(e) { if (this.drag && e.pointerId === this.drag.pid) { e.preventDefault(); this.moveDrag(e.clientX, e.clientY); } }
+  onUp(e) {
+    const d = this.drag; if (!d || e.pointerId !== d.pid) return;
+    const g = this.state.ghost;
+    this.drag = null;
+    if (g) {
+      this.setState({ dragIdx: -1, ghost: null, glowRows: [], glowCols: [] });
+      this.placePiece(d.idx, d.piece, g.r, g.c);
+    } else {
+      this.setState({ ghost: null, glowRows: [], glowCols: [] });
+      this.glide(520, 240, .12, 'sine', .06);
+      this.flyBack(d);
+    }
+  }
+  onCancel(e) {
+    const d = this.drag; if (!d || e.pointerId !== d.pid) return;
+    this.drag = null;
+    this.setState({ ghost: null, glowRows: [], glowCols: [] });
+    this.flyBack(d);
+  }
+  flyBack(d) {
+    const fx = this.fxRef.current, trayEl = this.trayRef.current;
+    const slot = trayEl ? trayEl.children[d.idx] : null;
+    const done = () => this.setState({ dragIdx: -1 });
+    if (!fx || !slot) { done(); return; }
+    const pw = d.piece.shape.w * d.m.pitch, ph = d.piece.shape.h * d.m.pitch;
+    const vx = d.x - pw / 2, vy = d.y - d.lift - ph / 2;
+    const rect = slot.getBoundingClientRect();
+    const sf = 20 / d.m.pitch;
+    const tx = rect.left + rect.width / 2 - pw / 2, ty = rect.top + rect.height / 2 - ph / 2;
+    const el = document.createElement('div');
+    el.style.cssText = 'position:absolute;left:0;top:0;width:' + pw + 'px;height:' + ph + 'px;pointer-events:none;will-change:transform;';
+    d.piece.shape.cells.forEach(([x, y]) => {
+      const cd = document.createElement('div');
+      const j = this.jelly(d.piece.color, d.m.cell);
+      cd.style.cssText = 'position:absolute;left:' + (x * d.m.pitch) + 'px;top:' + (y * d.m.pitch) + 'px;width:' + d.m.cell + 'px;height:' + d.m.cell + 'px;border-radius:' + j.borderRadius + ';background:' + j.background + ';box-shadow:' + j.boxShadow + ';';
+      const gl = document.createElement('div');
+      gl.style.cssText = 'position:absolute;left:14%;top:9%;width:44%;height:30%;border-radius:999px;transform:rotate(-12deg);background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.1));';
+      cd.appendChild(gl);
+      el.appendChild(cd);
+    });
+    fx.appendChild(el);
+    el.animate([
+      { transform: 'translate(' + vx + 'px,' + vy + 'px) scale(1.15)', opacity: 1 },
+      { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + sf + ')', opacity: .9 }
+    ], { duration: 320, easing: 'cubic-bezier(.32,1.25,.46,1)' }).onfinish = () => { el.remove(); done(); };
+  }
+
+  // ---------- placement ----------
+  placePiece(idx, piece, r, c) {
+    if (this.state.sinking || this.state.over || this.state.rescueShow) return;
+    const s0 = this.state;
+    const board = s0.board.slice();
+    const placed = [];
+    piece.shape.cells.forEach(([x, y]) => { const i = (r + y) * 8 + (c + x); board[i] = piece.color; placed.push(i); });
+    const placedSet0 = new Set(placed);
+    const nudged = [];
+    placed.forEach(i => {
+      const r0 = Math.floor(i / 8), c0 = i % 8;
+      [[r0 - 1, c0], [r0 + 1, c0], [r0, c0 - 1], [r0, c0 + 1]].forEach(([rr, cc]) => {
+        if (rr < 0 || rr > 7 || cc < 0 || cc > 7) return;
+        const j = rr * 8 + cc;
+        if (board[j] && !placedSet0.has(j) && nudged.indexOf(j) < 0) nudged.push(j);
+      });
+    });
+    let score = s0.score + piece.shape.cells.length;
+    let combo = s0.combo, hearts = s0.hearts, lostCombo = s0.lostCombo, reviveLeft = s0.reviveLeft;
+    const moves = s0.moves + 1;
+    const best = s0.best;
+    this.sBok(); this.buzz(12);
+
+    let tray = s0.tray.slice(); tray[idx] = null;
+    const needRefill = tray.every(t => !t);
+    let seqPos = s0.seqPos;
+    const L = this.fullLines(board);
+    const nLines = L.rows.length + L.cols.length;
+    const m = this.measure();
+    const calm = this.isCalm();
+    const isDaily = s0.mode === 'daily';
+
+    this.updateMissions({ pieces: 1, runscore: score });
+
+    if (nLines > 0) {
+      let revived = false;
+      if (lostCombo > 0 && reviveLeft > 0 && nLines >= 2) { combo = Math.max(combo + 1, lostCombo + 1); revived = true; }
+      else combo = combo + 1;
+      lostCombo = 0; reviveLeft = 0; hearts = 3;
+      const gained = nLines * 10 * nLines * Math.max(1, combo);
+      score += gained;
+      const pop = new Set();
+      L.rows.forEach(rr => { for (let cc = 0; cc < 8; cc++) pop.add(rr * 8 + cc); });
+      L.cols.forEach(cc => { for (let rr = 0; rr < 8; rr++) pop.add(rr * 8 + cc); });
+      const popArr = [...pop];
+      const fxPop = popArr.map(i => ({ i, color: board[i] }));
+      const b2 = board.slice();
+      popArr.forEach(i => b2[i] = null);
+      const perfect = b2.every(v => !v);
+      if (perfect) score += 300;
+      const maxCombo = Math.max(s0.maxCombo, combo);
+      const linesTotal = s0.lines + nLines;
+      let tray2 = tray;
+      if (needRefill) {
+        if (isDaily) { const tk = this.takeDaily(seqPos); tray2 = tk.tray; seqPos = tk.seqPos; }
+        else tray2 = this.refill(b2, moves);
+      }
+      const ret = this.onLinesEvent(nLines, combo, score, piece.shape.cells.length);
+      const comboNow = combo;
+      const doFx = () => {
+        this.sPang(comboNow); this.buzz([15, 40, 20]);
+        if (m) {
+          this.spawnBurst(popArr, fxPop, comboNow, m);
+          this.spawnScorePop(popArr, gained, comboNow, nLines, m, revived, perfect);
+        }
+        if (nLines >= 2) this.flash(nLines);
+        if (perfect) { this.sArp(); this.perfectFx(); }
+        const bw = this.boardWrapRef.current;
+        if (bw) {
+          if (calm) bw.animate(
+            [{ boxShadow: '0 10px 30px rgba(160,120,90,.14)' }, { boxShadow: '0 10px 34px rgba(255,168,197,.5), 0 0 0 4px rgba(255,168,197,.4)' }, { boxShadow: '0 10px 30px rgba(160,120,90,.14)' }],
+            { duration: 500, easing: 'ease-out' });
+          else if (comboNow >= 2 || nLines >= 2) bw.animate(
+            [{ transform: 'translateY(0)' }, { transform: 'translateY(-5px) scale(1.01)' }, { transform: 'translateY(0)' }],
+            { duration: 260, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+        }
+      };
+      const hitstop = nLines >= 3 && !calm ? 65 : 0;
+      if (hitstop) {
+        const bw = this.boardWrapRef.current;
+        if (bw) bw.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(1.03)' }], { duration: 65, easing: 'linear' });
+        setTimeout(doFx, 65);
+      } else doFx();
+
+      const brokeRecord = !isDaily && best > 0 && score > best && !this.recordHinted;
+      if (brokeRecord) this.recordHinted = true;
+      let msg;
+      const emptyAfter = b2.filter(v => !v).length;
+      if (perfect) msg = '퍼펙트 몽글! 보드를 다 비웠어요 ✨';
+      else if (revived) msg = '콤보 부활! 흐름이 살아있어요 🔥';
+      else if (brokeRecord) msg = '👑 신기록 진행 중!! 멈추지 마요';
+      else if (this.wasCrisis && emptyAfter >= 20) msg = this.pickFrom(this.COPY.escape);
+      else if (nLines >= 3) msg = '트리플 팡!! 말도 안 돼요!!';
+      else if (nLines === 2) msg = this.pickFrom(this.COPY.multi);
+      else if (combo >= 3) msg = Math.random() < .5 ? '콤보 ×' + combo + ' 🔥 흐름 끊지 마요!' : this.pickFrom(this.COPY.comboTalk);
+      else msg = this.pickCopy('clear');
+      this.wasCrisis = emptyAfter < 15;
+      this.setBubble(msg, 'happy');
+      if (ret.streakUp && ret.streakUp % 7 === 0) this.setBubble('스트릭 ' + ret.streakUp + '일! 모찌 이불을 받았어요 🛏️', 'happy', 3000);
+      else if (ret.newly) this.setBubble('미션 완료! 홈 스탬프 카드에서 🎁 받아요', 'happy', 3000);
+      this.setState(st => ({
+        board: b2, tray: tray2, score, combo, hearts, lostCombo, reviveLeft, moves, seqPos,
+        maxCombo, lines: linesTotal,
+        recordLive: st.recordLive || (!isDaily && best > 0 && score > best),
+        fxPop, placedNow: placed.filter(i => b2[i]), nudged: nudged.filter(i => b2[i]),
+        mochiCrown: st.mochiCrown || perfect,
+        scorePopKey: st.scorePopKey + 1, comboKey: st.comboKey + 1
+      }), () => this.saveGame());
+      setTimeout(() => this.setState({ fxPop: [], placedNow: [], nudged: [] }, () => this.checkOver()), 400);
+      if (perfect) setTimeout(() => this.setState({ mochiCrown: false }), 2600);
+    } else {
+      hearts = Math.max(0, hearts - 1);
+      let resetNow = false;
+      if (hearts === 0 && combo > 0) { lostCombo = combo; reviveLeft = 3; combo = 0; resetNow = true; }
+      else if (reviveLeft > 0) { reviveLeft -= 1; if (reviveLeft === 0) lostCombo = 0; }
+      this.saveMeta();
+      if (m) {
+        this.spawnPlacePuff(placed, piece.color, m);
+        this.spawnMiniPop(placed, piece.shape.cells.length, m);
+      }
+      let tray2 = tray;
+      if (needRefill) {
+        if (isDaily) { const tk = this.takeDaily(seqPos); tray2 = tk.tray; seqPos = tk.seqPos; }
+        else tray2 = this.refill(board, moves);
+      }
+      this.setState(st => ({
+        board, tray: tray2, score, combo, hearts, lostCombo, reviveLeft, moves, seqPos,
+        placedNow: placed, nudged,
+        recordLive: st.recordLive || (!isDaily && best > 0 && score > best),
+        scorePopKey: st.scorePopKey + 1
+      }), () => this.saveGame());
+      this.wasCrisis = board.filter(v => !v).length < 15;
+      if (resetNow) this.setBubble('3수 안에 두 줄 지우면 콤보 부활! 🔥', 'worried');
+      else if (hearts === 1 && combo >= 2) this.setBubble('하트 1개 남았어요! 🥺', 'worried');
+      else if (!isDaily && best > 0 && !this.nearHinted && score >= best * .9 && score <= best) { this.nearHinted = true; this.setBubble('조금만 더요! 신기록이 코앞이에요 👑', 'happy'); }
+      setTimeout(() => this.setState({ placedNow: [], nudged: [] }), 430);
+      setTimeout(() => this.checkOver(), 60);
+    }
+  }
+
+  // ---------- game end / rescue ----------
+  canRescue() {
+    const s = this.state;
+    if (s.mode !== 'classic') return false;
+    if (this.meta.rescue.day === this.todayStr()) return false;
+    return (s.best > 0 && s.score >= s.best * .5) || s.score >= 500;
+  }
+  checkOver() {
+    const s = this.state;
+    if (!s.started || s.over || s.sinking || s.rescueShow) return;
+    const alive = s.tray.some(p => p && this.anyFit(s.board, p.shape));
+    if (alive) return;
+    if (s.mode === 'daily') {
+      const trayEmpty = s.tray.every(p => !p);
+      this.finishDaily(trayEmpty && s.seqPos >= 30);
+      return;
+    }
+    if (this.canRescue()) {
+      this.setState({ rescueShow: true, mood: 'worried', ghost: null });
+      return;
+    }
+    this.doGameOver();
+  }
+  onRescueYes = () => {
+    this.meta.rescue.day = this.todayStr();
+    this.saveMeta();
+    const board = this.state.board.slice();
+    const counts = [];
+    for (let r = 0; r < 8; r++) { let n = 0; for (let c = 0; c < 8; c++) if (board[r * 8 + c]) n++; counts.push({ r, n }); }
+    counts.sort((a, b) => b.n - a.n || b.r - a.r);
+    const rows = [counts[0].r, counts[1].r];
+    const melt = [];
+    rows.forEach(r => { for (let c = 0; c < 8; c++) { const i = r * 8 + c; if (board[i]) { melt.push({ i, color: board[i], col: c }); board[i] = null; } } });
+    this.sNom(); this.buzz([10, 30, 10]);
+    this.setState({ rescueShow: false, board, fxMelt: melt, mood: 'happy' }, () => this.saveGame());
+    this.setBubble('냠냠! 자리가 생겼어요, 이어서 가요 ✨', 'happy', 3000);
+    setTimeout(() => this.setState({ fxMelt: [] }, () => this.checkOver()), 700);
+  };
+  onRescueNo = () => {
+    this.setState({ rescueShow: false });
+    setTimeout(() => this.doGameOver(), 60);
+  };
+  doGameOver() {
+    const s = this.state;
+    const bestPrev = s.best;
+    const score = s.score;
+    const rec = score > bestPrev;
+    let copy, emph = false;
+    if (bestPrev === 0) { copy = '🌱 첫 기록 달성! 시작이 좋아요'; }
+    else if (rec) { copy = '🎉 신기록!! 이건 자랑해야 해요'; }
+    else if (score >= bestPrev * .9) { copy = '신기록까지 딱 ' + (bestPrev - score + 1).toLocaleString() + '점… 너무 아까워요!'; emph = true; }
+    else if (score >= bestPrev * .7) { copy = '한 번 더면 될 것 같은데…?'; emph = true; }
+    else { copy = '괜찮아요, 오늘도 충분히 몽글몽글했어요'; }
+    this.overCtx = { copy, emph, daily: false, moodLine: this.pickFrom(this.COPY.moodLine) };
+    const wfG = this.weekFrameId();
+    if (!this.meta.frames[wfG]) this.meta.frames[wfG] = true;
+    this.saveMeta();
+    try { if (rec) localStorage.setItem('mgp-best', String(score)); } catch (e) {}
+    this.clearSave('classic');
+    this.sSad();
+    this.setState({ sinking: true, mood: 'sad', hasSave: false, ghost: null });
+    setTimeout(() => {
+      this.setState({
+        over: true, sinking: false, overWarm: false,
+        newRecord: rec && bestPrev > 0, best: rec ? score : bestPrev,
+        frameSel: this.weekFrameId(), moodCardOn: false, cardImgUrl: '',
+        bubble: '오늘은 여기까지! 한 판 더 갈래요?'
+      }, () => {
+        this.countUp();
+        this.cardFeed = null; this.cardStory = null;
+        setTimeout(() => this.genCards(), 80);
+        if (rec && bestPrev > 0) { this.confetti(70); this.buzz([30, 50, 30, 50, 60]); }
+        else if (bestPrev === 0) { this.confetti(26); }
+      });
+      setTimeout(() => this.setState({ overWarm: true }), 900);
+    }, 950);
+  }
+  finishDaily(complete) {
+    const s = this.state;
+    const t = this.todayStr();
+    const official = s.dailyOfficial;
+    if (official) {
+      const key = t.slice(0, 7);
+      const day = parseInt(t.slice(8), 10);
+      if (!this.meta.daily.stamps[key]) this.meta.daily.stamps[key] = [];
+      if (this.meta.daily.stamps[key].indexOf(day) < 0) this.meta.daily.stamps[key].push(day);
+      this.meta.daily.results[t] = s.score;
+      this.saveMeta();
+    }
+    this.overCtx = {
+      copy: complete ? '🍮 30조각 완주! 대단해요' : '오늘은 여기까지 왔어요. 내일 또 만나요',
+      emph: false, daily: true, official, complete,
+      moodLine: this.pickFrom(this.COPY.moodLine)
+    };
+    const wfD = this.weekFrameId();
+    if (!this.meta.frames[wfD]) this.meta.frames[wfD] = true;
+    this.saveMeta();
+    this.clearSave('daily');
+    if (complete) this.sArp(); else this.sSad();
+    this.setState({ sinking: true, mood: complete ? 'happy' : 'sad', ghost: null });
+    setTimeout(() => {
+      this.setState({
+        over: true, sinking: false, overWarm: false, newRecord: false,
+        frameSel: this.weekFrameId(), moodCardOn: false, cardImgUrl: '',
+        bubble: complete ? '내일의 조각도 기대해줘요 🍮' : '오늘은 여기까지! 한 판 더 갈래요?'
+      }, () => {
+        this.countUp();
+        this.cardFeed = null; this.cardStory = null;
+        setTimeout(() => this.genCards(), 80);
+        if (complete) this.confetti(30);
+      });
+      setTimeout(() => this.setState({ overWarm: true }), 900);
+    }, 950);
+  }
+  countUp() {
+    const el = this.overScoreRef.current; if (!el) return;
+    const target = this.state.score;
+    el.textContent = '0';
+    const t0 = performance.now(), dur = 850;
+    const step = (t) => {
+      if (this.overScoreRef.current !== el) return;
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * e).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+      else el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    };
+    requestAnimationFrame(step);
+  }
+
+  // ---------- FX ----------
+  flash(nLines) {
+    if (this.isCalm()) return;
+    const fx = this.fxRef.current; if (!fx) return;
+    const el = document.createElement('div');
+    el.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 50% 42%, rgba(255,205,225,' + (nLines >= 3 ? .5 : .32) + '), rgba(255,248,240,0) 70%);';
+    fx.appendChild(el);
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: nLines >= 3 ? 340 : 240, easing: 'ease-out' }).onfinish = () => el.remove();
+  }
+  perfectFx() {
+    const fx = this.fxRef.current; if (!fx) return;
+    if (!this.isCalm()) {
+      const fl = document.createElement('div');
+      fl.style.cssText = 'position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,205,225,.55),rgba(220,210,251,.55),rgba(203,233,255,.55));';
+      fx.appendChild(fl);
+      fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, easing: 'ease-out' }).onfinish = () => fl.remove();
+    }
+    const ty = document.createElement('div');
+    ty.textContent = '퍼펙트 몽글!';
+    ty.style.cssText = 'position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:46px;font-weight:900;color:#F27FA8;letter-spacing:-1px;text-shadow:0 3px 0 #FFFFFF,0 -2px 0 #FFFFFF,3px 0 0 #FFFFFF,-3px 0 0 #FFFFFF,0 8px 22px rgba(242,127,168,.45);white-space:nowrap;';
+    fx.appendChild(ty);
+    ty.animate([
+      { transform: 'translate(-50%,-50%) scale(.4) rotate(-4deg)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) scale(1.15) rotate(2deg)', opacity: 1, offset: .3 },
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .55 },
+      { transform: 'translate(-50%,-56%) scale(1)', opacity: 1, offset: .82 },
+      { transform: 'translate(-50%,-70%) scale(.9)', opacity: 0 }
+    ], { duration: 1500, easing: 'cubic-bezier(.34,1.56,.64,1)' }).onfinish = () => ty.remove();
+  }
+  spawnMiniPop(indices, n, m) {
+    const fx = this.fxRef.current; if (!fx) return;
+    let sx = 0, sy = 0;
+    indices.forEach(i => { const p = this.cellCenterM(i, m); sx += p.x; sy += p.y; });
+    const el = document.createElement('div');
+    el.textContent = '+' + n;
+    el.style.cssText = 'position:absolute;left:' + (sx / indices.length) + 'px;top:' + (sy / indices.length) + 'px;transform:translate(-50%,-50%);font-size:16px;font-weight:900;color:#B3A195;text-shadow:0 1px 0 #FFFFFF,0 -1px 0 #FFFFFF,1px 0 0 #FFFFFF,-1px 0 0 #FFFFFF;pointer-events:none;';
+    fx.appendChild(el);
+    el.animate([
+      { transform: 'translate(-50%,-50%) translateY(2px)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) translateY(-6px)', opacity: 1, offset: .3 },
+      { transform: 'translate(-50%,-50%) translateY(-26px)', opacity: 0 }
+    ], { duration: 560, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => el.remove();
+  }
+  spawnScorePop(indices, gained, combo, nLines, m, revived, perfect) {
+    const fx = this.fxRef.current; if (!fx) return;
+    let sx = 0, sy = 0;
+    indices.forEach(i => { const p = this.cellCenterM(i, m); sx += p.x; sy += p.y; });
+    const cx = sx / indices.length, cy = sy / indices.length;
+    const praise = combo >= 6 ? '전설의 모찌!' : combo === 5 ? '몽글몽글!!' : combo === 4 ? '대단해요!' : combo === 3 ? '말랑말랑~' : combo === 2 ? '좋아요!' : '';
+    const big = nLines >= 3 ? '트리플 팡!!' : nLines === 2 ? '더블 팡!' : praise;
+    const bigSize = Math.min(24 + combo * 3 + nLines * 5, 46);
+    const subs = [];
+    if (revived) subs.push('콤보 부활!');
+    if (nLines >= 2 && praise) subs.push(praise);
+    if (combo >= 2) subs.push('콤보 ×' + combo);
+    if (perfect) subs.push('퍼펙트 +300');
+    const el = document.createElement('div');
+    el.innerHTML =
+      (big ? '<div style="font-size:' + bigSize + 'px;font-weight:900;color:#F27FA8;letter-spacing:-1px;text-shadow:0 2px 0 #FFFFFF,0 -2px 0 #FFFFFF,2px 0 0 #FFFFFF,-2px 0 0 #FFFFFF,0 6px 14px rgba(242,127,168,.4);white-space:nowrap;">' + big + '</div>' : '')
+      + '<div style="font-size:30px;font-weight:900;color:#A18AE8;text-shadow:0 2px 0 #FFFFFF,0 -1px 0 #FFFFFF,2px 0 0 #FFFFFF,-2px 0 0 #FFFFFF,0 4px 10px rgba(161,138,232,.35);letter-spacing:-1px;margin-top:1px;">+' + gained.toLocaleString() + '</div>'
+      + (subs.length ? '<div style="font-size:13px;font-weight:900;color:#8A776C;text-shadow:0 1px 0 #FFFFFF,0 -1px 0 #FFFFFF,1px 0 0 #FFFFFF,-1px 0 0 #FFFFFF;margin-top:2px;">' + subs.join(' · ') + '</div>' : '');
+    el.style.cssText = 'position:absolute;left:' + cx + 'px;top:' + cy + 'px;transform:translate(-50%,-50%);text-align:center;pointer-events:none;';
+    fx.appendChild(el);
+    el.animate([
+      { transform: 'translate(-50%,-50%) translateY(8px) scale(.5)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) translateY(-8px) scale(1.12)', opacity: 1, offset: .26 },
+      { transform: 'translate(-50%,-50%) translateY(-16px) scale(1)', opacity: 1, offset: .6 },
+      { transform: 'translate(-50%,-50%) translateY(-54px) scale(.92)', opacity: 0 }
+    ], { duration: 1050, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => el.remove();
+  }
+  spawnPlacePuff(indices, colorKey, m) {
+    const fx = this.fxRef.current; if (!fx) return;
+    let sx = 0, sy = 0;
+    indices.forEach(i => { const p = this.cellCenterM(i, m); sx += p.x; sy += p.y; });
+    const col = this.COLORS[colorKey] || this.COLORS.pink;
+    const cx = sx / indices.length, cy = sy / indices.length;
+    const ring = document.createElement('div');
+    ring.style.cssText = 'position:absolute;left:' + cx + 'px;top:' + cy + 'px;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid ' + col.l + ';border-radius:50%;';
+    fx.appendChild(ring);
+    ring.animate([
+      { transform: 'scale(.4)', opacity: .9 },
+      { transform: 'scale(2.4)', opacity: 0 }
+    ], { duration: 380, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => ring.remove();
+    for (let k = 0; k < 5; k++) {
+      const dt = document.createElement('div');
+      dt.style.cssText = 'position:absolute;width:5px;height:5px;border-radius:50%;background:' + col.m + ';left:' + cx + 'px;top:' + cy + 'px;';
+      fx.appendChild(dt);
+      const a = Math.random() * Math.PI * 2, dist = 18 + Math.random() * 22;
+      dt.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: .9 },
+        { transform: 'translate(' + (Math.cos(a) * dist) + 'px,' + (Math.sin(a) * dist - 10) + 'px) scale(0)', opacity: 0 }
+      ], { duration: 360 + Math.random() * 180, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => dt.remove();
+    }
+  }
+  spawnBurst(indices, fxPop, combo, m) {
+    const fx = this.fxRef.current; if (!fx) return;
+    const inten = this.props.comboFx ?? 1;
+    const colorOf = {};
+    fxPop.forEach(f => colorOf[f.i] = f.color);
+    let n = Math.round((3 + Math.min(combo, 5)) * inten);
+    n = Math.min(n, Math.max(1, Math.floor(80 / indices.length)));
+    indices.forEach(i => {
+      const p = this.cellCenterM(i, m);
+      const col = this.COLORS[colorOf[i]] || this.COLORS.pink;
+      for (let k = 0; k < n; k++) {
+        const el = document.createElement('div');
+        const sz = 5 + Math.random() * 7;
+        const star = combo >= 2 && Math.random() < .3;
+        if (star) { el.textContent = '✦'; el.style.cssText = 'position:absolute;font-size:' + (9 + Math.random() * 8) + 'px;color:#FFD98E;left:' + p.x + 'px;top:' + p.y + 'px;'; }
+        else el.style.cssText = 'position:absolute;width:' + sz + 'px;height:' + sz + 'px;border-radius:50%;background:' + (Math.random() < .5 ? col.m : col.l) + ';left:' + p.x + 'px;top:' + p.y + 'px;';
+        fx.appendChild(el);
+        const a = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 55;
+        el.animate([
+          { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+          { transform: 'translate(' + (Math.cos(a) * dist) + 'px,' + (Math.sin(a) * dist - 20) + 'px) scale(0)', opacity: 0 }
+        ], { duration: 480 + Math.random() * 340, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => el.remove();
+      }
+    });
+  }
+  confetti(count) {
+    const fx = this.fxRef.current; if (!fx) return;
+    const cols = ['#FFA8C5', '#C3B2F7', '#9DE6C9', '#FFD98E', '#A5D8FF'];
+    const nn = Math.min(count || 70, 80);
+    for (let k = 0; k < nn; k++) {
+      const el = document.createElement('div');
+      const w = 6 + Math.random() * 6;
+      el.style.cssText = 'position:absolute;width:' + w + 'px;height:' + (w * .6) + 'px;border-radius:2px;background:' + cols[k % 5] + ';left:' + (Math.random() * 100) + '%;top:-20px;';
+      fx.appendChild(el);
+      el.animate([
+        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+        { transform: 'translateY(' + (window.innerHeight + 60) + 'px) rotate(' + (360 + Math.random() * 540) + 'deg)', opacity: .9 }
+      ], { duration: 1800 + Math.random() * 1400, delay: Math.random() * 500, easing: 'cubic-bezier(.3,.4,.6,1)' }).onfinish = () => el.remove();
+    }
+  }
+
+  // ---------- emotion layer ----------
+  pickFrom(pool) { return pool[Math.floor(Math.random() * pool.length)]; }
+  pickCopy(cat) {
+    if (Math.random() < .02) return this.pickFrom(this.COPY.rare);
+    return this.pickFrom(this.COPY[cat] || this.COPY.clear);
+  }
+  isNight() { const h = new Date().getHours(); return h >= 22 || h < 5; }
+  moodToday() {
+    const m = this.meta.mood || {};
+    return (m.day === this.todayStr() && m.value) ? m.value : null;
+  }
+  getGreeting() {
+    if (Math.random() < .02) return this.pickFrom(this.COPY.rare);
+    const now = new Date(), h = now.getHours(), day = now.getDay();
+    let pool = (h < 5 ? this.COPY.night : h < 11 ? this.COPY.morning : h < 14 ? this.COPY.lunch : h < 18 ? this.COPY.afternoon : h < 22 ? this.COPY.evening : this.COPY.night).slice();
+    if (day === 1) pool = pool.concat(this.COPY.monday);
+    if (day === 5) pool = pool.concat(this.COPY.friday);
+    if (day === 0 || day === 6) pool = pool.concat(this.COPY.weekend);
+    const mv = this.moodToday();
+    if (mv === 'sunny') pool = pool.concat(this.COPY.greetSunny, this.COPY.greetSunny);
+    else if (mv === 'calm') pool = pool.concat(this.COPY.greetCalm, this.COPY.greetCalm);
+    else if (mv === 'tired') pool = pool.concat(this.COPY.greetTired, this.COPY.greetTired);
+    else if (mv === 'blue') pool = pool.concat(this.COPY.greetBlue, this.COPY.greetBlue);
+    return this.pickFrom(pool);
+  }
+  pickMood(v) {
+    this.meta.mood = { day: this.todayStr(), value: v };
+    this.saveMeta();
+    const resp = v === 'sunny' ? '오늘 그 기분, 젤리에 그대로 실어봐요!'
+      : v === 'calm' ? '좋아요, 오늘은 잔잔하게 가요 😌'
+      : v === 'tired' ? '무리 금지예요. 천천히, 몽글하게'
+      : v === 'blue' ? '그런 날도 있어요. 모찌가 곁에 있을게요 ♥' : '';
+    this.setState({ sheet: null, greetLine: this.getGreeting() });
+    if (resp) { this.setBubble(resp, 'happy', 3400); this.sCandy(); }
+  }
+  scheduleBlink() {
+    clearTimeout(this.blinkTimer);
+    this.blinkTimer = setTimeout(() => {
+      if (!this.state.dozing) {
+        this.setState({ blinkOn: true });
+        setTimeout(() => this.setState({ blinkOn: false }), 110);
+      }
+      this.scheduleBlink();
+    }, 3000 + Math.random() * 3000);
+  }
+  wakeInput() {
+    this.lastInput = Date.now();
+    if (this.state.dozing) {
+      this.setState({ dozing: false });
+      this.setBubble(this.pickFrom(this.COPY.wake), 'idle');
+    }
+  }
+  checkIdle() {
+    const s = this.state;
+    if (s.dozing || !s.started || s.over || s.sinking || s.rescueShow || s.sheet || this.drag) return;
+    if (Date.now() - this.lastInput > 30000) {
+      clearTimeout(this.bubbleTimer);
+      this.setState(st => ({ dozing: true, bubble: this.pickFrom(this.COPY.doze), mood: 'idle', bubbleKey: st.bubbleKey + 1 }));
+    }
+  }
+  onMochiTap = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    this.ensureAudio();
+    const wasDozing = this.state.dozing;
+    this.lastInput = Date.now();
+    if (wasDozing) this.setState({ dozing: false });
+    const el = this.mochiRef.current;
+    if (el) el.animate([
+      { transform: 'scale(1)' }, { transform: 'scale(1.14,.86)' }, { transform: 'scale(.94,1.06)' }, { transform: 'scale(1)' }
+    ], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    this.bell(1568, .1, .08); this.bell(1976, .13, .07, .06);
+    this.buzz(6);
+    if (el) {
+      const r = el.getBoundingClientRect();
+      this.spawnHearts(r.left + r.width / 2, r.top);
+    }
+    const t = this.todayStr();
+    if (this.meta.mochiTapDay !== t) {
+      this.meta.mochiTapDay = t;
+      this.saveMeta();
+      this.setBubble('오늘도 만나러 와줘서 고마워요 ♥', 'happy', 3400);
+    } else if (wasDozing) {
+      this.setBubble(this.pickFrom(this.COPY.wake), 'happy');
+    } else if (this.state.started && !this.state.over && !this.state.sinking && Math.random() < .7) {
+      this.speakContext();
+    } else {
+      this.setBubble(this.pickCopy('tap'), 'happy');
+    }
+  };
+  spawnHearts(x, y) {
+    const fx = this.fxRef.current; if (!fx) return;
+    for (let k = 0; k < 4; k++) {
+      const el = document.createElement('div');
+      el.textContent = '♥';
+      el.style.cssText = 'position:absolute;left:' + (x - 16 + Math.random() * 32) + 'px;top:' + (y - 2) + 'px;font-size:' + (10 + Math.random() * 7) + 'px;color:#F27FA8;';
+      fx.appendChild(el);
+      el.animate([
+        { transform: 'translateY(0) scale(.6)', opacity: 0 },
+        { transform: 'translateY(-11px) scale(1.1)', opacity: 1, offset: .3 },
+        { transform: 'translateY(-30px) scale(1)', opacity: 0 }
+      ], { duration: 700 + Math.random() * 300, delay: k * 70, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => el.remove();
+    }
+  }
+
+  lonelyOpenCells() {
+    const b = this.state.board, out = [];
+    for (let r = 0; r < 8 && out.length < 3; r++) {
+      let e = -1, n = 0;
+      for (let c = 0; c < 8; c++) if (!b[r * 8 + c]) { n++; e = r * 8 + c; }
+      if (n === 1 && out.indexOf(e) < 0) out.push(e);
+    }
+    for (let c = 0; c < 8 && out.length < 3; c++) {
+      let e = -1, n = 0;
+      for (let r = 0; r < 8; r++) if (!b[r * 8 + c]) { n++; e = r * 8 + c; }
+      if (n === 1 && out.indexOf(e) < 0) out.push(e);
+    }
+    return out;
+  }
+  flashCells(indices) {
+    const fx = this.fxRef.current, m = this.measure();
+    if (!fx || !m) return;
+    indices.forEach((i, k) => {
+      const p = this.cellCenterM(i, m);
+      const ring = document.createElement('div');
+      ring.style.cssText = 'position:absolute;left:' + p.x + 'px;top:' + p.y + 'px;width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid #FFD98E;border-radius:10px;';
+      fx.appendChild(ring);
+      ring.animate([
+        { transform: 'scale(.5)', opacity: 0 },
+        { transform: 'scale(1.15)', opacity: 1, offset: .4 },
+        { transform: 'scale(1.55)', opacity: 0 }
+      ], { duration: 720, delay: k * 130, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => ring.remove();
+    });
+  }
+  speakContext() {
+    const s = this.state;
+    const lonely = this.lonelyOpenCells();
+    if (lonely.length) {
+      this.flashCells(lonely);
+      this.setBubble(lonely.length > 1 ? '반짝이는 곳! 한 칸씩만 채우면 팡이에요 👀' : '반짝이는 저 한 칸! 채우면 바로 팡이에요 👀', 'happy', 3000);
+      return;
+    }
+    const clearReady = s.tray.some(p => p && this.canClearShape(s.board, p.shape));
+    if (clearReady) { this.setBubble('지금 손에 팡 각이 보여요…! ✨', 'happy', 2800); return; }
+    if (s.combo >= 2) { this.setBubble('콤보 흐름 타는 중이에요, 이대로 쭉!', 'happy'); return; }
+    if (s.hearts === 1 && s.combo >= 1) { this.setBubble('하트 하나 남았어요. 침착하게, 몽글하게', 'worried'); return; }
+    const empty = s.board.filter(v => !v).length;
+    if (empty < 15) { this.setBubble(this.pickFrom(this.COPY.crisis), 'worried'); return; }
+    if (s.tray.some(p => p && !this.anyFit(s.board, p.shape))) { this.setBubble('흐린 조각은 지금 자리가 없어요. 다른 것부터!', 'idle'); return; }
+    this.setBubble(this.pickCopy('tap'), 'happy');
+  }
+  onBubbleTap = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    this.ensureAudio();
+    this.lastInput = Date.now();
+    if (this.state.dozing) { this.setState({ dozing: false }); this.setBubble(this.pickFrom(this.COPY.wake), 'idle'); return; }
+    if (!this.state.started || this.state.over || this.state.sinking) { this.setBubble(this.pickCopy('tap'), 'happy'); return; }
+    this.sTok();
+    this.speakContext();
+  };
+
+  // ---------- weekly frames & card 2.0 ----------
+  weekFrameId() {
+    const d = new Date();
+    const jan = new Date(d.getFullYear(), 0, 1);
+    const wk = Math.floor(((d - jan) / 86400000 + jan.getDay()) / 7);
+    return ((wk % 6) + 6) % 6;
+  }
+  ownedFrameIds() {
+    return Object.keys(this.meta.frames || {}).map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < 6).sort((a, b) => a - b);
+  }
+  cycleFrame(dir) {
+    const owned = this.ownedFrameIds();
+    if (owned.length < 2) return;
+    let i = owned.indexOf(this.state.frameSel);
+    if (i < 0) i = 0;
+    i = (i + dir + owned.length) % owned.length;
+    this.sTok();
+    this.setState({ frameSel: owned[i] }, () => this.genCards());
+  }
+  drawMochiFace(ctx, mx, my, sc) {
+    ctx.fillStyle = '#FFF3E4';
+    ctx.beginPath(); ctx.ellipse(mx, my, 62 * sc, 52 * sc, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(mx - 38 * sc, my - 46 * sc, 15 * sc, 17 * sc, -.4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(mx + 38 * sc, my - 46 * sc, 15 * sc, 17 * sc, .4, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#6B5B52'; ctx.lineWidth = 5 * sc; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(mx - 22 * sc, my - 8 * sc, 9 * sc, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx + 22 * sc, my - 8 * sc, 9 * sc, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#FFC7D6';
+    ctx.beginPath(); ctx.ellipse(mx - 40 * sc, my + 8 * sc, 12 * sc, 7 * sc, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(mx + 40 * sc, my + 8 * sc, 12 * sc, 7 * sc, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#6B5B52';
+    ctx.beginPath(); ctx.arc(mx, my + 12 * sc, 7 * sc, .1 * Math.PI, .9 * Math.PI); ctx.stroke();
+  }
+  drawDeco(ctx, id, x, y, w, h) {
+    const fr = this.FRAMES[id] || this.FRAMES[0];
+    const F = "'Pretendard Variable',Pretendard,sans-serif";
+    ctx.save();
+    if (id === 0) {
+      ctx.fillStyle = fr.l; ctx.globalAlpha = .8;
+      for (let px = x + 14; px < x + w - 6; px += 26) {
+        ctx.beginPath(); ctx.arc(px, y, 9, 0, Math.PI); ctx.fill();
+        ctx.beginPath(); ctx.arc(px, y + h, 9, Math.PI, 0); ctx.fill();
+      }
+    } else if (id === 1) {
+      ctx.fillStyle = fr.a; ctx.globalAlpha = .5;
+      [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(cn => {
+        ctx.beginPath(); ctx.moveTo(cn[0], cn[1] + cn[3] * 44); ctx.lineTo(cn[0] + cn[2] * 44, cn[1]); ctx.lineTo(cn[0] + cn[2] * 58, cn[1]); ctx.lineTo(cn[0], cn[1] + cn[3] * 58); ctx.closePath(); ctx.fill();
+      });
+    } else if (id === 2) {
+      ctx.strokeStyle = fr.a; ctx.lineWidth = 3; ctx.globalAlpha = .5;
+      [[.1, .14, 15], [.87, .09, 10], [.9, .82, 17], [.11, .86, 9], [.5, .06, 7], [.06, .5, 9], [.94, .45, 7]].forEach(b => {
+        ctx.beginPath(); ctx.arc(x + w * b[0], y + h * b[1], b[2], 0, 7); ctx.stroke();
+      });
+    } else if (id === 3) {
+      ctx.fillStyle = fr.a; ctx.globalAlpha = .45;
+      for (let px = x + 16; px < x + w; px += 38) {
+        ctx.beginPath(); ctx.arc(px, y + 14, 4, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(px, y + h - 14, 4, 0, 7); ctx.fill();
+      }
+      for (let py = y + 40; py < y + h - 20; py += 38) {
+        ctx.beginPath(); ctx.arc(x + 14, py, 4, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + w - 14, py, 4, 0, 7); ctx.fill();
+      }
+    } else if (id === 4) {
+      ctx.fillStyle = fr.a; ctx.globalAlpha = .75; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      [[.08, .1, 26], [.92, .14, 20], [.9, .88, 26], [.1, .9, 18], [.5, .04, 16], [.95, .5, 14], [.05, .55, 14]].forEach(st => {
+        ctx.font = '900 ' + st[2] + 'px ' + F;
+        ctx.fillText('✦', x + w * st[0], y + h * st[1]);
+      });
+      ctx.textBaseline = 'alphabetic';
+    } else {
+      ctx.fillStyle = fr.a; ctx.globalAlpha = .5;
+      [[.07, .08, -25], [.13, .16, 10], [.9, .1, 30], [.85, .05, -15], [.92, .9, 20], [.85, .84, -30], [.08, .88, 15]].forEach(p => {
+        ctx.save(); ctx.translate(x + w * p[0], y + h * p[1]); ctx.rotate(p[2] * Math.PI / 180);
+        ctx.beginPath(); ctx.ellipse(0, 0, 6, 12, 0, 0, 7); ctx.fill(); ctx.restore();
+      });
+    }
+    ctx.restore();
+  }
+  buildCardCanvas(opts) {
+    const s = this.state;
+    const story = !!opts.story, moodCard = !!opts.moodCard;
+    const fid = typeof opts.frameId === 'number' ? opts.frameId : 0;
+    const fr = this.FRAMES[fid] || this.FRAMES[0];
+    const octx = this.overCtx || {};
+    const W = story ? 720 : 620, H = story ? 1280 : 880;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const F = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif";
+    const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+    const t = this.THEMES[s.theme];
+    ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = t.dot;
+    for (let x = 14; x < W; x += 34) for (let y = 14; y < H; y += 34) { ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill(); }
+    const cw = 500, ch = 740;
+    const cx0 = (W - cw) / 2, cy0 = (H - ch) / 2;
+    ctx.textAlign = 'center';
+    if (story) {
+      ctx.fillStyle = '#B3A195'; ctx.font = '900 36px ' + F;
+      ctx.fillText('몽글팡 🐱', W / 2, cy0 - 42);
+      ctx.fillStyle = '#C4B5A9'; ctx.font = '800 22px ' + F;
+      ctx.fillText('말랑한 젤리 블록 힐링 퍼즐', W / 2, cy0 + ch + 52);
+    }
+    ctx.save(); ctx.shadowColor = 'rgba(120,90,70,.28)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+    ctx.fillStyle = '#FFFFFF'; rr(cx0, cy0, cw, ch, 26); ctx.fill(); ctx.restore();
+    const px = cx0 + 32, py = cy0 + 32, pw = cw - 64, ph = 470;
+    const grad = ctx.createLinearGradient(0, py, 0, py + ph);
+    grad.addColorStop(0, fr.l); grad.addColorStop(.55, '#F2ECFF'); grad.addColorStop(1, '#E9F7FF');
+    ctx.fillStyle = grad; rr(px, py, pw, ph, 18); ctx.fill();
+    this.drawDeco(ctx, fid, px, py, pw, ph);
+    const mv = this.moodToday();
+    if (mv) {
+      const me = (this.MOODS.find(mm => mm.v === mv) || {}).e || '';
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = .92;
+      ctx.beginPath(); ctx.arc(px + pw - 40, py + 40, 27, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1; ctx.font = '26px ' + F;
+      ctx.fillText(me, px + pw - 40, py + 49);
+      ctx.restore();
+      ctx.textAlign = 'center';
+    }
+    if (moodCard) {
+      this.drawMochiFace(ctx, cx0 + cw / 2, py + 205, 1.45);
+      ctx.fillStyle = '#B3A195'; ctx.font = '800 20px ' + F;
+      ctx.fillText('오 늘 의  한 마 디', cx0 + cw / 2, py + 338);
+      ctx.fillStyle = '#6B5B52'; ctx.font = '900 30px ' + F;
+      ctx.fillText(octx.moodLine || '오늘도 무사히 몽글몽글', cx0 + cw / 2, py + 388);
+    } else {
+      ctx.fillStyle = '#B3A195'; ctx.font = '800 24px ' + F;
+      ctx.fillText(octx.daily ? '오늘의 몽글 🍮' : '오늘의 몽글 기록', cx0 + cw / 2, py + 52);
+      ctx.font = '800 20px ' + F;
+      ctx.fillText('S C O R E', cx0 + cw / 2, py + 114);
+      ctx.fillStyle = '#6B5B52'; ctx.font = '900 104px ' + F;
+      ctx.fillText(s.score.toLocaleString(), cx0 + cw / 2, py + 218);
+      ctx.fillStyle = '#F27FA8'; ctx.font = '800 21px ' + F;
+      ctx.fillText(octx.copy || '오늘도 충분히 몽글몽글했어요', cx0 + cw / 2, py + 262);
+      this.drawMochiFace(ctx, cx0 + cw / 2, py + 372, 1);
+      ctx.fillStyle = '#8A776C'; ctx.font = '800 23px ' + F;
+      ctx.fillText('🔥 최고 콤보 ×' + s.maxCombo + '   🍬 줄 ' + s.lines + '개', cx0 + cw / 2, cy0 + 562);
+    }
+    ctx.fillStyle = '#C4B5A9'; ctx.font = '800 18px ' + F;
+    ctx.fillText('🖼 ' + fr.name + ' · 이번 주 한정 프레임', cx0 + cw / 2, cy0 + (moodCard ? 572 : 602));
+    ctx.fillStyle = '#C4B5A9'; ctx.font = '700 22px ' + F;
+    ctx.fillText(this.dateStr() + ' · 몽글팡 🐱', cx0 + cw / 2, cy0 + 648);
+    ctx.fillStyle = '#E8DCCF'; ctx.font = '800 19px ' + F;
+    ctx.fillText('말랑한 젤리 블록 힐링 퍼즐', cx0 + cw / 2, cy0 + 694);
+    return cv;
+  }
+  genCards() {
+    const seq = ++this.cardGen;
+    const opts = { frameId: this.state.frameSel, moodCard: this.state.moodCardOn };
+    const feed = this.buildCardCanvas(Object.assign({ story: false }, opts));
+    const story = this.buildCardCanvas(Object.assign({ story: true }, opts));
+    feed.toBlob(b => {
+      if (seq !== this.cardGen || !b) return;
+      this.cardFeed = b;
+      const url = URL.createObjectURL(b);
+      const old = this.state.cardImgUrl;
+      this.setState({ cardImgUrl: url }, () => {
+        const img = this.cardImgRef.current;
+        if (img) img.src = url;
+      });
+      if (old) setTimeout(() => { try { URL.revokeObjectURL(old); } catch (e) {} }, 1200);
+    });
+    story.toBlob(b => { if (seq === this.cardGen && b) this.cardStory = b; });
+  }
+  shareBlob(blob, name) {
+    if (!blob) return;
+    try {
+      const file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: '몽글팡' }).catch(() => {});
+        return;
+      }
+    } catch (e) {}
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }
+  onShareFeed = () => this.shareBlob(this.cardFeed, 'monggeulpang-' + this.state.score + '.png');
+  onShareStory = () => this.shareBlob(this.cardStory, 'monggeulpang-story-' + this.state.score + '.png');
+
+  // ---------- result card ----------
+  praise() { return (this.overCtx && this.overCtx.copy) || '괜찮아요, 오늘도 충분히 몽글몽글했어요'; }
+  dateStr() {
+    const d = new Date();
+    return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  }
+  buildCard() {
+    const s = this.state;
+    const daily = this.overCtx && this.overCtx.daily;
+    const W = 620, H = 880, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+    const t = this.THEMES[s.theme];
+    ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = t.dot;
+    for (let x = 14; x < W; x += 34) for (let y = 14; y < H; y += 34) { ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill(); }
+    ctx.save(); ctx.shadowColor = 'rgba(120,90,70,.28)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+    ctx.fillStyle = '#FFFFFF'; rr(60, 70, 500, 740, 26); ctx.fill(); ctx.restore();
+    const grad = ctx.createLinearGradient(0, 110, 0, 560);
+    grad.addColorStop(0, '#FFEDF3'); grad.addColorStop(.5, '#F2ECFF'); grad.addColorStop(1, '#E9F7FF');
+    ctx.fillStyle = grad; rr(92, 102, 436, 470, 18); ctx.fill();
+    const F = "'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif";
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#B3A195'; ctx.font = '800 24px ' + F; ctx.fillText(daily ? '오늘의 몽글 🍮' : '오늘의 몽글 기록', W / 2, 148);
+    ctx.fillStyle = '#B3A195'; ctx.font = '800 22px ' + F; ctx.fillText('S C O R E', W / 2, 218);
+    ctx.fillStyle = '#6B5B52'; ctx.font = '900 110px ' + F; ctx.fillText(s.score.toLocaleString(), W / 2, 330);
+    if (s.newRecord) { ctx.font = '54px ' + F; ctx.fillText('👑', W / 2, 100); ctx.fillStyle = '#F27FA8'; ctx.font = '800 26px ' + F; ctx.fillText('🎉 신기록!! 이건 자랑해야 해요', W / 2, 385); }
+    const mx = W / 2, my = 470;
+    ctx.fillStyle = '#FFF3E4';
+    ctx.beginPath(); ctx.ellipse(mx, my, 62, 52, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(mx - 38, my - 46, 15, 17, -.4, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(mx + 38, my - 46, 15, 17, .4, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#6B5B52'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(mx - 22, my - 8, 9, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx + 22, my - 8, 9, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#FFC7D6';
+    ctx.beginPath(); ctx.ellipse(mx - 40, my + 8, 12, 7, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(mx + 40, my + 8, 12, 7, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx, my + 12, 7, .1 * Math.PI, .9 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#6B5B52'; ctx.font = '800 28px ' + F;
+    ctx.fillText(this.praise(), W / 2, 640);
+    ctx.fillStyle = '#8A776C'; ctx.font = '800 24px ' + F;
+    ctx.fillText('🔥 최고 콤보 ×' + s.maxCombo + '   🍬 줄 ' + s.lines + '개', W / 2, 690);
+    ctx.fillStyle = '#C4B5A9'; ctx.font = '700 24px ' + F;
+    ctx.fillText(this.dateStr() + ' · 몽글팡 🐱', W / 2, 738);
+    ctx.fillStyle = '#E8DCCF'; ctx.font = '800 20px ' + F;
+    ctx.fillText('말랑한 젤리 블록 힐링 퍼즐', W / 2, 785);
+    return cv;
+  }
+  saveCard = async () => {
+    const cv = this.buildCard();
+    const blob = await new Promise(res => cv.toBlob(res));
+    if (!blob) return;
+    const name = 'monggeulpang-' + this.state.score + '.png';
+    try {
+      const file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: '몽글팡' });
+        return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  };
+
+  // ---------- styles ----------
+  jelly(colorKey, size, extra) {
+    const c = this.COLORS[colorKey] || this.COLORS.pink;
+    return Object.assign({
+      position: 'relative',
+      background: 'radial-gradient(130% 115% at 32% 6%,' + c.l + ' 0%,' + c.m + ' 54%,' + c.d + ' 100%)',
+      borderRadius: Math.max(7, size * .32) + 'px',
+      boxShadow: 'inset 0 ' + Math.max(2, size * .09) + 'px ' + Math.max(3, size * .13) + 'px rgba(255,255,255,.5), inset 0 -' + Math.max(3, size * .13) + 'px ' + Math.max(4, size * .18) + 'px rgba(150,80,110,.22), inset ' + Math.max(1, size * .04) + 'px 0 ' + Math.max(2, size * .08) + 'px rgba(255,255,255,.22), 0 ' + Math.max(2, size * .07) + 'px ' + Math.max(3, size * .12) + 'px rgba(160,120,90,.18)'
+    }, extra || {});
+  }
+  jellyHi() {
+    return {
+      position: 'absolute', left: '14%', top: '9%', width: '44%', height: '30%',
+      borderRadius: '999px', pointerEvents: 'none',
+      background: 'linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.1))',
+      transform: 'rotate(-12deg)'
+    };
+  }
+
+  // ---------- sheet helpers ----------
+  buildCalendar() {
+    const now = new Date();
+    const y = now.getFullYear(), mo = now.getMonth();
+    const key = y + '-' + String(mo + 1).padStart(2, '0');
+    const stamps = new Set((this.meta.daily.stamps[key] || []));
+    const startDow = new Date(y, mo, 1).getDay();
+    const dim = new Date(y, mo + 1, 0).getDate();
+    const cells = [];
+    const total = Math.ceil((startDow + dim) / 7) * 7;
+    for (let i = 0; i < total; i++) {
+      const d = i - startDow + 1;
+      if (d < 1 || d > dim) { cells.push({ d: '', st: { height: '30px' } }); continue; }
+      const stamped = stamps.has(d);
+      const isToday = d === now.getDate();
+      let st;
+      if (stamped) {
+        st = this.jelly('pink', 30, {
+          height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: '11px', fontWeight: 900, color: '#FFFFFF', textShadow: '0 1px 2px rgba(180,110,90,.35)'
+        });
+      } else {
+        st = {
+          height: '30px', borderRadius: '9px', background: '#FBF6EF',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: '11px', fontWeight: 800, color: '#C4B5A9'
+        };
+      }
+      if (isToday) st.boxShadow = (st.boxShadow ? st.boxShadow + ', ' : '') + '0 0 0 2px #FFA8C5';
+      cells.push({ d: String(d), st });
+    }
+    return { title: y + '년 ' + (mo + 1) + '월의 젤리 도장', cells };
+  }
+  claimMission(k) {
+    const ms = this.meta.missions;
+    if (!ms.done[k] || ms.claimed[k]) return;
+    ms.claimed[k] = true;
+    this.meta.candy += 15;
+    this.saveMeta();
+    this.sCandy();
+    this.tick();
+  }
+  swapMission(k) {
+    const ms = this.meta.missions;
+    if (ms.swapUsed || k === 0 || ms.done[k]) return;
+    const pool = this.missionPool || this.MISSIONS;
+    let next = null;
+    while (ms.poolNext < pool.length) {
+      const cand = pool[ms.poolNext]; ms.poolNext += 1;
+      if (ms.list.indexOf(cand.id) < 0) { next = cand; break; }
+    }
+    if (!next) return;
+    ms.list[k - 1] = next.id;
+    ms.swapUsed = true;
+    this.saveMeta();
+    this.sTok();
+    this.tick();
+  }
+  openGift() {
+    if (this.meta.giftReady <= 0) return;
+    this.meta.giftReady -= 1;
+    this.meta.candy += 30;
+    this.saveMeta();
+    this.sArp();
+    this.confetti(24);
+    this.tick();
+  }
+
+  renderVals() {
+    const s = this.state;
+    const ghostSet = new Set();
+    if (s.ghost && this.drag) {
+      this.drag.piece.shape.cells.forEach(([x, y]) => ghostSet.add((s.ghost.r + y) * 8 + (s.ghost.c + x)));
+    }
+    const popMap = new Map();
+    s.fxPop.forEach(f => popMap.set(f.i, f.color));
+    const meltMap = new Map();
+    s.fxMelt.forEach(f => meltMap.set(f.i, f));
+    const nudgedSet = new Set(s.nudged);
+    const placedDelay = new Map(s.placedNow.map((idx, k) => [idx, k]));
+    const glowR = new Set(s.glowRows), glowC = new Set(s.glowCols);
+    const gc = this.drag ? this.COLORS[this.drag.piece.color] : null;
+
+    const lonely = new Set();
+    if (!gc && !s.sinking && s.started && !s.over && !popMap.size && !meltMap.size) {
+      for (let r = 0; r < 8 && lonely.size < 3; r++) {
+        let e = -1, n = 0;
+        for (let c = 0; c < 8; c++) if (!s.board[r * 8 + c]) { n++; e = r * 8 + c; }
+        if (n === 1) lonely.add(e);
+      }
+      for (let c = 0; c < 8 && lonely.size < 3; c++) {
+        let e = -1, n = 0;
+        for (let r = 0; r < 8; r++) if (!s.board[r * 8 + c]) { n++; e = r * 8 + c; }
+        if (n === 1) lonely.add(e);
+      }
+    }
+
+    const cells = s.board.map((v, i) => {
+      const r = Math.floor(i / 8), c = i % 8;
+      let st;
+      if (v) {
+        st = this.jelly(v, 38);
+        if (s.sinking) {
+          st.animation = 'mgSink .5s ease-in forwards';
+          st.animationDelay = (r * .06) + 's';
+        } else if (placedDelay.has(i)) {
+          st.animation = 'mgLand .34s cubic-bezier(.34,1.56,.64,1) both';
+          st.animationDelay = (placedDelay.get(i) * .022) + 's';
+        } else if (nudgedSet.has(i)) {
+          st.animation = 'mgJiggle .4s ease-out both';
+          st.animationDelay = '.05s';
+        }
+        if (!s.sinking && (glowR.has(r) || glowC.has(c))) { st.animation = 'mgGlow .7s ease-in-out infinite'; st.animationDelay = '0s'; st.boxShadow = st.boxShadow + ', 0 0 12px ' + (gc ? gc.m : '#FFD98E'); }
+      } else if (popMap.has(i)) {
+        st = this.jelly(popMap.get(i), 38);
+        st.animation = 'mgCellPop .34s ease-in forwards';
+        st.willChange = 'transform, opacity';
+      } else if (meltMap.has(i)) {
+        const f = meltMap.get(i);
+        st = this.jelly(f.color, 38);
+        st.animation = 'mgMelt .55s ease-in forwards';
+        st.animationDelay = (f.col * .035) + 's';
+        st.willChange = 'transform, opacity';
+      } else if (ghostSet.has(i) && gc) {
+        st = { background: gc.l, opacity: .65, borderRadius: '8px', boxShadow: 'inset 0 0 0 2px ' + gc.m, animation: 'mgGhostIn .18s cubic-bezier(.34,1.56,.64,1), mgGhostPulse 1.3s .18s ease-in-out infinite' };
+      } else {
+        st = { background: 'var(--mg-empty,#F6EEE5)', borderRadius: '8px' };
+        if (gc && (glowR.has(r) || glowC.has(c))) { st.background = gc.l; st.opacity = .5; }
+        else if (lonely.has(i)) st.animation = 'mgLonely 1.5s ease-in-out infinite';
+      }
+      st.width = '100%'; st.aspectRatio = '1';
+      const hi = (v || popMap.has(i) || meltMap.has(i)) ? this.jellyHi() : { display: 'none' };
+      return { st, hi };
+    });
+
+    const tray = s.tray.map((p, i) => {
+      if (!p || s.dragIdx === i) return { exists: false, onDown: (e) => this.onSlotDown(i, e) };
+      const playable = !s.over && !s.sinking && this.anyFit(s.board, p.shape);
+      const u = 20, g = 2;
+      const cellsArr = p.shape.cells.map(([x, y]) => ({
+        st: this.jelly(p.color, u - g, { position: 'absolute', left: (x * u) + 'px', top: (y * u) + 'px', width: (u - g) + 'px', height: (u - g) + 'px' }),
+        hi: this.jellyHi()
+      }));
+      return {
+        exists: true,
+        onDown: (e) => this.onSlotDown(i, e),
+        boxStyle: {
+          position: 'relative', width: (p.shape.w * u - g) + 'px', height: (p.shape.h * u - g) + 'px',
+          opacity: playable ? 1 : .3, filter: playable ? 'none' : 'saturate(.4)',
+          transition: 'opacity .3s, transform .35s cubic-bezier(.34,1.56,.64,1)',
+          cursor: playable ? 'grab' : 'default', touchAction: 'none', pointerEvents: 'none',
+          animation: 'mgDrop .4s cubic-bezier(.34,1.56,.64,1)'
+        },
+        cells: cellsArr
+      };
+    });
+
+    let dragCells = [];
+    if (this.drag) {
+      const d = this.drag, cell = d.m.cell, pitch = d.m.pitch;
+      dragCells = d.piece.shape.cells.map(([x, y]) => ({
+        st: this.jelly(d.piece.color, cell, { position: 'absolute', left: (x * pitch) + 'px', top: (y * pitch) + 'px', width: cell + 'px', height: cell + 'px' }),
+        hi: this.jellyHi()
+      }));
+    }
+
+    const mood = s.mood;
+    const moodAnim = mood === 'happy' ? 'mgBounce .55s cubic-bezier(.34,1.56,.64,1) infinite'
+      : mood === 'worried' ? 'mgWiggle .8s ease-in-out infinite'
+      : mood === 'sad' ? 'none' : 'mgBreathe 3.2s ease-in-out infinite';
+    const eyeStyle = s.dozing
+      ? { width: '9px', height: '4px', borderBottom: '2.5px solid #6B5B52', borderRadius: '0 0 60% 60%', marginTop: '3px' }
+      : mood === 'happy'
+      ? { width: '9px', height: '4px', borderBottom: '2.5px solid #6B5B52', borderRadius: '0 0 60% 60%', marginTop: '3px' }
+      : mood === 'sad'
+      ? { width: '9px', height: '4px', borderTop: '2.5px solid #6B5B52', borderRadius: '60% 60% 0 0', marginTop: '4px' }
+      : { width: '8px', height: '8px', background: '#6B5B52', borderRadius: '50%' };
+    const mouthStyle = mood === 'sad'
+      ? { position: 'absolute', top: '38px', left: '50%', transform: 'translateX(-50%)', width: '8px', height: '4px', borderTop: '2px solid #6B5B52', borderRadius: '60% 60% 0 0' }
+      : { position: 'absolute', top: '35px', left: '50%', transform: 'translateX(-50%)', width: '8px', height: '4px', borderBottom: '2px solid #6B5B52', borderRadius: '0 0 60% 60%' };
+
+    const isDaily = s.mode === 'daily' && s.started;
+    const remaining = (30 - s.seqPos) + s.tray.filter(p => p && s.dragIdx !== s.tray.indexOf(p)).length;
+    let remCount = 30 - s.seqPos;
+    s.tray.forEach(p => { if (p) remCount += 1; });
+    const prog = s.best > 0 ? Math.min(1, s.score / s.best) : 0;
+    const nearRec = s.best > 0 && s.score >= s.best * .9;
+    const overRec = s.best > 0 && s.score > s.best;
+    const heartsText = '♥'.repeat(Math.max(0, Math.min(3, s.hearts))) + '♡'.repeat(Math.max(0, 3 - s.hearts));
+    const ctx = this.overCtx || {};
+
+    // retention derived
+    const meta = this.meta;
+    const t = this.todayStr();
+    const officialDone = meta.daily.results[t] !== undefined;
+    const dailyResumable = !!this.savedDaily;
+    const officialAvail = meta.daily.startedDay !== t;
+    const streakN = meta.streak.count;
+    const streakToday = meta.streak.lastDay === t;
+    const ms = meta.missions;
+    const doneCount = ms.done.filter(Boolean).length;
+    const unclaimed = ms.done.filter((d, k) => d && !ms.claimed[k]).length;
+    const cal = s.sheet === 'daily' ? this.buildCalendar() : { title: '', cells: [] };
+
+    const missionRows = [];
+    if (s.sheet === 'card') {
+      const defs = [{ id: 'visit', t: '오늘도 와줬어요', type: null, n: 1 }].concat(
+        ms.list.map(id => this.MISSIONS.find(mm => mm.id === id) || this.MISSIONS[0]));
+      defs.forEach((def, k) => {
+        const done = !!ms.done[k];
+        const claimed = !!ms.claimed[k];
+        const val = k === 0 ? (done ? 1 : 0) : this.missionValue(def);
+        missionRows.push({
+          label: def.t,
+          sub: k === 0 ? (claimed ? '내일 또 만나요' : '접속 도장 완료!') : (done ? (claimed ? '보상 받았어요' : '완료!') : val + ' / ' + def.n),
+          dotIcon: claimed ? '✓' : done ? '🎁' : '·',
+          dotStyle: {
+            width: '30px', height: '30px', borderRadius: '999px', flexShrink: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: claimed ? '13px' : '14px', fontWeight: 900,
+            background: claimed ? 'linear-gradient(135deg,#FFA8C5,#FFB9A8)' : done ? '#FFF3E4' : '#FFFFFF',
+            color: claimed ? '#FFFFFF' : '#C4B5A9',
+            boxShadow: claimed ? '0 3px 8px rgba(255,168,197,.4)' : 'inset 0 0 0 2px #F0E6D9'
+          },
+          showClaim: done && !claimed,
+          onClaim: () => this.claimMission(k),
+          showSwap: k > 0 && !done && !ms.swapUsed,
+          onSwap: () => this.swapMission(k),
+          claimed
+        });
+      });
+    }
+
+    const giftLeft = this.GIFT_LINES - meta.giftProgress;
+
+    let dailyStatusLine, dailyCta;
+    if (dailyResumable) { dailyStatusLine = '진행 중인 판이 있어요 · ' + this.savedDaily.score.toLocaleString() + '점'; dailyCta = '이어서 도전하기 🍮'; }
+    else if (officialDone) { dailyStatusLine = '오늘 기록 ' + (meta.daily.results[t] || 0).toLocaleString() + '점 · 도장 찍었어요 🍮'; dailyCta = '연습하기 (기록은 그대로예요)'; }
+    else if (officialAvail) { dailyStatusLine = '오늘 아직 도전 전이에요'; dailyCta = '도전하기 🍮'; }
+    else { dailyStatusLine = '오늘 도전은 시작했어요 · 연습으로 이어가요'; dailyCta = '연습하기 🍮'; }
+
+    const notice = s.notice || {};
+
+    return {
+      rootRef: this.rootRef, boardRef: this.boardRef, boardWrapRef: this.boardWrapRef,
+      dragRef: this.dragRef, fxRef: this.fxRef, trayRef: this.trayRef, overScoreRef: this.overScoreRef,
+      cells, tray, dragCells,
+      dragging: !!this.drag && s.dragIdx >= 0,
+      dragBoxStyle: this.drag ? {
+        position: 'relative',
+        width: (this.drag.piece.shape.w * this.drag.m.pitch) + 'px',
+        height: (this.drag.piece.shape.h * this.drag.m.pitch) + 'px',
+        animation: 'mgPickup .32s cubic-bezier(.34,1.56,.64,1), mgSway 1.9s .32s ease-in-out infinite',
+        transformOrigin: '50% 60%'
+      } : {},
+      notStarted: !s.started, over: s.over, newRecord: s.newRecord,
+      hasBest: s.best > 0,
+      hasSave: s.hasSave, noSave: !s.hasSave,
+      saveScoreText: (s.saveScore || 0).toLocaleString(),
+      scoreText: s.score.toLocaleString(), bestText: s.best.toLocaleString(),
+      maxComboText: String(s.maxCombo), linesText: String(s.lines),
+      headPillIcon: isDaily ? '🍮' : '👑',
+      headPillText: isDaily ? '남은 조각 ' + remCount : s.best.toLocaleString(),
+      showRecordBar: !isDaily && s.best > 0,
+      scorePopKey: 'sp' + s.scorePopKey,
+      scoreStyle: {
+        fontSize: '30px', fontWeight: 900, letterSpacing: '-1px', lineHeight: 1, color: '#6B5B52',
+        animation: (s.scorePopKey % 2 ? 'mgPop' : 'mgPop2') + ' .4s cubic-bezier(.34,1.56,.64,1)'
+      },
+      recordBarStyle: {
+        height: '100%', borderRadius: '99px', transformOrigin: '0 50%',
+        transform: 'scaleX(' + prog + ')',
+        transition: 'transform .45s cubic-bezier(.3,1,.4,1)',
+        background: (nearRec || overRec) ? 'linear-gradient(90deg,#FFD98E,#FFC24D)' : 'linear-gradient(90deg,#FFA8C5,#FFD98E)',
+        animation: nearRec && !overRec ? 'mgGlow 1s ease-in-out infinite' : 'none'
+      },
+      crownStyle: {
+        fontSize: '13px', display: 'inline-block',
+        animation: s.recordLive ? 'mgCrown 1s infinite' : 'none'
+      },
+      comboShow: s.combo >= 2, comboKey: 'ck' + s.comboKey,
+      comboBadge: '콤보 ×' + s.combo,
+      heartsText,
+      comboBadgeStyle: {
+        display: 'flex', alignItems: 'center', gap: '6px',
+        background: 'linear-gradient(135deg,#FFA8C5,#FFD98E)', color: '#FFFFFF',
+        fontWeight: 900, fontSize: '13px', padding: '6px 13px', borderRadius: '999px',
+        boxShadow: '0 4px 14px rgba(255,168,197,.5)', whiteSpace: 'nowrap',
+        textShadow: '0 1px 2px rgba(180,110,90,.3)',
+        animation: s.hearts === 1
+          ? 'mgPop .45s cubic-bezier(.34,1.56,.64,1), mgWiggle .45s .45s ease-in-out infinite'
+          : 'mgPop .45s cubic-bezier(.34,1.56,.64,1)'
+      },
+      bubble: s.bubble, bubbleKey: 'bk' + s.bubbleKey,
+      onBubbleTap: this.onBubbleTap,
+      isWorried: mood === 'worried',
+      mochiCrown: s.mochiCrown,
+      mochiRef: this.mochiRef,
+      onMochiTap: this.onMochiTap,
+      nightCap: this.isNight(),
+      dozing: s.dozing,
+      blinkWrapL: { position: 'absolute', top: '24px', left: '14px', transform: s.blinkOn ? 'scaleY(.1)' : 'scaleY(1)', transition: 'transform .07s', transformOrigin: '50% 100%' },
+      blinkWrapR: { position: 'absolute', top: '24px', right: '14px', transform: s.blinkOn ? 'scaleY(.1)' : 'scaleY(1)', transition: 'transform .07s', transformOrigin: '50% 100%' },
+      greetLine: s.greetLine,
+      mochiBodyStyle: {
+        position: 'relative', width: '64px', height: '54px', flexShrink: 0,
+        background: '#FFF3E4', borderRadius: '48% 48% 46% 46%',
+        boxShadow: 'inset 0 -7px 0 rgba(230,190,160,.28), 0 5px 14px rgba(160,120,90,.14)',
+        animation: s.dozing ? 'mgDoze 3.4s ease-in-out infinite' : s.mochiCrown ? 'mgBounce .5s cubic-bezier(.34,1.56,.64,1) infinite' : moodAnim,
+        transformOrigin: '50% 100%', cursor: 'pointer', touchAction: 'manipulation'
+      },
+      eyeStyle, mouthStyle,
+      ovEyeStyle: s.overWarm
+        ? { width: '6px', height: '3px', borderBottom: '2px solid #6B5B52', borderRadius: '0 0 60% 60%', marginTop: '2px' }
+        : { width: '6px', height: '3px', borderTop: '2px solid #6B5B52', borderRadius: '60% 60% 0 0', marginTop: '3px' },
+      ovMouthStyle: s.overWarm
+        ? { position: 'absolute', top: '22px', left: '50%', transform: 'translateX(-50%)', width: '7px', height: '4px', borderBottom: '2px solid #6B5B52', borderRadius: '0 0 60% 60%' }
+        : { position: 'absolute', top: '24px', left: '50%', transform: 'translateX(-50%)', width: '6px', height: '3px', borderTop: '2px solid #6B5B52', borderRadius: '60% 60% 0 0' },
+      overTitle: ctx.daily ? '오늘의 몽글 🍮' : '오늘의 몽글 기록',
+      overCta: ctx.daily ? (ctx.complete ? '완주 기념으로 한 번 더?' : '오늘은 여기까지! 한 판 더 갈래요?') : '오늘은 여기까지! 한 판 더 갈래요?',
+      tierCopy: ctx.copy || '오늘도 충분히 몽글몽글했어요',
+      overStampShow: !!ctx.daily,
+      overStampLine: ctx.official ? '달력에 젤리 도장 찍었어요 🍮' : '연습 판이에요 · 기록은 그대로예요',
+      retryLabel: ctx.daily ? '연습 더 하기 🍮' : '한 판 더! 🧸',
+      retryBtnStyle: {
+        border: 'none', cursor: 'pointer', background: 'linear-gradient(135deg,#FFA8C5,#FFB9A8)',
+        color: '#FFFFFF', fontFamily: 'inherit', fontSize: '15px', fontWeight: 900,
+        padding: '13px 26px', borderRadius: '999px',
+        boxShadow: '0 6px 16px rgba(255,168,197,.5)',
+        transition: 'transform .3s cubic-bezier(.34,1.56,.64,1)',
+        textShadow: '0 1px 2px rgba(200,120,120,.3)', touchAction: 'manipulation',
+        animation: ctx.emph ? 'mgPulseBtn 1.1s ease-in-out infinite' : 'none'
+      },
+      muteIcon: s.muted ? '🔇' : '🔊',
+      resetIcon: s.resetArmed ? '🏠' : '↺',
+      calmBtnStyle: {
+        width: '31px', height: '31px', border: 'none', borderRadius: '999px',
+        background: s.calm ? '#E8DFF7' : 'var(--mg-board,#FFFFFF)',
+        boxShadow: s.calm ? 'inset 0 2px 4px rgba(161,138,232,.35)' : '0 3px 10px rgba(160,120,90,.10)',
+        fontSize: '13px', cursor: 'pointer',
+        transition: 'transform .25s cubic-bezier(.34,1.56,.64,1)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        touchAction: 'manipulation', padding: 0,
+        opacity: s.calm ? 1 : .75
+      },
+      onReset: () => {
+        if (!this.state.started || this.state.over || this.state.sinking) return;
+        if (this.state.resetArmed) {
+          clearTimeout(this.resetTimer);
+          this.goHome();
+        } else {
+          this.setState({ resetArmed: true });
+          this.setBubble('한 번 더 누르면 처음 화면으로 가요! (판은 저장돼요)', 'worried');
+          clearTimeout(this.resetTimer);
+          this.resetTimer = setTimeout(() => this.setState({ resetArmed: false }), 2200);
+        }
+      },
+      onCalm: () => this.setState(st => {
+        const calm = !st.calm;
+        try { localStorage.setItem('mgp-calm', calm ? '1' : '0'); } catch (e) {}
+        return { calm };
+      }, () => this.setBubble(this.state.calm ? '잔잔 모드예요. 차분하게 가요 🌙' : '반짝반짝 모드로 돌아왔어요 ✨', 'idle')),
+      onStart: this.startGame, onRetry: this.onRetryRun, onResume: this.resumeClassic, onHome: this.goHome,
+      onMute: () => this.setState(st => {
+        const muted = !st.muted;
+        try { localStorage.setItem('mgp-mute', muted ? '1' : '0'); } catch (e) {}
+        return { muted };
+      }),
+      onTheme: () => {
+        const i = this.THEME_ORDER.indexOf(this.state.theme);
+        const next = this.THEME_ORDER[(i + 1) % 3];
+        try { localStorage.setItem('mgp-theme', next); } catch (e) {}
+        this.setState({ theme: next }, () => this.applyTheme(next));
+      },
+      onShareFeed: this.onShareFeed,
+      onShareStory: this.onShareStory,
+      onToggleMoodCard: () => this.setState(st => ({ moodCardOn: !st.moodCardOn }), () => this.genCards()),
+      moodToggleLabel: s.moodCardOn ? '📊 점수 카드로 바꾸기' : '😌 무드 카드로 바꾸기',
+      moodToggleStyle: {
+        border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+        background: s.moodCardOn ? 'linear-gradient(135deg,#C3B2F7,#A5D8FF)' : 'rgba(255,255,255,.92)',
+        color: s.moodCardOn ? '#FFFFFF' : '#8A776C',
+        fontSize: '12.5px', fontWeight: 900, padding: '9px 16px', borderRadius: '999px',
+        boxShadow: '0 4px 12px rgba(80,60,50,.18)', touchAction: 'manipulation',
+        transition: 'transform .25s cubic-bezier(.34,1.56,.64,1)'
+      },
+      scoreCardShow: !s.moodCardOn,
+      moodCardOn: s.moodCardOn,
+      moodLineText: ctx.moodLine || '오늘도 무사히 몽글몽글',
+      moodStampShow: !!this.moodToday(),
+      moodStampEmoji: (this.MOODS.find(mm => mm.v === this.moodToday()) || {}).e || '',
+      frameChipText: '🖼 ' + (this.FRAMES[s.frameSel] || this.FRAMES[0]).name + (s.frameSel === this.weekFrameId() ? ' · 이번 주 한정' : ' · 소장 중'),
+      frameArrows: this.ownedFrameIds().length > 1,
+      onFramePrev: () => this.cycleFrame(-1),
+      onFrameNext: () => this.cycleFrame(1),
+      cardImgShow: !!s.cardImgUrl,
+      cardImgRef: this.cardImgRef,
+      resultDate: this.dateStr(),
+      resultFrameStyle: {
+        position: 'relative', borderRadius: '12px', padding: '18px 10px 14px', textAlign: 'center',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px',
+        background: 'linear-gradient(160deg,#FFEDF3,#F2ECFF 55%,#E9F7FF)'
+      },
+
+      // ---- retention UI ----
+      candyText: meta.candy.toLocaleString(),
+      dailyWidgetSub: dailyResumable ? '진행 중인 판이 있어요' : officialDone ? '오늘 ' + (meta.daily.results[t] || 0).toLocaleString() + '점 · 도장 완료' : '매일 같은 조각 30개 도전',
+      dailyWidgetBadge: officialDone ? '✓' : 'NEW',
+      dailyWidgetBadgeStyle: officialDone
+        ? { fontSize: '12px', fontWeight: 900, color: '#6FCFA6', flexShrink: 0 }
+        : { fontSize: '9px', fontWeight: 900, color: '#FFFFFF', background: 'linear-gradient(135deg,#FFA8C5,#FFB9A8)', borderRadius: '999px', padding: '3px 7px', flexShrink: 0, textShadow: '0 1px 1px rgba(200,120,120,.3)' },
+      streakWidgetTitle: streakN > 0 ? '모찌와 ' + streakN + '일째 ♥' : '몽글 스트릭',
+      streakWidgetSub: (streakToday ? '오늘 줄 지우기 완료 ✓' : '오늘 한 줄만 지우면 이어져요') + (meta.streak.blankets > 0 ? ' · 🛏️×' + meta.streak.blankets : ''),
+      cardWidgetSub: '도장 ' + doneCount + '/4' + (unclaimed > 0 ? ' · 받을 선물이 있어요!' : (meta.giftReady > 0 ? ' · 선물상자 도착!' : '')),
+      cardWidgetGift: unclaimed > 0 || meta.giftReady > 0,
+      openDaily: () => this.setState({ sheet: 'daily' }),
+      openStreak: () => this.setState({ sheet: 'streak' }),
+      openCard: () => this.setState({ sheet: 'card' }),
+      sheetShow: !!s.sheet,
+      sheetDaily: s.sheet === 'daily',
+      sheetStreak: s.sheet === 'streak',
+      sheetCard: s.sheet === 'card',
+      sheetNotice: s.sheet === 'notice',
+      sheetMood: s.sheet === 'moodcheck',
+      moodBtns: this.MOODS.map(mm => ({ emoji: mm.e, label: mm.label, onPick: () => this.pickMood(mm.v) })),
+      onMoodSkip: () => this.pickMood(''),
+      sheetTitle: s.sheet === 'daily' ? '오늘의 몽글 🍮' : s.sheet === 'streak' ? '몽글 스트릭 💗' : s.sheet === 'card' ? '데일리 스탬프 카드 🍬' : s.sheet === 'notice' ? (notice.kind === 'blanket' ? '모찌의 밤 🛏️' : '어서 와요 🐱') : s.sheet === 'moodcheck' ? '오늘 기분 어때요? 🐱' : '',
+      onSheetClose: () => this.setState({ sheet: null }),
+      onSheetBackdrop: (e) => { if (e.target === e.currentTarget) this.setState({ sheet: null }); },
+      dailyStatusLine, dailyCta,
+      onDailyPlay: this.startDaily,
+      calTitle: cal.title, calCells: cal.cells,
+      streakBig: streakN > 0 ? '모찌와 ' + streakN + '일째 ♥' : '오늘부터 1일 ♥',
+      streakTodayLine: streakToday ? '오늘 줄 지우기 완료! 내일 또 만나요 ✓' : '오늘 아직 줄을 못 지웠어요 — 한 줄이면 충분해요!',
+      blanketCount: String(meta.streak.blankets),
+      missionRows,
+      giftLine: '다음 선물까지 줄 ' + giftLeft + '개',
+      giftBarStyle: {
+        height: '100%', borderRadius: '99px', transformOrigin: '0 50%',
+        transform: 'scaleX(' + Math.min(1, meta.giftProgress / this.GIFT_LINES) + ')',
+        transition: 'transform .45s cubic-bezier(.3,1,.4,1)',
+        background: 'linear-gradient(90deg,#FFA8C5,#FFD98E)'
+      },
+      giftReadyShow: meta.giftReady > 0,
+      giftReadyCountText: meta.giftReady > 1 ? '×' + meta.giftReady : '',
+      onOpenGift: () => this.openGift(),
+      noticeEmoji: notice.emoji || '🐱',
+      noticeBody: notice.body || '',
+      noticeBtn: notice.kind === 'broken' ? (notice.claimed ? '고마워요, 다시 가볼게요 ♥' : (notice.btn || '받기')) : (notice.btn || '좋아요'),
+      onNoticeBtn: () => {
+        const n = this.state.notice;
+        if (n && n.kind === 'broken' && n.gift && !n.claimed) {
+          this.meta.candy += n.gift;
+          this.saveMeta();
+          this.sCandy();
+          this.setState({ notice: Object.assign({}, n, { claimed: true, body: '별사탕 ' + n.gift + '개를 받았어요 🍬\n오늘부터 다시 몽글몽글 시작해요!' }) });
+          return;
+        }
+        this.setState({ sheet: null, notice: null });
+      },
+      rescueShow: s.rescueShow,
+      onRescueYes: this.onRescueYes,
+      onRescueNo: this.onRescueNo
+    };
+  }
+}
+</script>
+</body>
+</html>
