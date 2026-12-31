@@ -27,9 +27,12 @@ document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.scroll
 document.addEventListener('visibilitychange', () => { audio.suspend(document.hidden); if (document.hidden && at() === 'play') play.pause(); else if (!document.hidden && at() === 'home' && S.seenDay && S.seenDay !== dayKey()) goHome(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { const l = topLayer(); if (l) l.close(); else if (at() === 'play') play.pause(); else if (at() && at() !== 'home') goHome(); } });
 
+// 카카오톡 안에서는 기록이 따로 저장된다. 진짜 브라우저로 한 번만 권한다
+const kakao = () => new Promise(ok => { done(); const ios = /iPhone|iPad/i.test(navigator.userAgent); let L; L = card([h('div', { html: '<img class="fi mid" src="assets/img/f/mochi-1.webp" alt="">' }), h('h2', {}, `${ios ? '사파리' : '크롬'}에서 만나요`), h('p', {}, '카카오톡 안에서 열면 기록이 여기에만 남아요. 밖에서 열면 홈 화면에 추가할 수도 있고, 기록도 더 안전해요.'), h('div.btns', {}, btn('btn wide', '밖에서 열기', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); setTimeout(() => toast(`안 열리면 ${ios ? '오른쪽 아래' : '오른쪽 위'} 메뉴에서 "다른 브라우저로 열기"를 눌러주세요`), 1800); }), btn('btn cream wide', '그냥 여기서 할래요', () => { S.seen.kk = 1; save(); L.close(); }))], { onClose: ok }); });
 async function start() {
   if (!initView(gl)) { document.getElementById('boot-t').textContent = '이 브라우저에서는 3D를 그릴 수 없어요. 사파리나 크롬에서 열어주세요.'; return; }
   if (hash.startsWith('#make')) { done(); (await import('./ui/make.js')).openMaker(); return; }
+  if (/KAKAOTALK/i.test(navigator.userAgent) && !S.seen.kk) await kakao();
   let gift = null; if (hash.startsWith('#gift=')) try { gift = unpack(hash.slice(6).split('&')[0]); } catch (e) { setTimeout(() => toast('선물 링크가 중간에 잘린 것 같아요. 다시 받아보세요', 'gift'), 3000); }
   if (hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   if (isNew()) { const m = await import('./ui/intro.js'); await m.showIntro({ gift, ready: done }); return; }

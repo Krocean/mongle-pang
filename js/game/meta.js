@@ -113,10 +113,10 @@ export function chapterReward(ch) { const c = CHAPTERS[ch - 1], out = { prize: c
 
 // ---------- 편지함 ----------
 export function mailbox() {
-  const L = [], t = today(); const g = S.gift; if (g) (g.l || []).forEach((x, i) => { const at = openDay(x, g); L.push({ key: 'g' + i, from: g.f || '누군가', gift: true, title: x.t || '너에게', body: x.b, at, locked: !!at && at > t, read: !!S.seen['g' + i], day: S.seen['g' + i] || at || g.got }); });
+  const L = [], t = today(); const g = S.gift; if (g) (g.l || []).forEach((x) => { const at = openDay(x, g), key = giftKey(x); L.push({ key, from: g.f || '누군가', gift: true, title: x.t || '너에게', body: x.b, at, o: x.o || '', wait: waitText(x, at), locked: !!at && at > t, read: !!S.seen[key], day: S.seen[key] || (at && at <= t ? at : '') || g.got }); });
   for (const s of S.letters) { const d = s.id === 'bday' ? BIRTHDAY : seasonLetter(s.id); if (d) L.push({ key: `${s.id}@${s.day}`, id: d.from, from: FRIENDS[d.from].name, title: d.title, body: d.body, read: !!s.read, day: s.day, season: s }); }
   for (const id of ORDER) { const f = S.friends[id]; if (!f) continue; [2, 4].forEach((lv, k) => { if (f.lv >= lv) L.push({ key: id + k, id, k, from: FRIENDS[id].name, title: FRIENDS[id].T[k][0], body: FRIENDS[id].T[k][1], read: !!f.read[k], day: '' }); }); }
-  return L.sort((a, b) => (a.locked - b.locked) || (a.read - b.read) || (b.gift === true) - (a.gift === true) || String(b.day).localeCompare(String(a.day)));
+  return L.sort((a, b) => (+!!a.locked - +!!b.locked) || (+!!a.read - +!!b.read) || (b.gift === true) - (a.gift === true) || String(b.day).localeCompare(String(a.day)));
 }
 export const unread = () => mailbox().filter(l => !l.read && !l.locked).length;
 export function readLetter(l) { if (l.gift) S.seen[l.key] = today(); else if (l.season) l.season.read = 1; else S.friends[l.id].read[l.k] = 1; save(); }
@@ -124,8 +124,16 @@ export function seasonal() { const t = today(), out = [], put = (id, d) => { if 
 
 // ---------- 선물 (남자친구·친구가 만들어 보낸 링크) ----------
 // g: { n:받는 사람, f:보내는 사람, d:'YYYY-MM-DD' 처음 만난 날, b:'MM-DD' 생일, l:[{t,b,o}] } · o: '' 바로 / 'YYYY-MM-DD' / 'D100' / 'b' 생일
-export function openDay(x, g) { const o = x.o || ''; if (!o) return ''; if (/^\d{4}-/.test(o)) return o; if (o[0] === 'D' && g.d) return addDays(g.d, +o.slice(1) - 1); if (o === 'b' && g.b) { const y = +today().slice(0, 4), k = `${y}-${g.b}`; return k >= (g.got || '') ? k : `${y + 1}-${g.b}`; } return ''; }
+const giftKey = (x) => 'g' + hashStr((x.t || '') + '|' + (x.b || '')).toString(36);
+export const LOW = ['tired', 'blue', 'angry'], NEVER = '9999-12-31';
+// 'm' 마음이 힘든 날: 다이어리에 힘든 기분을 남기면 열린다
+export function openDay(x, g) { const o = x.o || ''; if (!o) return ''; if (o === 'm') return Object.keys(S.mood).filter(k => k >= (g.got || '') && LOW.includes(S.mood[k].m)).sort()[0] || NEVER; if (/^\d{4}-/.test(o)) return o; if (o[0] === 'D' && g.d) return addDays(g.d, +o.slice(1) - 1); if (o === 'b' && g.b) { const y = +today().slice(0, 4), k = `${y}-${g.b}`; return k >= (g.got || '') ? k : `${y + 1}-${g.b}`; } return ''; }
+const waitText = (x, at) => { const o = x.o || ''; if (o === 'm') return '마음이 힘든 날에 열려요'; if (!at) return ''; const n = diffDays(today(), at), d = n > 0 ? `${comma(n)}일 남았어요` : '오늘 열려요'; return o === 'b' ? `생일에 열려요 · ${d}` : o[0] === 'D' ? `만난 지 ${comma(+o.slice(1))}일에 열려요 · ${d}` : `${+at.slice(5, 7)}월 ${+at.slice(8)}일에 열려요 · ${d}`; };
+// 방금 남긴 기분 때문에 열린 편지 / 오늘 열리는 편지
+export const moodLetters = (day) => mailbox().filter(l => l.gift && l.o === 'm' && !l.read && !l.locked && LOW.includes(S.mood[day]?.m));
+export const opensToday = () => mailbox().filter(l => l.gift && l.o && l.o !== 'm' && !l.read && !l.locked && l.at === today());
+export function anniv() { const g = S.gift; if (!g || !g.d) return ''; const n = dday(), t = today(), y = +t.slice(0, 4) - +g.d.slice(0, 4); if (y > 0 && t.slice(5) === g.d.slice(5)) return `${y}주년`; return n > 0 && n % 100 === 0 ? `${comma(n)}일` : ''; }
 export const dday = () => S.gift && S.gift.d ? diffDays(S.gift.d, today()) + 1 : 0;
-export function acceptGift(g) { if (!g || typeof g !== 'object' || !Array.isArray(g.l)) return false; const cut = (s, n) => String(s || '').slice(0, n); S.gift = { n: cut(g.n, 12), f: cut(g.f, 12), d: /^\d{4}-\d\d-\d\d$/.test(g.d || '') ? g.d : '', b: /^\d\d-\d\d$/.test(g.b || '') ? g.b : '', l: g.l.slice(0, 12).map(x => ({ t: cut(x.t, 30), b: cut(x.b, 1200), o: cut(x.o, 12) })), got: today() }; for (const k in S.seen) if (/^g\d+$/.test(k)) delete S.seen[k]; if (S.gift.n && !S.name) S.name = S.gift.n; const isNew = meet('heart'); if (isNew) earn(200); save(true); return { isNew }; }
+export function acceptGift(g) { if (!g || typeof g !== 'object' || !Array.isArray(g.l)) return false; const cut = (s, n) => String(s || '').slice(0, n); S.gift = { n: cut(g.n, 12), f: cut(g.f, 12), d: /^\d{4}-\d\d-\d\d$/.test(g.d || '') ? g.d : '', b: /^\d\d-\d\d$/.test(g.b || '') ? g.b : '', l: g.l.slice(0, 12).map(x => ({ t: cut(x.t, 30), b: cut(x.b, 1200), o: cut(x.o, 12) })), got: S.gift && S.gift.f === cut(g.f, 12) ? S.gift.got : today() }; if (S.gift.n && !S.name) S.name = S.gift.n; const isNew = meet('heart'); if (isNew) earn(200); save(true); return { isNew }; }
 export const you = () => S.name || (S.gift && S.gift.n) || '';
 export const fill = (t) => you() ? t.replace(/\{you\}/g, you()) : t.replace(/, \{you\}|\{you\}, /g, '').replace(/\{you\} /g, '네 ').replace(/\{you\}/g, '너');

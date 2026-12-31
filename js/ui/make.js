@@ -1,0 +1,37 @@
+// 선물 만들기: 편지를 써서 링크 하나에 담아 보낸다. 내용은 링크 안에만 들어 있고 어디에도 올라가지 않는다.
+import { h, btn, rb, icon, card, toast, boing, ask, $, root } from './ui.js';
+import { audio, haptic } from '../audio/audio.js';
+import { local, pack, unpack } from '../core/store.js';
+import { comma, dayKey, diffDays, addDays, josa } from '../core/util.js';
+import { BASE, copy, shareText } from './share.js';
+import { openLetter } from './letters.js';
+import { fimg } from './home.js';
+const KEY = 'mongle-make', MAX = 12;
+const WHEN = [['', '바로', '받자마자 읽을 수 있어요'], ['m', '힘든 날', '다이어리에 힘든 기분을 남긴 날, 조용히 열려요'], ['b', '생일', '생일 아침에 열려요'], ['D', '기념일', '만난 지 며칠째에 열지 골라주세요'], ['d', '날짜', '열릴 날을 골라주세요']];
+// 첫 줄이 막막할 때 (그대로 보내지지 않는 안내 글)
+const HINT = { '': '왜 이 게임을 선물하는지 한 줄이면 충분해요.\n예) 심심할 때 이거 하라고. 근데 나랑도 놀아줘.', m: '그 사람이 지친 날 듣고 싶어 할 말을 써주세요.\n예) 오늘 많이 힘들었지. 자기 전에 전화해.', b: '생일 아침에 제일 먼저 읽게 될 편지예요.', D: '기념일에 열릴 편지예요. 처음 만난 날 얘기는 어때요?', d: '그날 꼭 해주고 싶은 말을 미리 써두세요.' };
+let G = null, el = null;
+const fresh = () => ({ n: '', f: '', d: '', b: '', l: [{ t: '', b: '', o: '' }] });
+const load = () => { try { const g = JSON.parse(local.get(KEY)); return g && Array.isArray(g.l) ? g : fresh(); } catch (e) { return fresh(); } };
+let tm = 0; const keep = () => { clearTimeout(tm); tm = setTimeout(() => local.set(KEY, JSON.stringify(G)), 200); };
+export function openMaker({ back } = {}) {
+  G = load(); if (el) el.remove(); const fld = (label, sub, input) => h('label.mkf', {}, h('span', {}, h('b', {}, label), sub && h('small', {}, sub)), input), txt = (k, ph, n) => { const i = h('input.txt', { value: G[k] || '', maxLength: n, placeholder: ph }); i.addEventListener('input', () => { G[k] = i.value.trim(); keep(); }); return i; };
+  const dd = h('small.mkd'), date = h('input.txt', { type: 'date', value: G.d, max: dayKey() }), showD = () => { dd.textContent = G.d ? `오늘은 ${comma(diffDays(G.d, dayKey()) + 1)}일째예요` : '적으면 게임 속에서 며칠째인지 세어줘요'; }; date.addEventListener('input', () => { G.d = date.value; keep(); showD(); drawL(); }); showD();
+  const mon = h('select.txt', {}, h('option', { value: '' }, '월'), Array.from({ length: 12 }, (_, i) => h('option', { value: String(i + 1).padStart(2, '0') }, `${i + 1}월`))), dy = h('select.txt', {}, h('option', { value: '' }, '일'), Array.from({ length: 31 }, (_, i) => h('option', { value: String(i + 1).padStart(2, '0') }, `${i + 1}일`))); if (G.b) { mon.value = G.b.slice(0, 2); dy.value = G.b.slice(3); } const setB = () => { G.b = mon.value && dy.value ? `${mon.value}-${dy.value}` : ''; keep(); }; mon.addEventListener('change', setB); dy.addEventListener('change', setB);
+  const list = h('div.mkl'), add = btn('btn cream wide', icon('plus') + '편지 한 통 더 쓰기', () => { G.l.push({ t: '', b: '', o: '' }); keep(); drawL(); list.lastChild.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  const drawL = () => { list.innerHTML = ''; G.l.forEach((x, i) => list.append(letter(x, i, drawL))); add.style.display = G.l.length >= MAX ? 'none' : ''; };
+  el = h('div.mk.on.scroll', {}, h('div.mki', {}, back && rb('back', () => { el.remove(); el = null; back(); }, '돌아가기'), h('div.mkh', { html: `${fimg('heart', 1, 'mid')}<h1>편지 선물 만들기</h1><p>여기서 쓴 편지를 링크에 담아 보내면<br>하트모찌가 게임 속 편지함으로 배달해요.</p>` }),
+    h('section', {}, h('h3', {}, '누구에게 보내나요?'), fld('받는 사람', '게임 친구들이 이 이름으로 불러요', txt('n', '이름이나 애칭', 12)), fld('보내는 사람', '편지 끝에 적혀요', txt('f', '내 이름이나 애칭', 12)), fld('처음 만난 날', '안 적어도 돼요', h('div', {}, date, dd)), fld('받는 사람 생일', '안 적어도 돼요', h('div.row.gap', {}, mon, dy))),
+    h('section', {}, h('h3', {}, '편지'), list, add), h('section.mks', {}, btn('btn lg wide', icon('gift') + '선물 링크 만들기', send), h('p.note', {}, '편지는 링크 안에만 담겨요. 서버에 올라가지 않는 대신, 링크를 가진 사람은 누구나 읽을 수 있으니 그 사람에게만 보내주세요.'), h('p.note', {}, '쓰던 내용은 이 기기에 저장돼 있어요. 나중에 편지를 더 써서 다시 보내면 새 편지만 추가돼요.'))));
+  root().append(el); drawL(); return el;
+}
+function letter(x, i, redraw) {
+  const k = x.o === '' || x.o === 'm' || x.o === 'b' ? x.o : x.o[0] === 'D' ? 'D' : 'd', t = h('input.txt', { value: x.t, maxLength: 30, placeholder: '편지 제목' }), b = h('textarea.txt.hand', { value: x.b, maxLength: 1200, rows: 7, placeholder: HINT[k] }), n = h('small.mkn', {}, `${x.b.length} / 1200`); t.addEventListener('input', () => { x.t = t.value; keep(); }); b.addEventListener('input', () => { x.b = b.value; n.textContent = `${x.b.length} / 1200`; keep(); }); const more = h('div.mkw');
+  if (k === 'D') { const now = G.d ? diffDays(G.d, dayKey()) + 1 : 0, nx = Math.max(100, Math.ceil((now + 1) / 100) * 100), i2 = h('input.txt', { type: 'number', inputMode: 'numeric', value: x.o.slice(1) || nx, min: 1, max: 9999 }), s = h('small'), show = () => { s.textContent = !G.d ? '위에 처음 만난 날을 먼저 적어주세요' : `${addDays(G.d, +x.o.slice(1) - 1).replace(/-/g, '.')}에 열려요`; }; if (x.o === 'D') { x.o = 'D' + nx; keep(); } i2.addEventListener('input', () => { x.o = 'D' + Math.max(1, Math.min(9999, Math.round(+i2.value) || 1)); keep(); show(); }); show(); more.append(h('div.row.gap', {}, i2, h('b', {}, '일째')), s); }
+  if (k === 'd') { const i2 = h('input.txt', { type: 'date', value: x.o.length > 2 ? x.o : '', min: dayKey() }); i2.addEventListener('input', () => { x.o = i2.value || 'd'; keep(); }); more.append(i2); }
+  return h('div.mkc', {}, h('div.row', {}, h('b.grow', {}, `${i + 1}번째 편지`), btn('btn cream sm', '미리보기', () => { if (!x.b.trim()) { audio.nope(); toast('편지를 먼저 써주세요', 'mail'); return; } openLetter({ gift: true, preview: true, from: G.f || '나', title: x.t || '너에게', body: x.b.replace(/\{you\}/g, G.n || '너') }); }), G.l.length > 1 && h('button.mkx', { type: 'button', html: icon('trash'), 'aria-label': '편지 지우기', on: { click: async () => { if (!x.b.trim() || await ask('이 편지를 지울까요?', '되돌릴 수 없어요', '지우기')) { G.l.splice(i, 1); keep(); redraw(); } } } })), t, b, n, h('div.mko', {}, WHEN.map(([v, name]) => h('button' + (v === k ? '.on2' : ''), { type: 'button', on: { click: () => { audio.tap(); haptic('light'); x.o = v; keep(); redraw(); } } }, name))), h('small.mkt', {}, WHEN.find(w => w[0] === k)[2]), more);
+}
+function send() {
+  const g = { n: G.n, f: G.f, d: G.d, b: G.b, l: G.l.filter(x => x.b.trim()).map(x => ({ t: x.t.trim(), b: x.b.trim(), ...(x.o ? { o: x.o } : {}) })) }; const bad = !g.l.length ? '편지를 한 통은 써주세요' : g.l.some(x => x.o === 'd') ? '편지가 열릴 날짜를 골라주세요' : g.l.some(x => (x.o || '')[0] === 'D') && !g.d ? '기념일 편지는 처음 만난 날이 필요해요' : g.l.some(x => x.o === 'b') && !g.b ? '생일 편지는 생일이 필요해요' : ''; if (bad) { audio.nope(); haptic('mid'); toast(bad, 'mail'); return; }
+  for (const k in g) if (!g[k]) delete g[k]; g.l = g.l; const code = pack(g), url = `${BASE()}#gift=${code}`; if (JSON.stringify(unpack(code)) !== JSON.stringify(g)) { toast('링크를 만들다 문제가 생겼어요. 다시 눌러주세요', 'gift'); return; } audio.win(); haptic('win'); let L; const long = url.length > 1800; L = card([h('div', { html: fimg('heart', 1, 'mid') }), h('h2', {}, '선물이 완성됐어요'), h('p', {}, `편지 ${g.l.length}통을 담았어요. 이 링크를 ${josa(G.n || '그 사람', '이/가')} 누르면 하트모찌가 배달을 시작해요.`), long && h('p', { style: { fontSize: '13px', marginTop: '8px' } }, '편지가 길어서 링크도 길어요. 링크가 잘려서 안 열리면 "코드만 복사"로 보내고, 게임 설정의 "선물 코드 넣기"에 붙여넣으면 돼요.'), h('div.btns', {}, btn('btn wide', icon('share') + '링크 보내기', () => shareText(`${G.n ? G.n + ', ' : ''}선물이 도착했어요!`, url)), h('div.row.gap', {}, btn('btn cream sm grow', '링크 복사', async () => toast(await copy(url) ? '링크를 복사했어요' : '복사가 안 돼요', 'share')), btn('btn cream sm grow', '코드만 복사', async () => toast(await copy(code) ? '코드를 복사했어요' : '복사가 안 돼요', 'share'))))], { soft: true });
+}
