@@ -1,0 +1,131 @@
+// 별사탕, 친밀도, 미션, 출석, 왁뿌볼, 편지: 화면 없이도 돌아가는 살림 규칙
+import { S, save, newFriend } from '../core/store.js';
+import { FRIENDS, ORDER } from '../data/friends.js';
+import { CHAPTERS, STAGES } from '../data/stages.js';
+import { seasonDay, seasonLetter, BIRTHDAY } from '../data/season.js';
+import { FORTUNE, LUCKY, LUCKY_HEX, DESSERT } from '../data/fortune.js';
+import { dayKey, addDays, diffDays, rng, hashStr, comma, clamp, pick } from '../core/util.js';
+
+export const BALL = 100, SNACK = 10, LV = [0, 30, 90, 200, 380], GAUGE = 45, GAUGE_GIFT = 25;
+export const BOND = ['처음 만난 사이', '인사하는 사이', '볼 만지는 사이', '비밀 아는 사이', '하나뿐인 사이'];
+export const today = () => dayKey();
+// 화면이 구독하는 소식: 레벨업, 편지, 미션 완료…
+const subs = new Set(); export const onNews = (f) => (subs.add(f), () => subs.delete(f)); const news = (t, o = {}) => { for (const f of subs) f({ t, ...o }); };
+
+// ---------- 별사탕 ----------
+export function earn(n) { n = Math.round(n); if (n > 0) { S.candy += n; save(); news('candy', { n }); } return n; }
+export function spend(n) { if (S.candy < n) return false; S.candy -= n; save(); news('candy', { n: -n }); return true; }
+
+// ---------- 친밀도 ----------
+export const owned = (id) => !!S.friends[id];
+export const lvOf = (xp) => { let l = 1; for (let i = 1; i < 5; i++) if (xp >= LV[i]) l = i + 1; return l; };
+export function bond(id) { const f = S.friends[id], lv = f.lv, a = LV[lv - 1], b = LV[lv] ?? a; return { lv, k: lv >= 5 ? 1 : (f.xp - a) / (b - a), left: lv >= 5 ? 0 : b - f.xp }; }
+export function addXp(id, n) {
+  const f = S.friends[id]; if (!f) return []; if (isBirthday(id)) n *= 2; f.xp += n; const to = lvOf(f.xp), up = [];
+  while (f.lv < to) { f.lv++; up.push(f.lv); if (f.lv === 3) unlockSkin(id, 1); if (f.lv === 5) { unlockSkin(id, 2); addSticker(id, 3); } news('lv', { id, lv: f.lv }); }
+  save(); return up;
+}
+const unlockSkin = (id, s) => { const f = S.friends[id]; if (!f.skins.includes(s)) f.skins.push(s); };
+export function meet(id) { if (S.friends[id]) return false; S.friends[id] = newFriend(); addSticker(id, 0); if (S.room.here.length < 5) S.room.here.push(id); save(); news('meet', { id }); return true; }
+export function pet(id) { const f = S.friends[id], t = today(); if (!f) return 0; if (f.pet !== t) { f.pet = t; f.petN = 0; f.snack = 0; } track('pet', 1); if (f.petN >= 5) return 0; f.petN++; addXp(id, 2); return 2; }
+export function snack(id) { const f = S.friends[id], t = today(); if (f.pet !== t) { f.pet = t; f.petN = 0; f.snack = 0; } if ((f.snack || 0) >= 3) return { full: true }; if (!spend(SNACK)) return { poor: true }; f.snack = (f.snack || 0) + 1; track('snack', 1); addXp(id, 10); return { ok: true, left: 3 - f.snack }; }
+export const isBirthday = (id, key = today()) => { const m = /(\d+)월 (\d+)일/.exec(FRIENDS[id].bday); return !!m && key.slice(5) === String(m[1]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0'); };
+
+// ---------- 띠부씰 ----------
+export const STICK = ['기본씰', '신난씰', '졸린씰', '반짝씰'];
+export function addSticker(id, v) { const k = `${id}:${v}`, n = !S.stick[k]; S.stick[k] = (S.stick[k] || 0) + 1; save(); return n; }
+export const stickers = () => Object.keys(S.stick).filter(k => FRIENDS[k.split(':')[0]]).sort((a, b) => ORDER.indexOf(a.split(':')[0]) - ORDER.indexOf(b.split(':')[0]) || a.slice(-1) - b.slice(-1));
+
+// ---------- 왁뿌볼: 새 친구는 늦어도 세 번째, 시크릿은 늦어도 서른 번째 ----------
+export const SERIES = { 1: { name: '디저트 가게', sub: '달콤한 열다섯', colors: ['#FFC2D2', '#FFF1E2', '#FF9DB8'] }, 2: { name: '겨울 골목', sub: '따끈한 여덟', colors: ['#C9D8FF', '#FFFFFF', '#A9B8F5'] } };
+export const pool = (set) => ORDER.filter(id => FRIENDS[id].set === set);
+export const secrets = () => ORDER.filter(id => FRIENDS[id].set === 's');
+export const ODDS = '새 친구는 늦어도 세 번 안에, 시크릿은 서른 번 안에 꼭 나와요. 시크릿이 나올 확률은 한 번에 3%예요.';
+export function draw(set = S.ball.set, r = Math.random) {
+  const free = S.ball.tix > 0; if (free) S.ball.tix--; else if (!spend(BALL)) return null;
+  const b = S.ball, list = pool(set), fresh = list.filter(id => !owned(id)), sec = secrets().filter(id => !owned(id)); b.opened++; b.pity++; b.spity++;
+  let id, secret = false; if (sec.length && (r() < .03 || b.spity >= 30)) { id = pick(sec, r); secret = true; b.spity = 0; } else if (fresh.length && (b.pity >= 3 || b.opened <= 2)) id = pick(fresh, r); else id = pick(list, r);
+  const isNew = !owned(id); if (isNew) b.pity = 0; const out = { id, isNew, secret, xp: 0, candy: 0, free };
+  if (isNew) meet(id); else { S.friends[id].n++; if (S.friends[id].lv >= 5) out.candy = earn(40); else { out.xp = 40; out.up = addXp(id, 40); } }
+  const v = isNew ? 0 : r() < .12 ? 3 : r() < .5 ? 1 : 2; out.stick = v; out.stickNew = isNew ? true : addSticker(id, v); track('ball', 1); save(true); return out;
+}
+export const canDraw = () => S.ball.tix > 0 || S.candy >= BALL;
+
+// ---------- 미션 ----------
+const MI = {
+  line: { icon: 'line', n: [30, 50, 80], t: (n) => `줄 ${n}개 지우기` }, combo: { icon: 'combo', n: [5, 8, 10], max: 1, t: (n) => `${n}콤보 만들기` }, score: { icon: 'crown', n: [3000, 6000, 9000], max: 1, t: (n) => `한 판에 ${comma(n)}점` },
+  multi: { icon: 'spark', n: [3, 6, 9], t: (n) => `두 줄 이상 한 번에 ${n}번` }, skill: { icon: 'heart', n: [2, 3, 5], t: (n) => `짝꿍 스킬 ${n}번 쓰기` }, piece: { icon: 'plus', n: [80, 120, 160], t: (n) => `조각 ${n}개 놓기` },
+  daily: { icon: 'calendar', n: [1], t: () => '오늘의 몽글 하기' }, stage: { icon: 'map', n: [1, 2], t: (n) => `여행 ${n}곳 다녀오기` },
+  pet: { icon: 'hug', n: [5, 8], t: (n) => `친구 ${n}번 만져주기` }, snack: { icon: 'cookie', n: [1, 2], t: (n) => `간식 ${n}번 나눠 주기` }, photo: { icon: 'camera', n: [1], t: () => '몽글네컷 찍기' }, mood: { icon: 'diary', n: [1], t: () => '오늘 기분 남기기' }, ball: { icon: 'ball', n: [1], t: () => '왁뿌볼 하나 깨기' },
+};
+export const MISSION = 20, ALLCLEAR = 40;
+export function missions() {
+  const m = S.mission, t = today(); if (m.day !== t) {
+    const r = rng(hashStr('mission' + t)), g = (list) => { const k = pick(list, r), d = MI[k]; return { k, n: d.n[Math.min(d.n.length - 1, Math.floor(r() * d.n.length))] }; }; const early = S.runs < 3;
+    m.day = t; m.prog = {}; m.done = []; m.got = []; m.list = early ? [{ k: 'line', n: 30 }, { k: 'pet', n: 5 }, { k: 'ball', n: 1 }] : [g(['line', 'combo', 'score', 'multi', 'skill', 'piece']), g(['daily', 'stage', 'daily', 'stage', 'multi']), g(['pet', 'snack', 'photo', 'mood', 'ball'])]; save();
+  }
+  return m.list.map((q, i) => ({ ...q, i, icon: MI[q.k].icon, text: MI[q.k].t(q.n), at: Math.min(q.n, m.prog[q.k] || 0), done: (m.prog[q.k] || 0) >= q.n, got: m.got.includes(i) }));
+}
+export function track(k, n = 1) { missions(); const m = S.mission, d = MI[k]; if (!d) return; const was = missions().filter(q => q.done).length; m.prog[k] = d.max ? Math.max(m.prog[k] || 0, n) : (m.prog[k] || 0) + n; const list = missions(), now = list.filter(q => q.done).length; save(); if (now > was) news('mission', { q: list.find(q => q.k === k && q.done) }); }
+export const claimable = () => { const l = missions(); return l.filter(q => q.done && !q.got).length + (l.every(q => q.got) && !S.mission.got.includes('all') ? 1 : 0); };
+export function claim(i) { const l = missions(), m = S.mission; if (i === 'all') { if (!l.every(q => q.got) || m.got.includes('all')) return 0; m.got.push('all'); return earn(ALLCLEAR); } const q = l[i]; if (!q || !q.done || q.got) return 0; m.got.push(i); return earn(MISSION); }
+
+// ---------- 출석: 하루 쉬어도 모찌 이불이 지켜준다 ----------
+export const WEEKGIFT = [20, 20, 30, 20, 30, 30, 'tix'];
+export function attend() {
+  const s = S.streak, t = today(); if (s.last === t) return null; const gap = s.last ? diffDays(s.last, t) : 0; if (gap < 0) { s.last = t; save(); return null; }
+  let used = 0, broke = 0; if (s.last && gap > 1) { const need = gap - 1; if (s.blanket >= need) { s.blanket -= need; used = need; } else { broke = s.n; s.n = 0; } }
+  s.n++; s.last = t; s.total = (s.total || 0) + 1; let blanket = 0; if (s.n % 5 === 0 && s.blanket < 3) { s.blanket++; blanket = 1; }
+  const g = WEEKGIFT[(s.n - 1) % 7], out = { n: s.n, used, broke, blanket, gift: g, gap, candy: 0 }; if (g === 'tix') S.ball.tix = (S.ball.tix || 0) + 1; else out.candy = earn(g); if (broke) out.sorry = earn(20); save(); return out;
+}
+
+// ---------- 운세 ----------
+export function fortune() { const t = today(), r = rng(hashStr('fortune' + t + S.born)), i = Math.floor(r() * FORTUNE.length), c = Math.floor(r() * LUCKY.length), mine = ORDER.filter(owned); return { text: FORTUNE[i][0], tip: FORTUNE[i][1], color: LUCKY[c], hex: LUCKY_HEX[c], dessert: pick(DESSERT, r), friend: pick(mine, r), opened: S.fortune === t }; }
+export function openFortune() { const t = today(); if (S.fortune === t) return 0; S.fortune = t; return earn(15); }
+
+// ---------- 한 판이 끝나면 ----------
+export function addLines(n) { S.lines += n; S.gauge += n; let g = 0; while (S.gauge >= GAUGE) { S.gauge -= GAUGE; g++; } save(); return g; }
+export function finishRun(run, mode, won) {
+  const out = { score: run.score, lines: run.lines, combo: run.maxCombo, best: false, candy: 0, parts: [] }, add = (n, why) => { n = Math.round(n); if (n > 0) { out.candy += n; out.parts.push([why, n]); } };
+  S.runs++; S.maxCombo = Math.max(S.maxCombo, run.maxCombo); S.perfects += run.perfects; const gifts = addLines(run.lines); track('line', run.lines); track('combo', run.maxCombo); track('multi', run.multi); track('piece', run.pieces);
+  if (mode === 'classic') { track('score', run.score); add(clamp(Math.sqrt(run.score) / 4.5, 5, 60), '점수'); if (run.score > S.best) { out.best = S.best > 0; S.best = run.score; if (out.best) add(20, '최고 기록'); } }
+  add(run.candy, '별사탕 젤리'); if (gifts) add(gifts * GAUGE_GIFT, `선물 상자 ${gifts}개`);
+  if (mode === 'daily') Object.assign(out, dailyEnd(run, add)); if (mode === 'stage') Object.assign(out, stageEnd(run, won, add));
+  const x = clamp(Math.round(run.lines / 8) + 3, 3, 30); out.xp = x; out.up = addXp(S.partner, x); earn(out.candy); save(true); return out;
+}
+
+// ---------- 오늘의 몽글 ----------
+export const dailyOf = (day) => { const r = S.daily.results[day]; if (r == null) { const st = S.daily.stamps[day.slice(0, 7)]; return Array.isArray(st) && st.includes(+day.slice(8)) ? { s: 0, k: 1 } : null; } return typeof r === 'number' ? { s: r, k: 1 } : r; };
+export const dailyStars = (score) => score >= 2600 ? 3 : score >= 1500 ? 2 : 1;
+function dailyEnd(run, add) { const old = dailyOf(run.day), k = dailyStars(run.score), first = !old; if (first) { S.daily.results[run.day] = { s: run.score, k }; add(30 + k * 10, '오늘의 몽글'); track('daily', 1); } else if (run.score > old.s) { if (k > old.k) add((k - old.k) * 10, '도장 업그레이드'); S.daily.results[run.day] = { s: run.score, k: Math.max(k, old.k) }; } return { stars: k, first, prev: old && old.s, improved: !!old && run.score > old.s }; }
+
+// ---------- 여행 ----------
+export const starsOf = (id) => S.stage.stars[id] || 0;
+export const unlocked = (id) => { const i = STAGES.findIndex(s => s.id === id); return i <= 0 || starsOf(STAGES[i - 1].id) > 0; };
+export const current = () => STAGES.find(s => !starsOf(s.id)) || STAGES[STAGES.length - 1];
+export const chapterDone = (c) => STAGES.filter(s => s.ch === c).every(s => starsOf(s.id));
+export const totalStars = (c) => STAGES.filter(s => !c || s.ch === c).reduce((a, s) => a + starsOf(s.id), 0);
+function stageEnd(run, won, add) {
+  const st = run.stage; if (!won) return { stars: 0 }; const k = run.pieces <= st.par[0] ? 3 : run.pieces <= st.par[1] ? 2 : 1, old = starsOf(st.id), out = { stars: k, first: !old, won: true }; if (k > old) S.stage.stars[st.id] = k; track('stage', 1);
+  add(old ? Math.max(0, k - old) * 8 + 2 : 10 + k * 5, old ? '다시 한 번' : '도착 기념'); if (!old && st.no === 5) { S.ball.tix = (S.ball.tix || 0) + 1; out.tix = 1; } if (!old && st.no === 10) out.chapter = st.ch; return out;
+}
+export function chapterReward(ch) { const c = CHAPTERS[ch - 1], out = { prize: c.prize, friend: c.friend, isNew: false }; if (!S.room.own.includes(c.prize)) S.room.own.push(c.prize); out.isNew = meet(c.friend); if (!out.isNew) addXp(c.friend, 60); S.ball.tix = (S.ball.tix || 0) + 1; S.stage.story['e' + ch] = 1; save(true); return out; }
+
+// ---------- 편지함 ----------
+export function mailbox() {
+  const L = [], t = today(); const g = S.gift; if (g) (g.l || []).forEach((x, i) => { const at = openDay(x, g); L.push({ key: 'g' + i, from: g.f || '누군가', gift: true, title: x.t || '너에게', body: x.b, at, locked: !!at && at > t, read: !!S.seen['g' + i], day: S.seen['g' + i] || at || g.got }); });
+  for (const s of S.letters) { const d = s.id === 'bday' ? BIRTHDAY : seasonLetter(s.id); if (d) L.push({ key: `${s.id}@${s.day}`, id: d.from, from: FRIENDS[d.from].name, title: d.title, body: d.body, read: !!s.read, day: s.day, season: s }); }
+  for (const id of ORDER) { const f = S.friends[id]; if (!f) continue; [2, 4].forEach((lv, k) => { if (f.lv >= lv) L.push({ key: id + k, id, k, from: FRIENDS[id].name, title: FRIENDS[id].T[k][0], body: FRIENDS[id].T[k][1], read: !!f.read[k], day: '' }); }); }
+  return L.sort((a, b) => (a.locked - b.locked) || (a.read - b.read) || (b.gift === true) - (a.gift === true) || String(b.day).localeCompare(String(a.day)));
+}
+export const unread = () => mailbox().filter(l => !l.read && !l.locked).length;
+export function readLetter(l) { if (l.gift) S.seen[l.key] = today(); else if (l.season) l.season.read = 1; else S.friends[l.id].read[l.k] = 1; save(); }
+export function seasonal() { const t = today(), out = [], put = (id, d) => { if (S.letters.some(l => l.id === id && l.day === t)) return; S.letters.push({ id, day: t, read: 0 }); if (S.letters.length > 60) S.letters.shift(); earn(d.candy); out.push({ id, d }); }; if (S.gift && S.gift.b && t.slice(5) === S.gift.b) put('bday', BIRTHDAY); const d = seasonDay(t); if (d) put(d.id, d); save(); return out; }
+
+// ---------- 선물 (남자친구·친구가 만들어 보낸 링크) ----------
+// g: { n:받는 사람, f:보내는 사람, d:'YYYY-MM-DD' 처음 만난 날, b:'MM-DD' 생일, l:[{t,b,o}] } · o: '' 바로 / 'YYYY-MM-DD' / 'D100' / 'b' 생일
+export function openDay(x, g) { const o = x.o || ''; if (!o) return ''; if (/^\d{4}-/.test(o)) return o; if (o[0] === 'D' && g.d) return addDays(g.d, +o.slice(1) - 1); if (o === 'b' && g.b) { const y = +today().slice(0, 4), k = `${y}-${g.b}`; return k >= (g.got || '') ? k : `${y + 1}-${g.b}`; } return ''; }
+export const dday = () => S.gift && S.gift.d ? diffDays(S.gift.d, today()) + 1 : 0;
+export function acceptGift(g) { if (!g || typeof g !== 'object' || !Array.isArray(g.l)) return false; const cut = (s, n) => String(s || '').slice(0, n); S.gift = { n: cut(g.n, 12), f: cut(g.f, 12), d: /^\d{4}-\d\d-\d\d$/.test(g.d || '') ? g.d : '', b: /^\d\d-\d\d$/.test(g.b || '') ? g.b : '', l: g.l.slice(0, 12).map(x => ({ t: cut(x.t, 30), b: cut(x.b, 1200), o: cut(x.o, 12) })), got: today() }; for (const k in S.seen) if (/^g\d+$/.test(k)) delete S.seen[k]; if (S.gift.n && !S.name) S.name = S.gift.n; const isNew = meet('heart'); if (isNew) earn(200); save(true); return { isNew }; }
+export const you = () => S.name || (S.gift && S.gift.n) || '';
+export const fill = (t) => you() ? t.replace(/\{you\}/g, you()) : t.replace(/, \{you\}|\{you\}, /g, '').replace(/\{you\} /g, '네 ').replace(/\{you\}/g, '너');

@@ -1,5 +1,5 @@
 // 한 판의 진행. place()와 skill()이 '무슨 일이 일어났는지'를 돌려주면 화면이 그걸 연출한다.
-import { SHAPES, toBits, sweep, R, fits, maskAt, canPlace, solve, bestPlan, lineScore } from './logic.js';
+import { SHAPES, shapeOf, toBits, sweep, R, fits, maskAt, canPlace, solve, bestPlan, lineScore } from './logic.js';
 import { deal, kindSet, tension, dailyPieces } from './gen.js';
 import { rng, hashStr, clamp } from '../core/util.js';
 
@@ -59,6 +59,7 @@ export class Run {
   refill() {
     const [lo, hi] = this.bits; let ids;
     if (this.queue) ids = this.queue.splice(0, 3);
+    else if (this.stage && this.stage.first && !this.sets) ids = this.stage.first.map(k => shapeOf(k).id);
     else {
       const base = this.stage ? this.stage.d || 0 : 0, d = this.stage ? clamp(base + Math.sin(this.sets * .8) * .12) : tension(this.sets, this.score);
       ids = deal(lo, hi, this.r, { d, combo: this.combo, hearts: this.hearts, last: this.last });

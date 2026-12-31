@@ -10,7 +10,7 @@ const fresh = () => ({
   v: 3, born: dayKey(), candy: 60, best: 0, runs: 0, lines: 0, pieces: 0, maxCombo: 0, perfects: 0, playSec: 0,
   friends: { mochi: newFriend() }, partner: 'mochi',
   room: { set: {}, own: [], here: ['mochi'] },
-  ball: { pity: 0, spity: 0, opened: 0, set: 1 },
+  ball: { pity: 0, spity: 0, opened: 0, set: 1, tix: 0 },
   stage: { stars: {}, story: {} }, daily: { stamps: {}, results: {} }, streak: { n: 0, last: '', blanket: 0 },
   mission: { day: '', list: [], prog: {}, done: [], got: [] }, gauge: 0, stick: {},
   mood: {}, letters: [], strips: [], fortune: '', gift: null,

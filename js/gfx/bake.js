@@ -30,6 +30,8 @@ export function bake(def, res = 46) {
     }
     for (const i of m.idx) I.push(i + off);
   }
+  // 러그처럼 납작한 것: 두툼하게 빚은 다음 눌러서 편다
+  if (def.flatten) for (let i = 0; i < P.length; i += 3) { const k = def.flatten, x = N[i], y = N[i + 1], z = N[i + 2] / k, l = Math.hypot(x, y, z) || 1; P[i + 2] *= k; N[i] = x / l; N[i + 1] = y / l; N[i + 2] = z / l; }
   return {
     position: new Float32Array(P), normal: new Float32Array(N), aCol: u8(C), aMat: u8(M), aB1: u8(B1), aB2: u8(B2),
     index: P.length / 3 > 65535 ? new Uint32Array(I) : new Uint16Array(I),
