@@ -20,7 +20,7 @@ export const onPointer = (name, fn) => { P[name] = fn; };
 window.__route = (name, fn) => onPointer(name, fn);
 let pid = null; const T = { pointerdown: 'down', pointermove: 'move', pointerup: 'up', pointercancel: 'cancel' };
 for (const t in T) gl.addEventListener(t, (e) => {
-  if (t === 'pointerdown') { audio.unlock(); if (pid !== null) return; pid = e.pointerId; try { gl.setPointerCapture(pid); } catch (x) {} } else if (e.pointerId !== pid) return;
+  if (t === 'pointerdown') { audio.unlock(); if (pid !== null) { if (!e.isPrimary) return; const f = P[at()]; f && f('cancel', e.clientX, e.clientY, true); } pid = e.pointerId; try { gl.setPointerCapture(pid); } catch (x) {} } else if (e.pointerId !== pid) return;
   if (t === 'pointerup' || t === 'pointercancel') pid = null; const f = P[at()] || P.intro; f && f(T[t], e.clientX, e.clientY, e.pointerType !== 'mouse');
 });
 document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.scroll')) e.preventDefault(); }, { passive: false }); document.addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => e.preventDefault()); document.addEventListener('contextmenu', (e) => { if (!e.target.closest?.('.savepic,textarea,input')) e.preventDefault(); });
@@ -29,6 +29,8 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') { const l = topLaye
 
 // 카카오톡 안에서는 기록이 따로 저장된다. 진짜 브라우저로 한 번만 권한다
 const kakao = () => new Promise(ok => { done(); const ios = /iPhone|iPad/i.test(navigator.userAgent); let L; L = card([h('div', { html: '<img class="fi mid" src="assets/img/f/mochi-1.webp" alt="">' }), h('h2', {}, `${ios ? '사파리' : '크롬'}에서 만나요`), h('p', {}, '카카오톡 안에서 열면 기록이 여기에만 남아요. 밖에서 열면 홈 화면에 추가할 수도 있고, 기록도 더 안전해요.'), h('div.btns', {}, btn('btn wide', '밖에서 열기', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); setTimeout(() => toast(`안 열리면 ${ios ? '오른쪽 아래' : '오른쪽 위'} 메뉴에서 "다른 브라우저로 열기"를 눌러주세요`), 1800); }), btn('btn cream wide', '그냥 여기서 할래요', () => { S.seen.kk = 1; save(); L.close(); }))], { onClose: ok }); });
+// 그래픽 연결이 끝내 돌아오지 않으면: 저장하고 한 번은 알아서 새로 연다. 금방 또 그러면 물어본다
+view.onDead = () => { save(true); let last = 0; try { last = +sessionStorage.getItem('mongle3-gl') || 0; sessionStorage.setItem('mongle3-gl', Date.now()); } catch (e) {} if (Date.now() - last > 6e4) { location.reload(); return; } closeAll(); card([h('div', { html: '<img class="fi mid" src="assets/img/f/mochi-2.webp" alt="">' }), h('h2', {}, '화면이 깜빡 졸았어요'), h('p', {}, '기록은 잘 저장해 뒀어요. 다시 열면 이어서 할 수 있어요.'), h('div.btns', {}, btn('btn wide', '다시 열기', () => location.reload()))], {}); };
 async function start() {
   if (!initView(gl)) { document.getElementById('boot-t').textContent = '이 브라우저에서는 3D를 그릴 수 없어요. 사파리나 크롬에서 열어주세요.'; return; }
   if (hash.startsWith('#make')) { done(); (await import('./ui/make.js')).openMaker(); return; }

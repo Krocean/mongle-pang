@@ -47,7 +47,7 @@ export function draw(set = S.ball.set, r = Math.random) {
   let id, secret = false; if (sec.length && (r() < .03 || b.spity >= 30)) { id = pick(sec, r); secret = true; b.spity = 0; } else if (fresh.length && (b.pity >= 3 || b.opened <= 2)) id = pick(fresh, r); else id = pick(list, r);
   const isNew = !owned(id); if (isNew) b.pity = 0; const out = { id, isNew, secret, xp: 0, candy: 0, free };
   if (isNew) meet(id); else { S.friends[id].n++; if (S.friends[id].lv >= 5) out.candy = earn(40); else { out.xp = 40; out.up = addXp(id, 40); } }
-  const v = isNew ? 0 : r() < .12 ? 3 : r() < .5 ? 1 : 2; out.stick = v; out.stickNew = isNew ? true : addSticker(id, v); track('ball', 1); save(true); return out;
+  const v = isNew ? 0 : r() < .12 ? 3 : r() < .5 ? 1 : 2; out.stick = v; out.stickNew = isNew ? true : addSticker(id, v); track('ball', 1); b.open = { id, n: +isNew, s: +secret }; save(true); return out;   // open: 아직 얼굴을 못 본 볼. 부수다 닫혀도 다음에 꼭 알려준다
 }
 export const canDraw = () => S.ball.tix > 0 || S.candy >= BALL;
 

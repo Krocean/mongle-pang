@@ -22,6 +22,12 @@ M.onNews((n) => {
 const UP = { 2: ['편지가 도착했어요', '편지함에서 읽어볼 수 있어요', 'mail'], 3: ['플로킹 옷이 열렸어요', '보송보송한 촉감으로 갈아입혀 보세요', 'hanger'], 4: ['속마음 편지가 왔어요', '이 정도면 비밀 아는 사이예요', 'mail'], 5: ['펄 옷과 반짝씰을 받았어요', '세상에 하나뿐인 사이가 됐어요', 'starI'] };
 function levelUp(id, lv) { return new Promise(ok => { const n = FRIENDS[id].name, [t, s, ic] = UP[lv]; let L; audio.win(); haptic('win'); L = card([h('div', { html: fimg(id, lv === 5 ? 3 : 1, 'mid') }), h('div.hh.c', { html: [1, 2, 3, 4, 5].map(i => `<span class="${i === lv ? 'pophh' : ''}">${icon(i <= lv ? 'heart' : 'heartLine')}</span>`).join('') }), h('h2', {}, `${josa(n, '과/와')} 더 친해졌어요`), h('p', { html: `<b>${M.BOND[lv - 1]}</b>가 되었어요<br>${icon(ic)} ${t}<br><small>${s}</small>` }), h('div.btns', {}, btn('btn wide', '좋아!', () => L.close()))], { soft: true, onClose: () => ok() }); }); }
 
+// 부수다 말고 닫힌 볼: 누가 나왔는지 꼭 알려준다
+export function missed(o) {
+  S.ball.open = null; save(); const F = FRIENDS[o.id]; if (!F || !S.friends[o.id]) return; later(() => new Promise(ok => { let L; audio.win(); haptic('win'); setTimeout(() => audio.say(o.n ? 'new' : 'hi'), 350);
+    L = card([h('div', { html: fimg(o.id, 1, 'mid') }), h('h2', {}, `아까 그 볼은 ${F.name}!`), h('p', {}, o.n ? '문이 닫혀서 인사를 못 했대요. 먼저 집에 와서 기다리고 있었어요!' : '이미 아는 사이라 더 반가웠대요. 친밀도가 올랐어요.'), h('div.btns', {}, btn('btn wide', '반가워!', () => L.close()))], { soft: true, onClose: () => ok() }); }), 500);
+}
+
 // 하루의 시작
 export function morning() {
   const last = S.seenDay || '', gap = last ? diffDays(last, M.today()) : 0; S.seenDay = M.today(); const H = home(); if (H) H.gap = gap; save();

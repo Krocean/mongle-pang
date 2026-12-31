@@ -1,5 +1,6 @@
 // 왁뿌볼: 왁스 껍질을 손으로 눌러 부수고 안에 든 친구를 만난다.
 // 껍질은 구면 보로노이 조각 44개. 조각마다 두께가 있고, 금이 가고, 떨어지고, 굴러간다.
+// 조각의 위치·회전은 유니폼 배열로 넘긴다. (정점 셰이더에서 텍스처를 읽으면 사파리 계열에서 친구 얼굴 그림과 뒤바뀌는 일이 있었다)
 import * as THREE from '../../vendor/three.slim.js';
 import { ENV, NOISE } from './env.js';
 import { rgb } from './sdf.js';
@@ -31,9 +32,9 @@ function shellGeo(seed) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aId', new THREE.Float32BufferAttribute(sid, 1)); g.setAttribute('aE', new THREE.Float32BufferAttribute(edge, 1)); g.setAttribute('aC', new THREE.Float32BufferAttribute(cen, 3)); g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); return { g, cs };
 }
 const VERT = /* glsl */`
-precision highp float; attribute float aId, aE; attribute vec3 aC; uniform sampler2D uS; uniform vec4 uDent; uniform vec2 uSq; uniform float uTime; varying vec3 vN, vP, vW, vV; varying float vE, vK;
+precision highp float; attribute float aId, aE; attribute vec3 aC; uniform vec4 uS[${N * 2}]; uniform vec4 uDent; uniform vec2 uSq; uniform float uTime; varying vec3 vN, vP, vW, vV; varying float vE, vK;
 vec3 qrot(vec4 q, vec3 v){ return v + 2.*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
-void main(){ ivec2 b = ivec2(int(aId+.5), 0); vec4 p = texelFetch(uS, b, 0), q = texelFetch(uS, b + ivec2(0,1), 0); float k = p.w; vK = k; vE = aE; vP = position; vec3 c = aC * ${(RAD - TH * .5).toFixed(3)}; vec3 o = position - c; o *= 1. - .055*clamp(k,0.,1.); vec3 x = qrot(q, o) + c + p.xyz; vec3 n = qrot(q, normal);
+void main(){ int b = int(aId+.5); vec4 p = uS[b], q = uS[b + ${N}]; float k = p.w; vK = k; vE = aE; vP = position; vec3 c = aC * ${(RAD - TH * .5).toFixed(3)}; vec3 o = position - c; o *= 1. - .055*clamp(k,0.,1.); vec3 x = qrot(q, o) + c + p.xyz; vec3 n = qrot(q, normal);
   float gone = step(1.5, k); vec3 d = normalize(x + 1e-4); float w = (1.-gone) * exp(-pow(length(d - uDent.xyz)*2.1, 2.)); x -= d * uDent.w * w; x.y = mix((x.y + 1.) * uSq.y - 1., x.y, gone); x.xz *= mix(uSq.x, 1., gone); 
   vec4 W = modelMatrix * vec4(x, 1.); vW = W.xyz; vN = normalize(mat3(modelMatrix) * n); vV = cameraPosition - W.xyz; gl_Position = projectionMatrix * viewMatrix * W; }`;
 const FRAG = /* glsl */`
@@ -51,8 +52,8 @@ export class BallWorld {
     // 케이크 접시
     const pt = []; for (const [x, y] of [[0, -.2], [1.1, -.2], [1.46, -.13], [1.56, -.03], [1.5, .0], [1.38, -.05], [1.05, -.1], [0, -.1]]) pt.push(new THREE.Vector2(x, y)); const pm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...ENV.uniforms, uSh: { value: 1 }, uTint: { value: new V3(1, .99, .97) } }, vertexShader: 'varying vec3 vN,vP,vV; void main(){ vP = position; vec4 w = modelMatrix*vec4(position,1.); vN = normalize(mat3(modelMatrix)*normal); vV = cameraPosition-w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }', fragmentShader: `precision highp float; uniform vec3 uKey,uKeyCol,uShade,uAoTint,uTint; uniform float uSh; varying vec3 vN,vP,vV; void main(){ vec3 N = normalize(vN), V = normalize(vV); if(dot(N,V)<0.) N=-N; float r = length(vP.xz), a = atan(vP.z,vP.x); vec3 b = mix(uTint, vec3(1.,.72,.8), smoothstep(.02,.0,abs(r-1.3)-.02)*.8); float sc = smoothstep(.055,.03,length(vec2(fract(a*3.8197)-.5, (r-1.42)*4.))); b = mix(b, vec3(1.,.6,.72), sc*.7); vec3 c = b*mix(uShade,vec3(1.),smoothstep(-.5,.8,dot(N,normalize(uKey))))*uKeyCol; c *= mix(mix(vec3(1.),uAoTint,.62*uSh), vec3(1.), smoothstep(.25,1.15,r)); c += pow(max(dot(N,normalize(normalize(uKey)+V)),0.),50.)*.35; gl_FragColor = vec4(c,1.); }` });
     this.plate = new THREE.Mesh(new THREE.LatheGeometry(pt, 64), pm); this.plate.position.y = -1; this.root.add(this.plate); this.pu = pm.uniforms;
-    this.tex = new THREE.DataTexture(new Float32Array(N * 2 * 4), N, 2, THREE.RGBAFormat, THREE.FloatType); this.tex.magFilter = this.tex.minFilter = THREE.NearestFilter;
-    this.u = { ...ENV.uniforms, uS: { value: this.tex }, uDent: { value: new THREE.Vector4(0, 0, 1, 0) }, uSq: { value: new THREE.Vector2(1, 1) }, uA: { value: new V3() }, uB: { value: new V3() }, uC: { value: new V3() }, uLeak: { value: 0 }, uLeakC: { value: new V3(1, .95, .8) } };
+    this.data = new Float32Array(N * 2 * 4);
+    this.u = { ...ENV.uniforms, uS: { value: this.data }, uDent: { value: new THREE.Vector4(0, 0, 1, 0) }, uSq: { value: new THREE.Vector2(1, 1) }, uA: { value: new V3() }, uB: { value: new V3() }, uC: { value: new V3() }, uLeak: { value: 0 }, uLeakC: { value: new V3(1, .95, .8) } };
     this.mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide }); this.ball = new THREE.Group(); this.root.add(this.ball); this.mesh = null;
     this.spr = new Sprites(120); this.scene.add(this.spr.mesh); this.bits = new Bits(160); this.scene.add(this.bits.mesh); this.dent = new Spring(260, 13); this.sq = new Spring(240, 8, 1); this.ry = new Spring(70, 12); this.rx = new Spring(70, 12); this.state = 'idle'; this.open = 0; this.cy = -.12;
   }
@@ -65,7 +66,7 @@ export class BallWorld {
   }
   measure(f) { const g = f.mesh.geometry; g.computeBoundingBox(); f.wide = Math.max(g.boundingBox.max.x, -g.boundingBox.min.x); }
   setFigure(fig) { this.measure(fig); if (this.fig) this.fig.root.removeFromParent(); this.fig = fig; this.root.add(fig.root); fig.root.position.set(0, -1.06, 0); fig.root.scale.setScalar(1.5); fig.setMood('sleep'); }
-  write() { const d = this.tex.image.data; this.sh.forEach((s, i) => { const j = i * 4, m = (N + i) * 4; d[j] = s.p.x; d[j + 1] = s.p.y; d[j + 2] = s.p.z; d[j + 3] = s.gone ? 2 : s.k; d[m] = s.q.x; d[m + 1] = s.q.y; d[m + 2] = s.q.z; d[m + 3] = s.q.w; }); this.tex.needsUpdate = true; }
+  write() { const d = this.data; this.sh.forEach((s, i) => { const j = i * 4, m = (N + i) * 4; d[j] = s.p.x; d[j + 1] = s.p.y; d[j + 2] = s.p.z; d[j + 3] = s.gone ? 2 : s.k; d[m] = s.q.x; d[m + 1] = s.q.y; d[m + 2] = s.q.z; d[m + 3] = s.q.w; }); }
   hit(px, py) { const c = this.camera, n = new V3(px / this.W * 2 - 1, 1 - py / this.H * 2, .5).unproject(c), o = c.position, d = n.sub(o).normalize(), q = o.clone().sub(this.ball.getWorldPosition(new V3())), b = q.dot(d), D = b * b - q.lengthSq() + 1.04; if (D < 0) return null; const w = o.clone().addScaledVector(d, -b - Math.sqrt(D)); return this.ball.worldToLocal(w).normalize(); }
   hover(l) { this.u.uDent.value.set(l.x, l.y, l.z, this.u.uDent.value.w); this.dent.t = .09; }
   // 누르기: 가까운 조각에 금이 가고, 이미 금 간 조각은 떨어진다. 돌려주는 값은 {crack, fall, left}

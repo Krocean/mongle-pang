@@ -164,7 +164,9 @@ export class BoardWorld {
   // ---------- 짝꿍 ----------
   setPartner(fig, side = -1) { if (this.partner) this.partner.root.removeFromParent(); this.partner = fig; this.pside = side; this.scene.add(fig.root); this.placePartner(); this.pn = null; }
   // 결과 화면: 판은 스르르 내려가고 친구가 한가운데로 나온다
-  celebrate(on, feet = this.H * .335, tall = this.H * .2) { this.show = on ? { x: 0, y: (this.by - feet) / this.cell, z: 2, s: Math.min(4.4, tall / this.cell) } : null; }
+  celebrate(on, feet = this.H * .3, tall = this.H * .2, cx = this.bx) {   // 발이 feet(px)에, 키 1이 tall(px)로 보이는 자리. 비스듬한 카메라라서 실제로 비춰 보고 거꾸로 셈한다
+    if (!on) { this.show = null; return; } const q = (v) => { const p = new THREE.Vector3(v, v, 2).project(this.camera); return [(p.x + 1) / 2 * this.W, (1 - p.y) / 2 * this.H]; }, a = q(0), b = q(1), kx = b[0] - a[0], ky = a[1] - b[1]; this.show = { x: (cx - a[0]) / kx, y: (a[1] - feet) / ky, z: 2, s: Math.min(4.4, tall / ky) };
+  }
   placePartner() { const s = Math.min(1.72, (this.top - 54) / this.cell * .8 / 1.05) * (this.partner.H > 1 ? .86 : 1); this.ph = { x: this.pside * 3.05, y: 4.2, z: .35, s: clamp(s, 1.1, 1.9) }; }
   // 짝꿍이 판 위를 휙 지나간다: path = [[x,y,초]...]
   fly(path, onPass, done) { this.flight = { path: [[this.ph.x, this.ph.y, 0], ...path, [this.ph.x, this.ph.y, .3]], k: 0, t: 0, onPass, done }; }

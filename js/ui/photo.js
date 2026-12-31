@@ -33,11 +33,12 @@ export async function compose({ lay, shots, frame, cap, date, items }, scale = 1
   const L = LAY[lay], F = FRAMES[frame], c = document.createElement('canvas'); c.width = L.W * scale; c.height = L.H * scale; const g = c.getContext('2d'); g.scale(scale, scale); g.imageSmoothingQuality = 'high'; await fonts(cap, '몽글네컷.'); g.fillStyle = F[1]; g.fillRect(0, 0, L.W, L.H); F[3](g, L.W, L.H);
   const by = cellAt(L, 3)[1] + L.ch, bh = L.H - by; shots.forEach((s, i) => { const [x, y] = cellAt(L, i); g.save(); rr(g, x, y, L.cw, L.ch, F[4]); g.fillStyle = '#fff'; g.fill(); g.clip(); if (s) g.drawImage(s, x, y, L.cw, L.ch); g.restore(); });
   const mid = L.W / 2, pat = ['깅엄', '하트', '구름', '별밤', '체커', '딸기', '리본'].includes(F[0]), T = lay === 'grid' ? [100, 54, 34] : [66, 40, 25]; if (pat) { const w = lay === 'grid' ? 720 : 560, hh = bh * .78; rr(g, mid - w / 2, by + (bh - hh) / 2, w, hh, 46); g.fillStyle = 'rgba(255,255,255,.93)'; g.fill(); }
-  text(g, '몽글네컷', mid, by + bh * (cap ? .34 : .43), { s: T[0], c: F[2] }); if (cap) text(g, cap, mid, by + bh * .6, { f: HAND, w: 700, s: T[1], c: F[2], max: lay === 'grid' ? 660 : 520 }); if (date) text(g, date, mid, by + bh * (cap ? .77 : .72), { f: BODY, w: 700, s: T[2], c: F[2] }); if (items) await drawItems(g, items, L.W, L.H); return c;
+  text(g, '몽글네컷', mid, by + bh * (cap ? .31 : .43), { s: T[0], c: F[2] }); if (cap) text(g, cap, mid, by + bh * .605, { f: HAND, w: 700, s: T[1], c: F[2], max: lay === 'grid' ? 660 : 520 }); if (date) text(g, date, mid, by + bh * (cap ? .8 : .73), { f: BODY, w: 700, s: T[2], c: F[2] }); if (items) await drawItems(g, items, L.W, L.H); return c;
 }
 
 // ---------- 부스 들어가기 ----------
-export async function showPhoto(o = {}) {
+export async function showPhoto(opt) {
+  const o = opt || {};
   W = W || new BoothWorld(); const last = S.booth || {}, who = (o.who || last.who || [S.partner, ...S.room.here]).filter((id, i, a) => S.friends[id] && a.indexOf(id) === i).slice(0, 3); G = { who, lay: last.lay || 'grid', bg: last.bg || 0, step: 'set', shots: [], figs: {}, frame: 0 }; window.__route('photo', pointer); W.cb = { size: () => G && placeVf(), frame: () => {} }; W.back(G.bg);
   G.el = h('div.booth', {}, G.vf = h('div.vf', {}, h('i'), h('i'), h('i'), h('i'), G.num = h('b.vfn'), G.fl = h('u')), h('div.htop', {}, rb('back', back, '뒤로'), h('div.grow.center', {}, G.tt = h('h1.bt', {}, '몽글네컷')), G.al = h('button.rb', { type: 'button', html: icon('photo'), on: { click: () => { audio.tap(); album(); } } })), G.pn = h('div.bpn')); G.al.setAttribute('aria-label', '앨범'); root().prepend(G.el); setup(); await cast(); useWorld(W); audio.bgm('home');
 }

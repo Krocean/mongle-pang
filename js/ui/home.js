@@ -23,10 +23,11 @@ export const fimg = (id, v = 0, cls = '') => `<img class="fi ${cls}" src="assets
 export const skinOf = (id) => S.friends[id]?.skin || SHAPES[id].skin || 0;
 
 export async function showHome({ greet = true } = {}) {
+  const o = S.ball.open; if (o && o.n && S.friends[o.id] && !S.room.here.includes(o.id) && S.room.here.length < 6) S.room.here.push(o.id);
   const w = room(), t = timeName(); applyTime(t); w.time(t); w.lampOn = S.room.lamp !== 0; w.setLamp(); w.focus = null; w.edit = null; w.fk = 0;
   H = { w, el: null, say: null, who: null, t: 0, chat: 6, press: null, tm: t }; build(); w.cb = { frame }; useWorld(w); layout();
   w.dress(S.room.set, !H.first); hangPic(); const here = S.room.here.filter(id => S.friends[id]).slice(0, 6); await w.invite(here, Object.fromEntries(here.map(id => [id, skinOf(id)]))); if (w.cookie) w.cookie.visible = S.fortune !== M.today();
-  audio.bgm(w.night ? 'night' : 'home'); audio.mood(0); refresh(); if (S.seen.intro && S.seenDay !== M.today() && (S.guide !== 1 || S.runs || S.born !== M.today())) (await import('./flow.js')).morning(); if (greet) setTimeout(() => H && hello(), 500);
+  audio.bgm(w.night ? 'night' : 'home'); audio.mood(0); refresh(); if (S.seen.intro && S.seenDay !== M.today() && (S.guide !== 1 || S.runs || S.born !== M.today())) (await import('./flow.js')).morning(); if (o) (await import('./flow.js')).missed(o); if (greet) setTimeout(() => H && hello(), 500);
 }
 // 벽의 네컷 액자: 앨범에서 고른 한 장, 고르지 않았으면 가장 최근 한 장
 export const hung = () => S.strips.find(s => s.h) || S.strips[0] || null;
@@ -35,7 +36,7 @@ export function hangPic() {
   const s = hung(), w = room(), j = s && s.j; if (pic === j) return; pic = j; if (!j) { w.setPhoto(null); return; }
   const im = new Image(); im.onload = () => { if (pic !== j) return; const c = document.createElement('canvas'), W = c.width = 256, T = c.height = 758, g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#FFFBF5'; g.fillRect(0, 0, W, T); const k = im.width / im.height;
     if (k < .5) { const hh = W / k; g.drawImage(im, 0, (T - hh) / 2, W, hh); }
-    else { const q = im.width / 1200, w1 = 531, h1 = 664, ww = 230, hh = ww * h1 / w1, x = (W - ww) / 2; [[54, 54], [615, 748]].forEach(([a, b], i) => g.drawImage(im, a * q, b * q, w1 * q, h1 * q, x, x + i * (hh + 11), ww, hh)); g.fillStyle = '#4A2F3C'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 46px "Bagel Fat One",NSR,sans-serif'; g.fillText('몽글네컷', W / 2, 668); g.fillStyle = '#8A4A62'; g.font = '700 38px Gaegu,NSR,cursive'; g.fillText(s.d.replace(/-/g, '.'), W / 2, 716); }
+    else { const q = im.width / 1200, w1 = 531, h1 = 664, ww = 230, hh = ww * h1 / w1, x = (W - ww) / 2; [[54, 54], [615, 748]].forEach(([a, b], i) => g.drawImage(im, a * q, b * q, w1 * q, h1 * q, x, x + i * (hh + 11), ww, hh)); g.fillStyle = '#4A2F3C'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '400 46px "Bagel Fat One",NSR,sans-serif'; g.fillText('몽글네컷', W / 2, 685); g.fillStyle = '#8A4A62'; g.font = '700 38px Gaegu,NSR,cursive'; g.fillText(s.d.replace(/-/g, '.'), W / 2, 726); }
     w.setPhoto(c); }; im.src = j;
 }
 export function leaveHome() { if (!H) return; H.off?.(); H.el.remove(); H.say.remove(); H.tags?.forEach(t => t.el.remove()); R.cb = {}; closeDeco(true); H = null; }
