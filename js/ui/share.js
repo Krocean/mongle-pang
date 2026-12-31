@@ -14,4 +14,4 @@ export function saveCard(blob, name) {
 }
 export async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch (e) { const t = h('textarea', { value: text, style: { position: 'fixed', opacity: 0 } }); document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} t.remove(); return ok; } }
 export async function shareText(text, url) { if (navigator.share) { try { await navigator.share({ text, url }); return true; } catch (e) { if (e.name === 'AbortError') return false; } } const ok = await copy(text + (url ? '\n' + url : '')); toast(ok ? '복사했어요. 카톡에 붙여넣기 하세요' : '복사가 안 돼요. 길게 눌러 복사해 주세요', 'share'); return ok; }
-export const BASE = () => location.origin + location.pathname.replace(/index\.html$/, '');
+export const BASE = () => /claude/.test(location.host) ? 'https://krocean.github.io/mongle-pang/' : location.origin + location.pathname.replace(/index\.html$/, '');   // 미리보기에서 만든 링크도 진짜 집으로
