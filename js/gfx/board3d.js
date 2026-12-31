@@ -93,7 +93,7 @@ export class BoardWorld {
     const vh = H / cell, f = 20, D = vh / 2 / Math.tan(f / 2 * Math.PI / 180), oy = (this.by - H / 2) / cell; const c = this.camera; c.fov = f; c.aspect = W / H; c.near = D * .4; c.far = D * 2;
     c.position.set(0, oy, D); c.rotation.set(0, 0, 0); c.updateProjectionMatrix();
     const sh = new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, SLANT, SLANT * D, 0, 0, 1, 0, 0, 0, 0, 1); c.projectionMatrix.multiply(sh); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-    this.back.u.uAsp.value = W / H; this.slotX = [-1, 0, 1].map(k => k * (W / cell - .56) / 3); this.slotY = (this.by - this.ty) / cell; this.tscale = (s) => Math.min(.64, (W / 3 - 20) / cell / Math.max(s.w, 3), tray * .8 / cell / Math.max(s.h, 3)); this.plate.position.set(0, this.slotY, -.02); this.pu.uSize.value.set(W / cell / 2 - .28, tray / cell / 2); this.slots.forEach((s, i) => { if (s) s.ts = this.tscale(s.s); });
+    this.back.u.uAsp.value = W / H; this.slotX = [-1, 0, 1].map(k => k * (W / cell - .56) / 3); this.slotY = (this.by - this.ty) / cell; this.tscale = (s) => Math.min(.64, (W / 3 - 32) / cell / Math.max(s.w, 3), tray * .8 / cell / Math.max(s.h, 3)); this.plate.position.set(0, this.slotY, -.02); this.pu.uSize.value.set(W / cell / 2 - .28, tray / cell / 2); this.slots.forEach((s, i) => { if (s) s.ts = this.tscale(s.s); });
     this.onLayout?.({ cell, top: this.top, size, by: this.by, ty: this.ty, tray, pt, head });
     if (this.partner) this.placePartner();
   }
@@ -164,7 +164,7 @@ export class BoardWorld {
   // ---------- 짝꿍 ----------
   setPartner(fig, side = -1) { if (this.partner) this.partner.root.removeFromParent(); this.partner = fig; this.pside = side; this.scene.add(fig.root); this.placePartner(); this.pn = null; }
   // 결과 화면: 판은 스르르 내려가고 친구가 한가운데로 나온다
-  celebrate(on) { this.show = on ? { x: 0, y: (this.by - this.H * .335) / this.cell, z: 2, s: Math.min(4.2, this.H * .2 / this.cell) } : null; }
+  celebrate(on, feet = this.H * .335, tall = this.H * .2) { this.show = on ? { x: 0, y: (this.by - feet) / this.cell, z: 2, s: Math.min(4.4, tall / this.cell) } : null; }
   placePartner() { const s = Math.min(1.72, (this.top - 54) / this.cell * .8 / 1.05) * (this.partner.H > 1 ? .86 : 1); this.ph = { x: this.pside * 3.05, y: 4.2, z: .35, s: clamp(s, 1.1, 1.9) }; }
   // 짝꿍이 판 위를 휙 지나간다: path = [[x,y,초]...]
   fly(path, onPass, done) { this.flight = { path: [[this.ph.x, this.ph.y, 0], ...path, [this.ph.x, this.ph.y, .3]], k: 0, t: 0, onPass, done }; }

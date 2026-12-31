@@ -54,7 +54,7 @@ export const canDraw = () => S.ball.tix > 0 || S.candy >= BALL;
 // ---------- 미션 ----------
 const MI = {
   line: { icon: 'line', n: [30, 50, 80], t: (n) => `줄 ${n}개 지우기` }, combo: { icon: 'combo', n: [5, 8, 10], max: 1, t: (n) => `${n}콤보 만들기` }, score: { icon: 'crown', n: [3000, 6000, 9000], max: 1, t: (n) => `한 판에 ${comma(n)}점` },
-  multi: { icon: 'spark', n: [3, 6, 9], t: (n) => `두 줄 이상 한 번에 ${n}번` }, skill: { icon: 'heart', n: [2, 3, 5], t: (n) => `짝꿍 스킬 ${n}번 쓰기` }, piece: { icon: 'plus', n: [80, 120, 160], t: (n) => `조각 ${n}개 놓기` },
+  multi: { icon: 'shine', n: [3, 6, 9], t: (n) => `두 줄 이상 한 번에 ${n}번` }, skill: { icon: 'heart', n: [2, 3, 5], t: (n) => `짝꿍 스킬 ${n}번 쓰기` }, piece: { icon: 'plus', n: [80, 120, 160], t: (n) => `조각 ${n}개 놓기` },
   daily: { icon: 'calendar', n: [1], t: () => '오늘의 몽글 하기' }, stage: { icon: 'map', n: [1, 2], t: (n) => `여행 ${n}곳 다녀오기` },
   pet: { icon: 'hug', n: [5, 8], t: (n) => `친구 ${n}번 만져주기` }, snack: { icon: 'cookie', n: [1, 2], t: (n) => `간식 ${n}번 나눠 주기` }, photo: { icon: 'camera', n: [1], t: () => '몽글네컷 찍기' }, mood: { icon: 'diary', n: [1], t: () => '오늘 기분 남기기' }, ball: { icon: 'ball', n: [1], t: () => '왁뿌볼 하나 깨기' },
 };
@@ -96,8 +96,8 @@ export function finishRun(run, mode, won) {
 
 // ---------- 오늘의 몽글 ----------
 export const dailyOf = (day) => { const r = S.daily.results[day]; if (r == null) { const st = S.daily.stamps[day.slice(0, 7)]; return Array.isArray(st) && st.includes(+day.slice(8)) ? { s: 0, k: 1 } : null; } return typeof r === 'number' ? { s: r, k: 1 } : r; };
-export const dailyStars = (score) => score >= 2600 ? 3 : score >= 1500 ? 2 : 1;
-function dailyEnd(run, add) { const old = dailyOf(run.day), k = dailyStars(run.score), first = !old; if (first) { S.daily.results[run.day] = { s: run.score, k }; add(30 + k * 10, '오늘의 몽글'); track('daily', 1); } else if (run.score > old.s) { if (k > old.k) add((k - old.k) * 10, '도장 업그레이드'); S.daily.results[run.day] = { s: run.score, k: Math.max(k, old.k) }; } return { stars: k, first, prev: old && old.s, improved: !!old && run.score > old.s }; }
+export const DAILY = [1500, 2600], dailyStars = (score) => score >= DAILY[1] ? 3 : score >= DAILY[0] ? 2 : 1;
+function dailyEnd(run, add) { const old = dailyOf(run.day), k = dailyStars(run.score), first = !old; const now = run.day === today(); if (first) { S.daily.results[run.day] = { s: run.score, k }; if (now) add(30 + k * 10, '오늘의 몽글'); track('daily', 1); } else if (run.score > old.s) { if (k > old.k) add((k - old.k) * 10, '도장 업그레이드'); S.daily.results[run.day] = { s: run.score, k: Math.max(k, old.k) }; } return { stars: k, first, prev: old && old.s, improved: !!old && run.score > old.s }; }
 
 // ---------- 여행 ----------
 export const starsOf = (id) => S.stage.stars[id] || 0;

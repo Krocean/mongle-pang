@@ -27,7 +27,7 @@ function loop(now) {
   if (document.hidden || view.lost) return;
   view.t += dt; ENV.uniforms.uTime.value = view.t;
   for (const f of view.tick) f(dt);
-  const w = view.world; if (!w) return;
+  const w = view.world; if (!w || view.rest) return;                 // 종이 화면이 덮고 있으면 3D는 쉰다
   w.update(dt); view.gl.render(w.scene, w.camera); view.frames = (view.frames || 0) + 1;
   // 버벅이면 해상도를 살짝 낮춰서 손맛을 지킨다
   acc += dt; frames++;

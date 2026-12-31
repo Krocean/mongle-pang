@@ -143,6 +143,8 @@ export class RoomWorld {
   headOf(p) { return this.screen(p.x, p.y + p.f.y * FS + p.f.H * FS * 1.12, p.z); }
   look(p) { this.focus = p; if (p) { p.path = null; p.wait = 1e9; p.ty = 0; if (p.sleep) { p.sleep = false; p.f.setMood('idle'); } } else for (const q of this.pals) { if (q.wait > 1e6 && !q.sleep) q.wait = 2 + Math.random() * 2; } }
 
+  // 단둘이 이야기할 땐 앞을 가린 친구들이 슬쩍 비켜 준다
+  clearFor(p) { for (const q of this.pals) { if (q === p || q.seat) continue; const dx = q.x - p.x, dz = q.z - p.z; if (Math.abs(dx) < 1.25 && dz > -.5) { const s = dx >= 0 ? 1 : -1; let x = clamp(p.x + s * 1.5, -2.6, 2.6), z = clamp(q.z - .9, -1.2, 2.2); if (Math.abs(x - p.x) < 1.2) x = clamp(p.x - s * 1.5, -2.6, 2.6); q.path = { x, z, y: 0 }; q.tx = x; q.tz = z; } q.ty = clamp(Math.atan2(p.x - q.x, Math.max(.3, p.z - q.z + 1)) * .7, -.8, .8); } }
   resize(W, H) { this.W = W; this.H = H; const c = this.camera; c.aspect = W / H; c.updateProjectionMatrix(); this.back.u.uAsp.value = W / H; this.cam = null; }
   enter() { this.dirty = true; } leave() { }
   update(dt) {
@@ -152,9 +154,9 @@ export class RoomWorld {
     // 친구들의 하루
     for (const p of this.pals) this.live(p, dt, t);
     // 카메라
-    const fr = this.free, H = this.H, W = this.W, c = this.camera, f = c.fov * Math.PI / 180, hh = Math.tan(f / 2), avail = H - fr.t - fr.b; this.yaw.t = this.yawT; this.pit.t = this.pitT; const ya = this.yaw.step(dt), pi = .47 + this.pit.step(dt);
-    const Dw = 3.72 / (hh * c.aspect), Dh = 4.25 / hh * (H / avail), D = Math.max(Dw, Dh); let tx = 0, ty = 1.85, tz = 0, d = D, yaw = ya, pit = pi, off = (fr.t + avail / 2 - H / 2);
-    const F = this.focus; this.fk += ((F ? 1 : 0) - this.fk) * (1 - Math.exp(-dt * 5.5)); if (F) { this.lf = F; } const k = this.fk; if (k > .001 && this.lf) { const q = this.lf; const fd = Math.max(1.12 / (hh * c.aspect), 1.12 / hh * (H / (H - 380))); tx = lerp(tx, q.x, k); ty = lerp(ty, q.y + .56 * FS, k); tz = lerp(tz, q.z, k); d = lerp(D, fd, k); yaw = lerp(yaw, 0, k); pit = lerp(pit, .2, k); off = lerp(off, -(this.fo ?? 70), k); }
+    const fr = this.fr = this.fr || { ...this.free }, fe = 1 - Math.exp(-dt * 7); fr.t += (this.free.t - fr.t) * fe; fr.b += (this.free.b - fr.b) * fe; const H = this.H, W = this.W, c = this.camera, f = c.fov * Math.PI / 180, hh = Math.tan(f / 2), avail = H - fr.t - fr.b; this.yaw.t = this.yawT; this.pit.t = this.pitT; const ya = this.yaw.step(dt), pi = .47 + this.pit.step(dt);
+    const Dw = 3.72 / (hh * c.aspect), Dh = 4.25 / hh * (H / avail), D = Math.max(Dw, Dh); let tx = 0, ty = 1.85, tz = 0, d = D * (this.zoomIn ? 1 : 1), yaw = ya, pit = pi, off = (fr.t + avail / 2 - H / 2);
+    const Z = this.edit && SLOTS[this.edit] ? SLOTS[this.edit].at : null; this.zk = (this.zk || 0) + ((Z ? 1 : 0) - (this.zk || 0)) * (1 - Math.exp(-dt * 4)); if (Z) { const q = this.zq = this.zq || [...Z]; for (let i = 0; i < 3; i++) q[i] += (Z[i] - q[i]) * (1 - Math.exp(-dt * 5)); } if (this.zk > .001 && this.zq) { const q = this.zq, k = this.zk * .34; tx = q[0] * k; ty = lerp(ty, q[1] + .5, k); d *= 1 - k * .5; } const F = this.focus; this.fk += ((F ? 1 : 0) - this.fk) * (1 - Math.exp(-dt * 5.5)); if (F) { this.lf = F; } const k = this.fk; if (k > .001 && this.lf) { const q = this.lf; const fd = Math.max(1.12 / (hh * c.aspect), 1.12 / hh * (H / (H - 380))); tx = lerp(tx, q.x, k); ty = lerp(ty, q.y + .56 * FS, k); tz = lerp(tz, q.z, k); d = lerp(D, fd, k); yaw = lerp(yaw, 0, k); pit = lerp(pit, .3, k); off = lerp(off, -(this.fo ?? 70), k); }
     c.position.set(tx + Math.sin(yaw) * Math.cos(pit) * d, ty + Math.sin(pit) * d, tz + Math.cos(yaw) * Math.cos(pit) * d); c.near = Math.max(.5, d - 12); c.far = d + 26; c.lookAt(tx, ty, tz); c.setViewOffset(W, H, 0, -off, W, H); c.updateMatrixWorld();
     this.spr.update(dt); this.bits.update(dt); this.cb.frame?.(dt);
   }

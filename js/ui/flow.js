@@ -1,0 +1,31 @@
+// 줄 세우기: 출석, 편지, 레벨업 같은 소식을 하나씩 차례로 보여준다
+import { h, btn, card, toast, icon, topLayer, app } from './ui.js';
+import { audio, haptic } from '../audio/audio.js';
+import { S, save } from '../core/store.js';
+import * as M from '../game/meta.js';
+import { FRIENDS, ORDER } from '../data/friends.js';
+import { moving } from './nav.js';
+import { at } from './routes.js';
+import { fimg, home, talk, room, refresh } from './home.js';
+import { josa, diffDays, sleep } from '../core/util.js';
+const Q = []; let busy = false;
+export const later = (fn) => { Q.push(fn); };
+const calm = () => (at() === 'home' || app.resting) && !topLayer() && !moving() && !document.hidden;
+async function pump() { if (busy || !Q.length || !calm()) return; busy = true; try { await Q.shift()(); } catch (e) { console.error(e); } busy = false; }
+setInterval(pump, 380);
+
+M.onNews((n) => {
+  if (n.t === 'mission' && n.q) { toast(`미션 완료! ${n.q.text}`, 'mission'); audio.star(3); }
+  if (n.t === 'lv') later(() => levelUp(n.id, n.lv));
+});
+const UP = { 2: ['편지가 도착했어요', '편지함에서 읽어볼 수 있어요', 'mail'], 3: ['플로킹 옷이 열렸어요', '보송보송한 촉감으로 갈아입혀 보세요', 'hanger'], 4: ['속마음 편지가 왔어요', '이 정도면 비밀 아는 사이예요', 'mail'], 5: ['펄 옷과 반짝씰을 받았어요', '세상에 하나뿐인 사이가 됐어요', 'starI'] };
+function levelUp(id, lv) { return new Promise(ok => { const n = FRIENDS[id].name, [t, s, ic] = UP[lv]; let L; audio.win(); haptic('win'); L = card([h('div', { html: fimg(id, lv === 5 ? 3 : 1, 'mid') }), h('div.hh.c', { html: [1, 2, 3, 4, 5].map(i => `<span class="${i === lv ? 'pophh' : ''}">${icon(i <= lv ? 'heart' : 'heartLine')}</span>`).join('') }), h('h2', {}, `${josa(n, '과/와')} 더 친해졌어요`), h('p', { html: `<b>${M.BOND[lv - 1]}</b>가 되었어요<br>${icon(ic)} ${t}<br><small>${s}</small>` }), h('div.btns', {}, btn('btn wide', '좋아!', () => L.close()))], { soft: true, onClose: () => ok() }); }); }
+
+// 하루의 시작
+export function morning() {
+  const last = S.seenDay || '', gap = last ? diffDays(last, M.today()) : 0; S.seenDay = M.today(); const H = home(); if (H) H.gap = gap; save();
+  const a = M.attend(), sea = M.seasonal(), bd = ORDER.filter(id => S.friends[id] && M.isBirthday(id));
+  if (H && sea.length) H.line = sea[0].d.hi; else if (H && bd.length) H.line = bd[0] === 'mochi' ? '오늘 내 생일이야! 케이크 먹자!' : `오늘 ${FRIENDS[bd[0]].name} 생일이래! 간식 주면 친밀도가 두 배야.`;
+  if (a) later(() => new Promise(async ok => { await sleep(1500); const { openAttend } = await import('./panels.js'); audio.stamp(); openAttend({ ...a, done: ok }); setTimeout(() => { audio.candy(4); haptic('win'); if (a.used) toast(`못 온 날은 모찌 이불 ${a.used}장이 지켜줬어요`, 'sofa'); else if (a.broke) toast('괜찮아요. 다시 1일째부터! 별사탕 20개를 더 넣었어요', 'candy'); else if (a.gift === 'tix') toast('왁뿌볼 한 개를 받았어요!', 'ball'); else if (a.blanket) toast('5일 연속! 모찌 이불을 한 장 받았어요', 'sofa'); else toast(`별사탕 ${a.candy}개를 받았어요`, 'candy'); }, 900); }));
+  if (sea.length) later(() => { const p = room().pals[0]; toast('편지함에 편지와 별사탕이 와 있어요', 'mail'); refresh(); return sleep(600); });
+}

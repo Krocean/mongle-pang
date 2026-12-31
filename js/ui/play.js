@@ -13,23 +13,24 @@ import { SHAPES, popcount, solve, bestPlan, mobility } from '../game/logic.js';
 import { FRIENDS, SKILLS } from '../data/friends.js';
 import { PRAISE, COMBO, MATE } from '../data/text.js';
 import { pick, clamp, comma, sleep, dayKey } from '../core/util.js';
-import { boardTheme } from '../data/theme.js';
-import { VOICE } from '../data/theme.js';
+import { boardTheme, VOICE } from '../data/theme.js';
+import { track } from '../game/meta.js';
 
+const FR = { starc: 'candy' };
 let W = null, P = null;                                      // 보드 월드, 현재 판
 export const world = () => W || (W = new BoardWorld());
 export const playing = () => P;
 
-export async function startPlay({ mode = 'classic', stage = null, resume = null, onEnd, onExit }) {
-  const w = world(), run = resume || new Run({ mode, stage, day: mode === 'daily' ? dayKey() : null }), f = FRIENDS[S.partner], st = S.friends[S.partner] || { skin: 0 };
-  const p = P = { run, mode, stage, w, onEnd, onExit, f, busy: false, aim: null, hints: 3, idle: 0, tight: false, end: false, shown: run.score, best0: S.best, beaten: false, t0: Date.now(), last: '' };
-  w.calm = !!S.opt.calm; w.theme({ ...boardTheme(stage), now: view.world !== w }); w.mood = 0; w.out = 0; w.celebrate?.(false);
+export async function startPlay({ mode = 'classic', stage = null, resume = null, day = null, vs = null, onEnd, onExit }) {
+  const w = world(), run = resume || new Run({ mode, stage, day: mode === 'daily' ? day || dayKey() : null }), f = FRIENDS[S.partner], st = S.friends[S.partner] || { skin: 0 };
+  const p = P = { run, mode, stage, vs, w, onEnd, onExit, f, busy: false, aim: null, hints: 3, idle: 0, tight: false, end: false, shown: run.score, best0: S.best, beaten: false, t0: Date.now(), last: '' };
+  w.calm = !!S.opt.calm; w.theme({ ...boardTheme(stage), fruit: stage ? FR[stage.fruit] || stage.fruit : 'berry', now: view.world !== w }); w.mood = 0; w.out = 0; w.celebrate?.(false);
   buildHud(p); w.onLayout = (l) => layout(p, l); w.cb = callbacks(p);
   useWorld(w); w.load(run); const fig = await friend(S.partner, { res: 40, skin: st.skin }); if (P !== p) return; fig.setMood('idle'); w.setPartner(fig); fig.hop(3); p.fig = fig; w.resize(view.W, view.H, view.safe);
   audio.bgm(w.night ? 'night' : 'play'); audio.mood(0); hudAll(p, true);
   setTimeout(() => { if (P === p && !S.seen.play) tutorial(p); else mate(p, pick(MATE.start), 1800); }, 700);
 }
-export function leavePlay() { if (!P) return; P.end = true; P.hud.remove(); P.aim = null; const p = P; P = null; W.onLayout = null; W.cb = {}; W.hint(null); return p; }
+export function leavePlay() { if (!P) return; P.end = true; P.hud.remove(); P.endResult?.(); P.aim = null; const p = P; P = null; W.onLayout = null; W.cb = {}; W.hint(null); return p; }
 
 // ---------- HUD ----------
 function buildHud(p) {
@@ -37,14 +38,15 @@ function buildHud(p) {
   p.sc = h('b', {}, '0'); p.sc._n = 0; p.bs = h('small', { html: icon('crown') + '<span></span>' }); p.score = h('div.score', {}, p.bs, p.sc);
   p.cb = h('div.combo', { html: '<b></b><span></span>' }); p.say = h('div.say'); p.sk = h('button.skill', { type: 'button', html: icon(k.icon) + `<u>${k.name}</u>`, on: { click: () => useSkill(p) } }); p.sk.setAttribute('aria-label', `스킬 ${k.name}: ${k.desc}`);
   p.gl = h('div.goals', {}, p.run.goals.map(g => { const e = h('div.goal', { html: icon(g.t === 'fruit' ? (p.stage.fruit || 'berry') : g.t) + '<span></span>' }); g.el = null; return e; }));
-  hud.append(h('div.top', {}, rb('pause', () => pause(p), '잠깐 멈춤'), h('div', { style: { width: '44px' } })), p.score, p.gl, p.cb, p.sk, p.say); root().prepend(hud); if (p.stage || p.mode === 'daily') p.score.classList.add('mini');
+  hud.append(h('div.top', {}, rb('pause', () => pause(p), '잠깐 멈춤'), h('div', { style: { width: '44px' } })), p.score, p.gl, p.cb, p.sk, p.say); root().prepend(hud); if (p.stage || p.mode === 'daily') p.score.classList.add('mini'); if (p.stage) p.bs.append(p.st = h('i.stm'));
 }
 function layout(p, l) {
   const y = l.top; p.sk.style.top = y - (W.tight ? 66 : 78) + 'px'; p.cb.style.top = y - (W.tight ? 36 : 40) + 'px'; p.say.style.left = view.W / 2 - l.cell * 1.95 + 'px'; p.say.style.bottom = view.H - y + (W.tight ? 20 : 34) + 'px'; p.say.style.maxWidth = Math.min(210, view.W - (view.W / 2 - l.cell * 1.95) - 84) + 'px'; p.gl.style.top = view.safe.t + 58 + 'px'; p.gl.style.display = p.run.goals.length ? '' : 'none';
 }
 function hudAll(p, now) {
   const r = p.run; if (now) { p.sc._n = r.score; p.sc.textContent = comma(r.score); } else if (r.score !== p.shown) { count(p.sc, r.score, 420); boing(p.score, 'up'); } p.shown = r.score;
-  $('span', p.bs).textContent = p.mode === 'daily' ? `남은 조각 ${r.left}` : p.stage ? p.stage.label : comma(Math.max(S.best, r.score)); $('.ic', p.bs).style.display = p.mode === 'classic' ? '' : 'none';
+  $('span', p.bs).textContent = p.mode === 'daily' ? `남은 조각 ${r.left}` : p.stage ? `${p.stage.label} · ${r.pieces}조각` : comma(Math.max(S.best, r.score)); $('.ic', p.bs).style.display = p.mode === 'classic' ? '' : 'none';
+  if (p.st) { const [a, b] = p.stage.par, k = r.pieces <= a ? 3 : r.pieces <= b ? 2 : 1; if (p.st._k !== k) { if (p.st._k) boing(p.st, 'bump'); p.st._k = k; p.st.innerHTML = [1, 2, 3].map(i => icon(i <= k ? 'star' : 'starOff')).join(''); } p.st.style.setProperty('--m', k === 3 ? 1 - r.pieces / (a + 1) * .34 : k === 2 ? .66 - (r.pieces - a) / (b - a + 1) * .33 : .33); }
   p.sk.style.setProperty('--g', r.charge / SKILL_NEED); const full = r.canSkill(); if (full && !p.sk.classList.contains('full')) { p.sk.classList.add('full'); if (!now) { mate(p, pick(MATE.ready)); audio.star(1); p.fig?.cheer(); } } else if (!full) p.sk.classList.remove('full');
   const on = r.combo >= 2 || (r.combo === 1 && r.hearts < 3 && false); p.cb.classList.toggle('in', on); if (on) { $('b', p.cb).textContent = `${r.combo} 콤보`; $('span', p.cb).innerHTML = [0, 1, 2].map(i => icon('heartI', i < r.hearts ? 'on' : '')).join(''); } p.cb.classList.toggle('last', on && r.hearts === 1);
   r.goals.forEach((g, i) => { const e = p.gl.children[i]; if (!e) return; const left = Math.max(0, g.n - g.got), txt = left ? (g.t === 'combo' ? `${g.n}콤보` : comma(left)) : ''; if (e._t !== txt) { if (e._t !== undefined) boing(e, 'bump'); e._t = txt; $('span', e).innerHTML = left ? txt : icon('check'); } e.classList.toggle('ok', !left); });
@@ -113,7 +115,7 @@ const area = (x, y) => { const o = []; for (let b = -1; b < 2; b++) for (let a =
 function stopAim(p) { p.aim = null; W.hint(null); p.tip?.remove(); }
 function aimPointer(p, type, x, y) { const [wx, wy] = W.wx(x, y), cx = Math.round(wx + 3.5), cy = Math.round(3.5 - wy), ok = cx >= 0 && cx < 8 && cy >= 0 && cy < 8; if (ok && (cx !== p.aim.x || cy !== p.aim.y || type === 'down')) { p.aim = { x: cx, y: cy }; W.hint(area(cx, cy), 1); audio.tick(); } if (type === 'up') { if (ok) { const a = p.aim; stopAim(p); cast(p, 'hop', [a.x, a.y]); } else if (y < W.top - 20 || y > W.top + W.size + 20) stopAim(p); } }
 async function cast(p, id, arg) {
-  const r = p.run, w = W, f = p.fig, ev = r.skill(id, arg); if (!ev) return; p.busy = true; w.hint(null); haptic('pop'); audio.say(id === 'eat' ? 'yum' : 'heave'); f.express('sparkle', 'open', 1.4); p.cb.classList.remove('last'); let wait = 700;
+  const r = p.run, w = W, f = p.fig, ev = r.skill(id, arg); if (!ev) return; track('skill', 1); p.busy = true; w.hint(null); haptic('pop'); audio.say(id === 'eat' ? 'yum' : 'heave'); f.express('sparkle', 'open', 1.4); p.cb.classList.remove('last'); let wait = 700;
   const kill = (c, t) => { const j = w.cells[c.i]; if (!j) return; w.cells[c.i] = null; w.dying.push(j); j.pre = w.t + t; j.pop = w.t + t + .06; j.k = c.k || 0; j.tot = ev.cleared.length; j.big = 2; };
   if (id === 'eat') { const row = ev.line < 8, L = ev.line % 8; const path = row ? [[-4.4, 3.5 - L - .45, .34], [4.4, 3.5 - L - .45, .62]] : [[L - 3.5, 4, .34], [L - 3.5, -4.4, .62]]; ev.cleared.forEach((c, k) => { c.k = k; const pos = row ? (c.i & 7) : (c.i >> 3); kill(c, .34 + (pos + .9) / 8.8 * .62); setTimeout(() => f.squish(-3), 340 + pos * 70); }); w.fly(path, () => {}, () => f.express('happy', 'chew', 1.6)); wait = 1450; }
   else if (id === 'hop') { const [x, y] = arg; w.fly([[x - 3.5, 3.5 - y - .5, .42], [x - 3.5, 3.5 - y - .5, .22]], () => {}, () => {}); setTimeout(() => { w.shake(5); audio.land(9); haptic('heavy'); w.ripple(x - 3.5, 3.5 - y, 9, 6); f.squish(-7); ev.cleared.sort((a, b) => a.d - b.d).forEach((c, k) => { c.k = k; kill(c, .02 + c.d * .05); }); w.spr.ring(x - 3.5, 3.5 - y, [1, 1, 1], 2.4); }, 420); wait = 1050; }
