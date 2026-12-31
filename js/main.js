@@ -1,0 +1,11 @@
+import { load, S, save } from './core/store.js';
+import { initView, view } from './gfx/view.js';
+import { applyTime, timeOfDay } from './gfx/env.js';
+import { audio } from './audio/audio.js';
+import { startPlay, pointer, leavePlay, world } from './ui/play.js';
+load(); const q = new URLSearchParams(location.search);
+applyTime(q.get('time') || timeOfDay()); initView(document.getElementById('gl'));
+const gl = document.getElementById('gl');
+for (const [t, k] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'cancel']]) gl.addEventListener(t, (e) => { if (t === 'pointerdown') { audio.unlock(); try { gl.setPointerCapture(e.pointerId); } catch (x) {} } pointer(k, e.clientX, e.clientY, e.pointerType !== 'mouse'); });
+startPlay({ mode: 'classic', onEnd: () => {}, onExit: () => {} }).then(() => { document.getElementById('boot').classList.add('out'); setTimeout(() => document.getElementById('boot').remove(), 700); });
+window.__m = { S, view, world, audio };
