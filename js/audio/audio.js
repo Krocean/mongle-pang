@@ -22,7 +22,7 @@ export const audio = {
   apply() { if (!C) return; sfxG.gain.setTargetAtTime(S.opt.sfx ? 1 : 0, now(), .03); bgmG.gain.setTargetAtTime(S.opt.bgm ? .5 : 0, now(), .12); if (S.opt.bgm && want && !cur) this.bgm(want); },
   async loadPack() {
     try {
-      const [j, b] = await Promise.all([fetch(base + 'pack.json').then(r => r.json()), fetch(base + 'pack.bin').then(r => r.arrayBuffer())]); pack = j;
+      const [j, b] = await Promise.all([fetch(base + 'pack.json').then(r => r.json()), fetch(base + 'pack.mp3').then(r => r.arrayBuffer())]); pack = j;
       const dec = (o) => new Promise((ok) => { const p = C.decodeAudioData(b.slice(o[0], o[0] + o[1]), ok, () => ok(null)); p && p.catch && p.catch(() => {}); });
       const trim = (a) => { if (!a) return null; const d = a.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .012) i++; a.at = Math.max(0, i / a.sampleRate - .002); return a; };
       const jobs = []; for (const k in j.sfx) { buf[k] = []; j.sfx[k].forEach((o, i) => jobs.push(dec(o).then(a => { if (a) buf[k].push(trim(a)); }))); } for (const k in j.voice) jobs.push(dec(j.voice[k]).then(a => { if (a) buf['v:' + k] = [trim(a)]; })); await Promise.all(jobs); if (want) this.bgm(want);
