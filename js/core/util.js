@@ -35,3 +35,5 @@ export const addDays = (key, n) => { const [y, m, d] = key.split('-').map(Number
 export const diffDays = (a, b) => { const p = (k) => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 864e5); };
 export const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 export const dateLabel = (key) => { const [y, m, d] = key.split('-').map(Number); return `${m}월 ${d}일 ${WEEK[new Date(y, m - 1, d).getDay()]}요일`; };
+// 사람이 적은 글자를 HTML 안에 넣을 때 (이름에 <3 가 있어도 안전하게)
+export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

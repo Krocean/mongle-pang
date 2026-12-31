@@ -11,7 +11,7 @@ import { SHAPES } from '../gfx/shapes.js';
 import { VOICE } from '../data/theme.js';
 import { HELLO, RETURN } from '../data/season.js';
 import * as M from '../game/meta.js';
-import { pick, comma, clamp, josa, sleep } from '../core/util.js';
+import { pick, comma, clamp, josa, sleep, esc } from '../core/util.js';
 import { openDeco, closeDeco, decoOpen } from './deco.js';
 import { go } from './routes.js';
 
@@ -52,9 +52,9 @@ function build() {
       h('nav.tabs', {}, tab('sofa', '꾸미기', () => deco(), 'deco'), tab('book', '도감', () => go('book'), 'book'), tab('ball', '왁뿌볼', () => go('gacha'), 'ball'), tab('camera', '네컷', () => go('photo'), 'photo'), tab('diary', '다이어리', () => go('diary'), 'diary'))));
   H.say = h('div.say.up'); root().prepend(e, H.say); H.off = M.onNews((n) => { if (n.t === 'candy' && H) { count(H.candy, S.candy, 500); boing(H.candy.parentElement, 'bump'); } if (H) setTimeout(refresh, 30); });
 }
-const dailySub = () => { const d = M.dailyOf(M.today()); return d ? '★'.repeat(d.k) + '☆'.repeat(3 - d.k) : S.run.daily && S.run.daily.day === M.today() ? '이어하기' : '오늘의 30조각'; };
+const dailySub = () => { const d = M.dailyOf(M.today()); return d ? `<i class="ds" aria-label="별 ${d.k}개">${[1, 2, 3].map(i => icon('starI', i > d.k ? 'no' : '')).join('')}</i>` : S.run.daily && S.run.daily.day === M.today() ? '이어하기' : '오늘의 30조각'; };
 function fab(ic, name, fn) { const b = h('button.fab', { type: 'button', html: icon(ic) + `<span>${name}</span>`, on: { click: () => { audio.unlock(); audio.tap(); haptic('light'); boing(b); fn(); } } }); return b; }
-const nameTag = () => { const dd = M.dday(), k = M.you() + '|' + dd; if (H.nmk === k) return; H.nmk = k; H.nm.innerHTML = ''; H.nm.append(h('h1', {}, M.you() ? `${M.you()}의 몽글 하우스` : '몽글 하우스')); if (dd > 0) H.nm.append(h('button.chip.dd', { type: 'button', html: icon('heart') + `${josa(S.gift.f || '우리', '과/와')} 함께 ${comma(dd)}일`, on: { click: () => { audio.tap(); go('mail'); } } })); };
+const nameTag = () => { const dd = M.dday(), k = M.you() + '|' + dd; if (H.nmk === k) return; H.nmk = k; H.nm.innerHTML = ''; H.nm.append(h('h1', {}, M.you() ? `${M.you()}의 몽글 하우스` : '몽글 하우스')); if (dd > 0) H.nm.append(h('button.chip.dd', { type: 'button', html: icon('heart') + `${esc(josa(S.gift.f || '우리', '과/와'))} 함께 ${comma(dd)}일`, on: { click: () => { audio.tap(); go('mail'); } } })); };
 export function refresh() {
   const sk = H && H.el.querySelector('.strk b'), days = S.streak.n + '일'; if (sk && sk.textContent !== days) { sk.textContent = days; boing(sk.parentElement, 'bump'); }
   if (!H) return; nameTag(); const n = M.claimable(), u = M.unread(), l = M.missions(); H.fm.classList.toggle('dot', n > 0); $('span', H.fm).textContent = l.every(q => q.got) ? '미션 끝' : `미션 ${l.filter(q => q.done).length}/3`; H.fl.classList.toggle('dot', u > 0);

@@ -12,7 +12,7 @@ import { Run, SKILL_NEED, KIND } from '../game/run.js';
 import { SHAPES, popcount, solve, bestPlan, mobility } from '../game/logic.js';
 import { FRIENDS, SKILLS } from '../data/friends.js';
 import { PRAISE, COMBO, MATE } from '../data/text.js';
-import { pick, clamp, comma, sleep, dayKey } from '../core/util.js';
+import { pick, clamp, comma, sleep, dayKey, esc } from '../core/util.js';
 import { boardTheme, VOICE } from '../data/theme.js';
 import { track } from '../game/meta.js';
 
@@ -47,7 +47,7 @@ function hudAll(p, now) {
   const r = p.run; if (now) { p.sc._n = r.score; p.sc.textContent = comma(r.score); } else if (r.score !== p.shown) { count(p.sc, r.score, 420); boing(p.score, 'up'); } p.shown = r.score; p.score.classList.toggle('zero', !r.score);
   $('span', p.bs).textContent = p.mode === 'daily' ? `남은 조각 ${r.left}${p.vs ? ` · ${p.vs.n || '상대'} ${comma(p.vs.s)}점` : ''}` : p.stage ? `${p.stage.label} · ${r.pieces}조각` : comma(Math.max(S.best, r.score)); $('.ic', p.bs).style.display = p.mode === 'classic' ? '' : 'none';
   if (p.st) { const [a, b] = p.stage.par, k = r.pieces <= a ? 3 : r.pieces <= b ? 2 : 1; if (p.st._k !== k) { if (p.st._k) boing(p.st, 'bump'); p.st._k = k; p.st.innerHTML = [1, 2, 3].map(i => icon(i <= k ? 'star' : 'starOff')).join(''); } p.st.style.setProperty('--m', k === 3 ? 1 - r.pieces / (a + 1) * .34 : k === 2 ? .66 - (r.pieces - a) / (b - a + 1) * .33 : .33); }
-  if (p.vs && !p.passed && r.score > p.vs.s) { p.passed = true; if (!now) setTimeout(() => { if (p.end) return; pop(p, 0, 1.6, `${p.vs.n || '상대'} 추월!`, '#A98DF8', true); audio.win(); haptic('win'); W.finale(); mate(p, '넘었다! 이대로 쭉 가자!'); }, 700); }
+  if (p.vs && !p.passed && r.score > p.vs.s) { p.passed = true; if (!now) setTimeout(() => { if (p.end) return; pop(p, 0, 1.6, `${esc(p.vs.n || '상대')} 추월!`, '#A98DF8', true); audio.win(); haptic('win'); W.finale(); mate(p, '넘었다! 이대로 쭉 가자!'); }, 700); }
   p.sk.style.setProperty('--g', r.charge / SKILL_NEED); const full = r.canSkill(); if (full && !p.sk.classList.contains('full')) { p.sk.classList.add('full'); if (!now) { mate(p, pick(MATE.ready)); audio.star(1); p.fig?.cheer(); } } else if (!full) p.sk.classList.remove('full');
   const on = r.combo >= 2 || (r.combo === 1 && r.hearts < 3 && false); p.cb.classList.toggle('in', on); if (on) { $('b', p.cb).textContent = `${r.combo} 콤보`; $('span', p.cb).innerHTML = [0, 1, 2].map(i => icon('heartI', i < r.hearts ? 'on' : '')).join(''); } p.cb.classList.toggle('last', on && r.hearts === 1);
   r.goals.forEach((g, i) => { const e = p.gl.children[i]; if (!e) return; const left = Math.max(0, g.n - g.got), txt = left ? (g.t === 'combo' ? `${g.n}콤보` : comma(left)) : ''; if (e._t !== txt) { if (e._t !== undefined) boing(e, 'bump'); e._t = txt; $('span', e).innerHTML = left ? txt : icon('check'); } e.classList.toggle('ok', !left); });

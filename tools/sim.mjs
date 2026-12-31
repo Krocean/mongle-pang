@@ -1,7 +1,8 @@
 // 봇으로 수백 판을 돌려 보는 밸런스 실험실: node tools/sim.mjs [판수]
+// 오늘의 몽글 별 기준 실험: node tools/sim.mjs daily [며칠]
 import { Run } from '../js/game/run.js';
 import { SHAPES, sweep, R, messy, solve, bestPlan, toBits } from '../js/game/logic.js';
-const G = +(process.argv[2] || 60);
+const DAILY = process.argv[2] === 'daily', G = DAILY ? 0 : +(process.argv[2] || 60);
 // 사람처럼 두는 봇: 한 조각씩만 보고, 가끔 실수한다
 function human(run, noise, look) {
   const [lo, hi] = run.bits; let best = null, bv = 1e9;
@@ -9,7 +10,9 @@ function human(run, noise, look) {
   return best;
 }
 const q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) * p)];
-for (const [name, noise, look, cap] of [['서툰 사람', 26, false, 900], ['보통 사람', 12, false, 900], ['꼼꼼한 사람', 5, false, 900], ['고수(3수 읽기)', 3, true, 600]]) {
+if (DAILY) {   // 서른 조각을 끝까지 놓은 비율과 점수
+  const N = +(process.argv[3] || 45), best = []; for (const [name, noise, look] of [['서툰 사람', 26, false], ['보통 사람', 12, false], ['꼼꼼한 사람', 5, false], ['고수', 3, true]]) { const S = []; let done = 0; for (let d = 0; d < N; d++) { const run = new Run({ mode: 'daily', day: new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10) }); while (!run.over && !run.done) { const m = human(run, noise, look); if (!m) break; run.charge = 0; run.place(...m); } if (run.done) done++; S.push(run.score); best[d] = Math.max(best[d] || 0, run.score); } console.log(`${name}: 완주 ${Math.round(done / N * 100)}%  점수 ${q(S, .1)}/${q(S, .5)}/${q(S, .9)}  450점↑ ${Math.round(S.filter(x => x >= 450).length / N * 100)}%  600점↑ ${Math.round(S.filter(x => x >= 600).length / N * 100)}%`); } console.log(`네 사람 중 누군가는: 450점↑ ${best.filter(x => x >= 450).length}/${N}일, 600점↑ ${best.filter(x => x >= 600).length}/${N}일`);
+} else for (const [name, noise, look, cap] of [['서툰 사람', 26, false, 900], ['보통 사람', 12, false, 900], ['꼼꼼한 사람', 5, false, 900], ['고수(3수 읽기)', 3, true, 600]]) {
   const P = [], S = [], C = [], L = []; let bad = 0, t0 = performance.now(), sets = 0, cd = 0;
   for (let g = 0; g < G; g++) {
     const run = new Run({ seed: g * 977 + 5 });

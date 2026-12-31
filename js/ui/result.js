@@ -10,7 +10,7 @@ import { CHAPTERS, nextStage, goalText } from '../data/stages.js';
 import { toBits, sweep, R, SHAPES } from '../game/logic.js';
 import { KIND } from '../game/run.js';
 import * as M from '../game/meta.js';
-import { pick, comma, sleep, clamp, josa, dateLabel, addDays } from '../core/util.js';
+import { pick, comma, sleep, clamp, josa, dateLabel, addDays, esc } from '../core/util.js';
 import { board, cv } from './mini.js';
 import { fimg } from './home.js';
 import { go, goHome } from './routes.js';
@@ -35,7 +35,7 @@ export function showResult(p, won, answer) {
     foot = [M.canDraw() && S.runs > 1 ? h('div.row.gap', {}, btn('btn grow', '한 판 더', () => again({ fresh: 1 })), btn('btn butter grow', `${icon('ball')}왁뿌볼`, () => { app.resting = false; go('gacha'); })) : btn('btn lg wide', '한 판 더', () => again({ fresh: 1 })), h('div.row.gap', {}, btn('btn cream sm grow', icon('home') + '집으로', home), btn('btn cream sm grow', icon('share') + '자랑하기', () => brag(p, out)))];
   } else if (mode === 'daily') {
     const d = M.dailyOf(run.day) || { s: run.score, k: out.stars }, wk = Array.from({ length: 7 }, (_, i) => addDays(run.day, i - 6)); let vs = null;
-    if (p.vs) { const df = run.score - p.vs.s, n = p.vs.n || '상대'; vs = h('div.rvs' + (df > 0 ? '.w' : ''), { html: df > 0 ? `${icon('crown')}<b>${josa(n, '을/를')} ${comma(df)}점 차로 이겼어요!</b>` : df === 0 ? `${icon('heart')}<b>${josa(n, '과/와')} 똑같은 점수예요. 천생연분?</b>` : `${icon('combo')}<b>${n}에게 ${comma(-df)}점 모자라요. 한 번 더?</b>` }); }
+    if (p.vs) { const df = run.score - p.vs.s, n = p.vs.n || '상대'; vs = h('div.rvs' + (df > 0 ? '.w' : ''), { html: df > 0 ? `${icon('crown')}<b>${esc(josa(n, '을/를'))} ${comma(df)}점 차로 이겼어요!</b>` : df === 0 ? `${icon('heart')}<b>${esc(josa(n, '과/와'))} 똑같은 점수예요. 천생연분?</b>` : `${icon('combo')}<b>${esc(n)}에게 ${comma(-df)}점 모자라요. 한 번 더?</b>` }); }
     main = [tag(won ? '오늘의 몽글 완료' : '오늘의 도장 쾅', won ? '' : '.dup'), h('div.rstars', { html: stars(out.stars) }), cnt, h('p.rsub', {}, out.first ? dateLabel(run.day) : out.improved ? `지난 기록 ${comma(out.prev)}점을 넘었어요!` : `오늘 최고는 ${comma(d.s)}점`), vs, h('div.rweek', {}, wk.map(k => { const r = M.dailyOf(k); return h('div' + (k === run.day ? '.now' : ''), {}, h('span', { html: r ? fimg(S.partner, r.k > 2 ? 3 : r.k > 1 ? 1 : 0) : '' }), h('small', {}, +k.slice(8))); }))];
     foot = [btn('btn lav lg wide', icon('share') + '도전장 보내기', () => challenge(run.day, Math.max(run.score, d.s))), h('div.row.gap', {}, btn('btn cream sm grow', icon('home') + '집으로', home), btn('btn cream sm grow', icon('retry') + '한 번 더', () => again('start')))];
   } else {
