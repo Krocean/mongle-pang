@@ -36,6 +36,7 @@ export class Run {
       if (ch === 'W') cell.k = KIND.wax; if (ch === 'F') cell.k = KIND.fruit; if (ch === 'S') cell.k = KIND.candy;
       this.board[i] = cell;
     });
+    this.board.forEach((c, i) => { if (!c || c.p) return; const q = [i]; c.p = c.id; while (q.length) { const a = q.pop(), x = a & 7; for (const b of [x < 7 ? a + 1 : -1, x > 0 ? a - 1 : -1, a + 8, a - 8]) { const n = this.board[b]; if (n && !n.p && n.c === c.c) { n.p = c.p; q.push(b); } } } });   // 붙어 있는 같은 색은 한 덩어리
     const fruit = this.goals.find(g => g.t === 'fruit'), wax = this.goals.find(g => g.t === 'wax');
     const cnt = (k) => this.board.filter(c => c && c.k === k).length;
     if (fruit) this.spawn.fruit = Math.max(0, fruit.n - cnt(KIND.fruit));
@@ -97,8 +98,8 @@ export class Run {
   place(i, x, y) {
     if (this.over || !this.fits(i, x, y)) return null;
     this.prev = this.freeze();
-    const p = this.tray[i], s = SHAPES[p.s], ev = { type: 'place', piece: p, at: [x, y], placed: [], gain: 0, base: s.n };
-    s.cells.forEach(([a, b], q) => { const at = (y + b) * 8 + x + a; this.board[at] = { c: p.c, k: p.k[q] || 0, id: this.uid++, f: q === p.f ? 1 : 0 }; ev.placed.push(at); });
+    const p = this.tray[i], s = SHAPES[p.s], ev = { type: 'place', piece: p, at: [x, y], placed: [], gain: 0, base: s.n, pid: this.uid };
+    s.cells.forEach(([a, b], q) => { const at = (y + b) * 8 + x + a; this.board[at] = { c: p.c, k: p.k[q] || 0, id: this.uid++, f: q === p.f ? 1 : 0, p: ev.pid }; ev.placed.push(at); });
     this.tray[i] = null; this.pieces++; this.score += s.n; ev.gain += s.n;
     const cx = x + s.w / 2 - .5, cy = y + s.h / 2 - .5;
     this.resolve(ev, cx, cy);

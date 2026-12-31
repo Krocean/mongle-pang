@@ -1,7 +1,7 @@
 // 왁뿌볼: 왁스 껍질을 손으로 눌러 부수고 안에 든 친구를 만난다.
 // 껍질은 구면 보로노이 조각 44개. 조각마다 두께가 있고, 금이 가고, 떨어지고, 굴러간다.
 // 조각의 위치·회전은 유니폼 배열로 넘긴다. (정점 셰이더에서 텍스처를 읽으면 사파리 계열에서 친구 얼굴 그림과 뒤바뀌는 일이 있었다)
-import * as THREE from '../../vendor/three.slim.js';
+import * as THREE from '../../vendor/three-slim.js';
 import { NOISE, ENV, applyTime } from './env.js';
 import { rgb } from './sdf.js';
 import { Spring } from './figure.js';
@@ -84,6 +84,7 @@ export class BallWorld {
   resize(W, H) { this.W = W; this.H = H; const c = this.camera; c.aspect = W / H; c.updateProjectionMatrix(); this.back.u.uAsp.value = W / H; this.cb.size?.(); }
   // 세상의 y0~y1이 화면의 top~bot 사이에 들어오도록 거리와 높이를 정한다
   frameTo(y0, y1, top, bot) { const h2 = Math.tan(this.camera.fov * Math.PI / 360), D = Math.max(1.78 / (h2 * this.W / this.H), 2.9 / h2), ppu = this.H / 2 / (h2 * D * 1.02), z = this.zoom = Math.max(1, (y1 - y0) * ppu / Math.max(60, bot - top)); this.cy = (y0 + y1) / 2 - (this.H / 2 - (top + bot) / 2) / (ppu / z * .98); }
+  idle() { return (this.state === 'ready' || this.state === 'show') && !this.held && !this.bits.list.length && !this.spr.list.length && !(this.fig && (this.fig.y > .001 || this.fig.grabbed)); }
   update(dt) {
     this.t += dt; const t = this.t; this.back.update(dt); this.glow.update(dt);
     if (this.state === 'drop') { this.fv -= 20 * dt; this.fall += this.fv * dt; if (this.fall <= 0) { this.fall = 0; const v = -this.fv; this.sq.kick(-Math.min(6, v * .55)); this.cb.land?.(v); if (v > 2.4 && this.bounce < 2) { this.fv = v * .36; this.bounce++; } else { this.fv = 0; this.state = 'ready'; this.cb.ready?.(); } } }

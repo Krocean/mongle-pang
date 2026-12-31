@@ -10,6 +10,9 @@ import * as M from '../game/meta.js';
 import { comma, pick, sleep } from '../core/util.js';
 import { fimg, skinOf } from './home.js';
 import { go, goHome } from './routes.js';
+import { Hand } from './hand.js';
+import { FEEL } from '../gfx/feel.js';
+import { SHAPES } from '../gfx/shapes.js';
 let W = null, G = null;
 export const ballWorld = () => W || (W = new BallWorld());
 const SKY = { 1: ['#FFD0DE', '#FFE6E4', '#FFF5E2'], 2: ['#C5D3FB', '#E3E3FB', '#FFEFF3'] };
@@ -17,7 +20,7 @@ const SKY = { 1: ['#FFD0DE', '#FFE6E4', '#FFF5E2'], 2: ['#C5D3FB', '#E3E3FB', '#
 export async function showGacha() {
   const w = ballWorld(), g = G = { w, set: S.ball.set || 1, phase: 'pick', res: null, held: null, n: 0 }; window.__route('gacha', pointer); if (g.set === 2 && !open2()) g.set = 1;
   g.el = h('div.gacha', {}, h('div.htop', {}, rb('back', () => goHome({ greet: false }), '집으로'), h('div.grow'), g.tk = h('span.pill'), h('span.pill', { html: icon('candy') }, g.cd = h('b', {}, comma(S.candy)))), g.tt = h('div.gtitle'), g.tip = h('div.gtip'), g.skip = btn('btn cream sm gskip', '한 번에 톡!', () => crushAll()), g.bot = h('div.gbot')); root().prepend(g.el); g.cd._n = S.candy;
-  w.cb = { land: (v) => { audio.land(Math.min(9, v)); audio.squish(.7); haptic(v > 5 ? 'heavy' : 'mid'); }, frame, size: place }; w.theme(SKY[g.set], true); w.leak = 0; g.off = M.onNews((n) => { if (n.t === 'candy') count(g.cd, S.candy, 500); }); fresh(); useWorld(w); audio.bgm('home'); pickUi(); w.cyy = w.cy; w.zz = w.zoom;
+  w.cb = { land: (v) => { audio.land(Math.min(9, v)); audio.squish(.7); haptic(v > 5 ? 'heavy' : 'mid'); }, frame, size: place }; w.theme(SKY[g.set], true); w.leak = 0; g.off = M.onNews((n) => { if (n.t === 'candy') count(g.cd, S.candy, 500); }); fresh(); view.tick.add(tick); useWorld(w); audio.bgm('home'); pickUi(); w.cyy = w.cy; w.zz = w.zoom;
 }
 // 볼과 친구가 언제나 종이 위로 온전히 보이게
 function place() {
@@ -26,7 +29,7 @@ function place() {
   else if (g.phase === 'pick') { const bot = H - g.bot.offsetHeight; if (H < 700) W.frameTo(-1.12, 1.06, t + 118, bot + 26); else { W.zoom = 1; W.cy = -.32; } }
   else { W.zoom = 1; W.cy = -.12; }
 }
-export function leaveGacha() { if (!G) return; G.off(); G.el.remove(); G.rv?.remove(); G = null; W.cb = {}; }
+export function leaveGacha() { if (!G) return; view.tick.delete(tick); HD?.drop(); G.off(); G.el.remove(); G.rv?.remove(); G = null; W.cb = {}; }
 const open2 = () => M.pool(1).filter(M.owned).length >= 5;
 const seed = () => Math.random() * 1e6 | 0;
 function fresh() { W.showS = 1.62; if (W.fig) { W.fig.root.removeFromParent(); W.fig = null; } W.load(seed(), M.SERIES[G.set].colors); }
@@ -38,13 +41,14 @@ function pickUi() {
 }
 async function buy() {
   const g = G; if (g.phase !== 'pick' || g.wait) return; for (g.wait = 1; W.state !== 'ready' && g.wait < 70; g.wait++) { await sleep(60); if (G !== g) return; } g.wait = 0; if (W.state !== 'ready') return; if (!M.canDraw()) { audio.nope(); const need = M.BALL - S.candy; card([h('div', { html: fimg('mochi', 0, 'mid') }), h('h2', {}, `별사탕이 ${need}개 모자라요`), h('p', {}, '퍼즐 한 판이면 금방 모여요. 미션 선물도 챙겨보세요.'), h('div.btns', {}, btn('btn wide', '퍼즐 하러 가기', () => go('classic')))], { soft: true }); return; }
-  g.phase = 'load'; const r = g.res = M.draw(g.set); g.el.classList.add('cr'); audio.open(); W.sq.kick(-4); W.ry.kick(9); g.n = 0; const fig = await friend(r.id, { res: 46, skin: skinOf(r.id) }); if (!G) return; W.setFigure(fig); g.fig = fig; g.phase = 'crush'; place(); g.tip.innerHTML = '꾹꾹 눌러서 부숴보세요'; boing(g.tip, 'pin');
+  g.phase = 'load'; const r = g.res = M.draw(g.set); g.el.classList.add('cr'); audio.open(); W.sq.kick(-4); W.ry.kick(9); g.n = 0; const fig = await friend(r.id, { skin: skinOf(r.id) }); if (!G) return; W.setFigure(fig); g.fig = fig; g.phase = 'crush'; place(); g.tip.innerHTML = '꾹꾹 눌러서 부숴보세요'; boing(g.tip, 'pin');
 }
 function frame() { }
-function pointer(type, x, y) {
-  const g = G; if (!g || topLayer()) return; if (g.phase === 'show') { showPointer(type, x, y); return; } const l = W.hit(x, y);
+function pointer(type, x, y, touch, id = 0) {
+  const g = G; if (!g || topLayer()) { HD && HD.busy && HD.drop(); return; } if (g.phase === 'show') { if (type === 'down') hand().down(id, x, y); else if (type === 'move') hand().move(id, x, y); else hand().up(id, type === 'cancel'); return; } if (id) return; const l = W.hit(x, y);
   if (type === 'down') { if (!l) return; g.held = { x, y }; W.held = true; W.hover(l); crunch(l, 1); } else if (type === 'move' && g.held) { if (!l) return; W.hover(l); if (Math.hypot(x - g.held.x, y - g.held.y) > 30) { g.held = { x, y }; crunch(l, .75); } } else if (type === 'up' || type === 'cancel') { g.held = null; W.held = false; W.dent.t = 0; }
 }
+pointer.multi = true;
 function crunch(l, pow) {
   const g = G; if (g.phase === 'pick') { W.dent.kick(3); W.sq.kick(-2.5); audio.squish(1); haptic('light'); if (++g.n % 4 === 3) { g.tip.textContent = '안에서 누가 꼼지락거려요'; boing(g.tip, 'pin'); setTimeout(() => G === g && g.phase === 'pick' && (g.tip.textContent = ''), 1800); } return; } if (g.phase !== 'crush') return;
   const r = W.press(l, pow); if (!r) return; g.n++; audio.crack(r.fall > 2); if (r.fall) audio.squish(1.3); haptic(r.fall > 1 ? 'pop' : 'mid'); const good = g.res.isNew || g.res.secret; if (r.open > .22 && good && !W.leak) { W.leak = 1; W.leakC = g.res.secret ? [.85, .7, 1] : [1, .86, .4]; W.u.uLeakC.value.set(...(g.res.secret ? [.93, .84, 1] : [1, .95, .7])); g.tip.innerHTML = g.res.secret ? '어… 어? 빛이 이상해요!' : '빛이 새어 나와요!'; boing(g.tip, 'pin'); audio.star(4); } else if (g.n === 2) g.tip.textContent = '바사삭…'; else if (r.open > .3 && !W.leak) g.tip.textContent = '누구지? 보일락 말락'; if (r.open > .5) burst();
@@ -55,12 +59,16 @@ export async function burst() {
   setTimeout(() => { if (!G) return; if (r.secret) { audio.secret(); audio.say('daebak'); } else if (r.isNew) { audio.win(); audio.say('new'); } else { audio.chord(2, 1); audio.say('hi'); } }, 160); await sleep(620); if (!G) return; W.state = 'show'; W.showS = view.H < 700 ? 1.2 : 1.36; reveal(r); place();
 }
 function reveal(r) {
-  const g = G, F = FRIENDS[r.id]; g.phase = 'show'; S.ball.open = null; save(); const b = M.bond(r.id), e = g.rv = h('div.reveal.on', {}, h('div.rtag' + (r.secret ? '.sec' : r.isNew ? '' : '.dup'), {}, r.secret ? '시크릿!' : r.isNew ? '새 친구!' : '또 만났네!'), h('div.rstk', { html: `<img src="assets/img/f/${r.id}-${r.stick}.webp" alt=""><small>${M.STICK[r.stick]}${r.stickNew ? ' NEW' : ''}</small>` }), h('h1', {}, F.name), h('p.rk', {}, `${F.kind} · ${F.mbti}`), h('p.ri', {}, r.isNew ? F.intro : `"${pick(F.L)}"`),
+  const g = G, F = FRIENDS[r.id]; g.phase = 'show'; S.ball.open = null; save(); const b = M.bond(r.id), e = g.rv = h('div.reveal.on', {}, h('div.rtag' + (r.secret ? '.sec' : r.isNew ? '' : '.dup'), {}, r.secret ? '시크릿!' : r.isNew ? '새 친구!' : '또 만났네!'), h('div.rstk', { html: `<img src="assets/img/f/${r.id}-${r.stick}.webp" alt=""><small>${M.STICK[r.stick]}${r.stickNew ? ' NEW' : ''}</small>` }), h('h1', {}, F.name), h('p.rk', { html: `<b>${FEEL[SHAPES[r.id].feel].name}</b>${F.kind} · ${F.mbti}` }), h('p.ri', {}, r.isNew ? F.intro : `"${pick(F.L)}"`),
     r.isNew ? h('p.rs', { html: `${icon('heart')}퍼즐 스킬 <b>${SKILLS[F.skill].name}</b> ${SKILLS[F.skill].desc}` }) : h('div.rb2', { html: r.candy ? `${icon('candy')} 이미 제일 친한 사이라 별사탕 ${r.candy}개로 받았어요` : `<div class="hh">${[1, 2, 3, 4, 5].map(i => icon(i <= b.lv ? 'heart' : 'heartLine')).join('')}<span>친밀도 +${r.xp}</span></div><div class="bar"><i style="width:${Math.max(4, b.k * 100)}%"></i></div>` }),
     h('div.row.gap', { style: { marginTop: '14px' } }, btn('btn cream grow', icon('home') + '집으로', () => { S.seen.g2 = 1; if (r.isNew && !S.room.here.includes(r.id) && S.room.here.length < 6) S.room.here.push(r.id); goHome(); }), btn('btn grow' + (S.ball.tix ? ' butter' : ''), `한 번 더 <span class="cost">${icon(S.ball.tix ? 'ball' : 'candy')}${S.ball.tix || M.BALL}</span>`, () => again())));
   root().append(e); requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('in'))); setTimeout(() => { audio.stamp(); haptic('mid'); }, 420); setTimeout(() => { audio.peel(); }, 760);
 }
-function again() { const g = G; if (!M.canDraw()) { audio.nope(); toast(`별사탕이 ${M.BALL - S.candy}개 모자라요`, 'candy'); return; } const e = g.rv; g.rv = null; e.classList.remove('in'); setTimeout(() => e.remove(), 320); fresh(); pickUi(); }
+function again() { const g = G; HD?.drop(); if (!M.canDraw()) { audio.nope(); toast(`별사탕이 ${M.BALL - S.candy}개 모자라요`, 'candy'); return; } const e = g.rv; g.rv = null; e.classList.remove('in'); setTimeout(() => e.remove(), 320); fresh(); pickUi(); }
 // 나온 친구는 그 자리에서 바로 만져볼 수 있다
-function showPointer(type, x, y) { const g = G, f = W.fig; if (!f) return; if (type === 'down') { const [cx, cy] = scr(0, -1.06 + f.H * .6 * 1.36, 0); if (Math.hypot(x - cx, y - cy) < view.W * .3) { g.pp = { x, y }; const l = { x: (x - cx) / view.W * 2.2, y: f.H * .5 - (y - cy) / view.W * 2.2, z: .35 }; f.grab(l, .26); f.pull(0, 0, 0, .1); audio.squish(1.3); haptic('light'); } } else if (type === 'move' && g.pp) { const k = 2.6 / view.W, dx = (x - g.pp.x) * k, dy = -(y - g.pp.y) * k, m = Math.hypot(dx, dy), s = m ? .8 * (1 - Math.exp(-m / .5)) / m : 1; f.pull(dx * s, dy * s, 0, 0); f.express(m > .4 ? 'squeeze' : 'wide', m > .4 ? 'wave' : 'o', .3); } else if (g.pp) { g.pp = null; const m = f.release(); if (m > .2) { audio.boing(m * 4); haptic('mid'); } else { f.squish(-5); f.hop(2.4); f.express('happy', 'open', .9); audio.say(pick(['hehe', 'hi', 'malang'])); } } }
-const scr = (x, y, z) => { const v = W.camera.position.clone().set(x, y, z).project(W.camera); return [(v.x + 1) / 2 * view.W, (1 - v.y) / 2 * view.H]; };
+let HD = null; const hand = () => HD || (HD = new Hand({
+  world: () => W, figs: () => G && G.phase === 'show' && W.fig ? [W.fig] : [],
+  tap: (f) => { f.hop(2.4); f.express('happy', 'open', .9); audio.say(pick(['hehe', 'hi', 'malang'])); }, stroke: (f, t) => { f.express('happy', 'cat', 1); if (t.rub % 4 === 3) f.flutter(); },
+  let: (f, m) => { if (m > .5) W.spr.hearts(0, f.H * .9 - 1, 5, [1, .5, .66], 1.3, .2); },
+}));
+const tick = (dt) => HD && HD.update(dt);

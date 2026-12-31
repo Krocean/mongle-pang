@@ -12,7 +12,7 @@ import { goHome } from './routes.js';
 
 // ---------- 미션 ----------
 export function openMissions() {
-  const body = h('div'), L = sheet('오늘의 미션', body, { onClose: () => refresh() });
+  const body = h('div'); sheet('오늘의 미션', body, { onClose: () => refresh() });
   const draw = () => {
     body.innerHTML = ''; const list = M.missions(), all = list.every(q => q.got), got = S.mission.got.includes('all');
     list.forEach((q, i) => { const e = h('div.ms' + (q.got ? '.done' : ''), {}, h('i.mi', { html: icon(q.icon) }), h('div.grow', {}, h('b', {}, q.text), h('div.bar', {}, h('i', { style: { width: Math.max(3, q.at / q.n * 100) + '%' } })), h('small', {}, q.got ? '완료!' : `${comma(q.at)} / ${comma(q.n)}`)), q.got ? h('span.stampd', { html: fimg('mochi', 1) }) : q.done ? btn('btn sm butter', `받기 ${icon('candy')}${M.MISSION}`, () => { M.claim(i); audio.candy(4); audio.say('good'); haptic('win'); draw(); }) : h('span.pay', { html: icon('candy') + M.MISSION })); body.append(e); });

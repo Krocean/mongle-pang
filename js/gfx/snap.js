@@ -1,5 +1,5 @@
 // 사진기: 지금 장면을 원하는 크기로 또렷하게 찍어 캔버스로 돌려준다 (배경을 비우면 투명)
-import * as THREE from '../../vendor/three.slim.js';
+import * as THREE from '../../vendor/three-slim.js';
 import { view } from './view.js';
 import { SHAPES } from './shapes.js';
 import { friend } from './forge.js';
@@ -14,7 +14,7 @@ export function snap(scene, camera, w, h, bg = null) {
 }
 // 친구 증명사진: 공유 카드에 쓰는 큰 그림
 export async function portrait(id, size, { skin = null, eye = 'happy', mouth = 'open', cheer = true, yaw = .2, tilt = -.06 } = {}) {
-  const f = await friend(id, { res: 48, skin }), t = ENV.name; applyTime('day'); const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 60); scene.add(f.root); f.express(eye, mouth, 9); if (cheer) f.cheerT = 9; f.root.rotation.set(0, yaw, tilt); for (let i = 0; i < 30; i++) f.update(.016);
+  const f = await friend(id, { skin }), t = ENV.name; applyTime('day'); const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 60); scene.add(f.root); f.express(eye, mouth, 9); if (cheer) f.cheerT = 9; f.root.rotation.set(0, yaw, tilt); for (let i = 0; i < 30; i++) f.update(.016);
   const H = f.H + .12, D = 5 * Math.max(1.04, H / 1.02), y = H * .5 - .02; cam.position.set(0, y + Math.sin(.1) * D, Math.cos(.1) * D); cam.lookAt(0, y, 0); cam.updateMatrixWorld(); const c = snap(scene, cam, size, size); f.dispose(); if (t) applyTime(t); return c;
 }
 // 그림 둘레에 하얀 스티커 테두리

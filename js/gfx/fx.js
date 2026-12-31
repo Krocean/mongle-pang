@@ -1,5 +1,5 @@
 // 방울, 껍질 조각, 별사탕, 반짝이. 전부 인스턴싱 두 번으로 끝낸다.
-import * as THREE from '../../vendor/three.slim.js';
+import * as THREE from '../../vendor/three-slim.js';
 import { ENV } from './env.js';
 import { rgb } from './sdf.js';
 
@@ -24,7 +24,7 @@ export class Bits {
       void main(){ vec3 N = normalize(vN); vec3 c = vC.rgb, deep = pow(c, vec3(1.7)), lite = mix(c, vec3(1.), .5); vec3 col;
         if (vK < .5) { col = mix(mix(c,deep,.5), lite, smoothstep(-.6,.8,dot(N, normalize(vec3(.55,-.8,.3))))); col = mix(col, vec3(1.), smoothstep(.9,.96,dot(N, normalize(vec3(-.4,.55,.75))))); }
         else { float w = smoothstep(-.4,.8,dot(N, normalize(vec3(-.42,.72,.62)))); col = c * mix(uShade, vec3(1.), w); col += pow(max(dot(N, normalize(vec3(-.3,.5,.8))),0.), 22.) * .45; }
-        gl_FragColor = vec4(col * mix(vec3(1.), uKeyCol, .7), vC.a); }` });
+        gl_FragColor = vec4(col * mix(vec3(1.), uKeyCol, .2), vC.a); }` });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5;
   }
   // kind 0 방울 / 1 껍질 / 2 별사탕
@@ -92,16 +92,17 @@ export class Backdrop {
   constructor() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     this.u = { uA: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3() }, uC: { value: new THREE.Vector3() }, uPat: { value: 0 }, uPulse: { value: 0 }, uAsp: { value: .5 }, uTime: ENV.uniforms.uTime };
-    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.u, vertexShader: 'varying vec2 vU; void main(){ vU = position.xy*.5+.5; gl_Position = vec4(position.xy, 1., 1.); }', fragmentShader: /* glsl */`
+    this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ depthWrite: false, uniforms: this.u, vertexShader: 'varying vec2 vU; void main(){ vU = position.xy*.5+.5; gl_Position = vec4(position.xy, 1., 1.); }', fragmentShader: /* glsl */`
       precision highp float; varying vec2 vU; uniform vec3 uA, uB, uC; uniform float uPat, uPulse, uAsp, uTime;
       float blob(vec2 p, vec2 c, float r){ return smoothstep(r, 0., length(p - c)); }
       void main(){ vec2 p = vec2(vU.x*uAsp, vU.y); vec3 c = mix(uC, uB, smoothstep(0., .52, vU.y)); c = mix(c, uA, smoothstep(.45, 1., vU.y));
         c = mix(c, mix(uA, vec3(1.), .5), blob(p, vec2(.12 + .05*sin(uTime*.13), .72), .42) * .4); c = mix(c, mix(uC, vec3(1.), .4), blob(p, vec2(.42 + .04*sin(uTime*.17+2.), .3), .4) * .4);
         if (uPat > .5) { vec2 g = p * 26.; g = mat2(.707,-.707,.707,.707)*g; vec2 f = fract(g)-.5; float d = smoothstep(.13,.09,length(f)); c = mix(c, vec3(1.), d*.14); }
         c += uPulse * .1 * smoothstep(1., .2, length(vU - .5)); float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453); c += (n-.5)/255.;
-        gl_FragColor = vec4(c, 1.); }` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = -10;
+        gl_FragColor = vec4(c, 1.); }` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 10;   // 맨 뒤에 있지만 맨 나중에: 앞에 가려진 곳은 아예 칠하지 않는다
     this.to = null;
   }
   set(sky, now = false) { this.to = sky.map(rgb); if (now) ['uA', 'uB', 'uC'].forEach((k, i) => this.u[k].value.set(...this.to[i])); }
-  update(dt) { if (!this.to) return; const e = 1 - Math.exp(-dt * 2.4); ['uA', 'uB', 'uC'].forEach((k, i) => { const v = this.u[k].value, t = this.to[i]; v.x += (t[0] - v.x) * e; v.y += (t[1] - v.y) * e; v.z += (t[2] - v.z) * e; }); this.u.uPulse.value *= Math.exp(-dt * 5); }
+  // moving: 하늘색이 아직 바뀌는 중인지
+  update(dt) { if (!this.to) return; const e = 1 - Math.exp(-dt * 2.4); let far = 0; ['uA', 'uB', 'uC'].forEach((k, i) => { const v = this.u[k].value, t = this.to[i]; far = Math.max(far, Math.abs(t[0] - v.x), Math.abs(t[1] - v.y), Math.abs(t[2] - v.z)); v.x += (t[0] - v.x) * e; v.y += (t[1] - v.y) * e; v.z += (t[2] - v.z) * e; }); this.moving = far > .002; this.u.uPulse.value *= Math.exp(-dt * 5); }
 }

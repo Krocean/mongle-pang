@@ -1,7 +1,7 @@
-<!DOCTYPE html><meta charset="utf-8"><title>몽글팡 그림 굽기</title><script type="module">
+<!DOCTYPE html><meta charset="utf-8"><title>몽글팡 그림 굽기</title><link rel="stylesheet" href="../css/fonts.css"><link rel="stylesheet" href="../css/style.css"><script type="module">
 // 친구 스티커(다이컷)와 가구 미리보기를 3D에서 구워 낸다. tools/render-art.cjs 가 이 페이지를 연다.
-import * as THREE from '../vendor/three.slim.js';
-import { applyTime, ENV } from '../js/gfx/env.js'; import { SHAPES } from '../js/gfx/shapes.js'; import { Figure, EYE, MOUTH } from '../js/gfx/figure.js'; import { bake } from '../js/gfx/bake.js'; import { toGeometry } from '../js/gfx/figure.js'; import { PROPS } from '../js/gfx/props.js'; import { propMaterial } from '../js/gfx/room3d.js';
+import * as THREE from '../vendor/three-slim.js';
+import { applyTime } from '../js/gfx/env.js'; import { SHAPES } from '../js/gfx/shapes.js'; import { forge, friend } from '../js/gfx/forge.js'; import { PROPS } from '../js/gfx/props.js'; import { propMaterial, plain } from '../js/gfx/room3d.js'; import { poster } from '../js/ui/mini.js';
 applyTime('day'); const gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.setClearColor(0, 0);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 60);
 const cv = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -9,21 +9,25 @@ function shot(px, look, dist, pitch = .1) { gl.setPixelRatio(1); gl.setSize(px, 
 // 실루엣을 밖으로 밀어 스티커 테두리를 만든다
 function diecut(img, out, r, fill, edge = '#E8D3DA') { const S = img.width, k = S / out, c = cv(S), g = c.getContext('2d'), sil = cv(S), s = sil.getContext('2d'); const ring = (rad, col) => { s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, S, S); for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; s.drawImage(img, Math.cos(a) * rad * k, Math.sin(a) * rad * k); } s.drawImage(img, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = typeof col === 'function' ? col(s, S) : col; s.fillRect(0, 0, S, S); g.drawImage(sil, 0, 0); }; ring(r + 1.4, edge); ring(r, fill); g.drawImage(img, 0, 0); return c; }
 const fit = (c, out) => { const o = cv(out), g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, out, out); return o; };
+// 그림이 칸에 꽉 차게: 몸 둘레를 재서 키우고, 발은 늘 같은 높이에 둔다
+function fill(img, top = .2) { const S = img.width, q = 192, t = fit(img, q).getContext('2d').getImageData(0, 0, q, q).data; let l = q, r = 0, a = q, b = 0; for (let i = 0; i < q * q; i++) if (t[i * 4 + 3] > 40) { const x = i % q, y = i / q | 0; l = Math.min(l, x); r = Math.max(r, x + 1); a = Math.min(a, y); b = Math.max(b, y + 1); } const k = Math.min(1 + top, .87 * q / (r - l), .85 * q / (b - a)), o = cv(S), g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, S / 2 - ((l + r) / 2 / q * .6 + .2) * S * k, S * .925 - b / q * S * k, S * k, S * k); o.dy = Math.max(0, Math.min(230, S * (.925 - (b - a) / q * k) - 150)); return o; }
 const url = (c, q = .88) => c.toDataURL('image/webp', q);
 const holo = (g, S) => { const l = g.createLinearGradient(0, 0, S, S); ['#FFD3E4', '#FFF2B8', '#CFF7E3', '#C9E4FF', '#E6D2FF', '#FFD3E4'].forEach((c, i) => l.addColorStop(i / 5, c)); return l; };
 function star(g, x, y, r, c) { g.save(); g.translate(x, y); g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, q = i % 2 ? r * .34 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fillStyle = c; g.fill(); g.lineWidth = r * .22; g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.stroke(); g.fill(); g.restore(); }
-window.friend = (id, v) => {
-  const f = new Figure(SHAPES[id], { res: 52, skin: v === 3 ? 2 : SHAPES[id].skin || 0 }), S = 1152, out = 288; scene.clear(); scene.add(f.root); f.blinkAt = 99;
+window.friend = async (id, v) => {
+  const f = await friend(id, v === 3 ? { skin: 2 } : {}), S = 1152, out = 288; scene.clear(); scene.add(f.root); f.blinkAt = 99;
   f.setMood(v === 2 ? 'sleep' : 'idle'); for (let i = 0; i < 40; i++) f.update(.016); f.blinkAt = 99;
   if (v === 1) { f.express('happy', 'open', 9); f.cheerT = 9; f.root.rotation.set(0, .28, -.1); f.root.position.y = .06; } else if (v === 3) { f.express('sparkle', 'cat', 9); f.root.rotation.set(0, -.3, .06); } else if (v === 2) f.root.rotation.set(0, .22, 0); else f.root.rotation.set(0, -.2, 0);
   for (let i = 0; i < 14; i++) f.update(.016);
-  const H = f.H + .1, img = shot(S, H * .5 - .02, 5.0 * Math.max(1.02, H / 1.02)), extra = img.getContext('2d');
-  if (v === 2) { extra.font = '900 120px sans-serif'; const z = (x, y, s) => { extra.save(); extra.translate(x, y); extra.rotate(.2); extra.font = `900 ${s}px sans-serif`; extra.fillStyle = '#A98DF8'; extra.fillText('z', 0, 0); extra.restore(); }; z(880, 330, 150); z(970, 220, 110); }
-  if (v === 1) { star(extra, 190, 330, 60, '#FFC348'); star(extra, 985, 420, 48, '#FF9DB8'); } if (v === 3) { star(extra, 180, 280, 84, '#FFD466'); star(extra, 980, 330, 60, '#C4AEFF'); star(extra, 940, 860, 46, '#8FD3FF'); }
+  f.mesh.geometry.computeBoundingBox(); const H = Math.max(f.H, f.mesh.geometry.boundingBox.max.y) + .16, img = fill(shot(S, H * .5 - .02, 5.0 * Math.max(1.02, H / 1.02))), extra = img.getContext('2d'), dy = img.dy, A = fit(img, 96).getContext('2d').getImageData(0, 0, 96, 96).data;
+  // 별과 zzz가 몸에 겹치면 겹치지 않을 때까지 위로 올린다
+  const up = (x, y, r) => { const hit = () => { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, X = Math.round((x + Math.cos(a) * r) / 12), Y = Math.round((y + Math.sin(a) * r) / 12); if (X >= 0 && Y >= 0 && X < 96 && Y < 96 && A[(Y * 96 + X) * 4 + 3] > 30) return 1; } return 0; }; while (y > r + 26 && hit()) y -= 14; return y; }, spark = (x, y, r, c) => star(extra, x, up(x, y, r * 1.5), r, c);
+  if (v === 2) { extra.font = '900 120px sans-serif'; const z = (x, y, s) => { extra.save(); extra.translate(x, y); extra.rotate(.2); extra.font = `900 ${s}px sans-serif`; extra.fillStyle = '#A98DF8'; extra.fillText('z', 0, 0); extra.restore(); }; const zy = up(980, 225 + dy, 110) - 225; z(930, 270 + zy, 150); z(1024, 158 + zy, 110); }
+  if (v === 1) { spark(128, 250 + dy, 62, '#FFC348'); spark(1036, 330 + dy * .8, 50, '#FF9DB8'); } if (v === 3) { spark(142, 226 + dy, 84, '#FFD466'); spark(1030, 250 + dy * .8, 60, '#C4AEFF'); star(extra, 1040, 960, 46, '#8FD3FF'); }
   const c = diecut(img, out, v === 3 ? 9.5 : 8.5, v === 3 ? holo : '#FFFFFF', v === 3 ? '#CDB7E8' : undefined); f.dispose(); return url(fit(c, out));
 };
-window.prop = (id) => {
-  const d = PROPS[id]; scene.clear(); const m = new THREE.Mesh(toGeometry(bake(d, 46)), propMaterial()); m.material.uniforms.uGrow.value = 1; scene.add(m); m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()); m.rotation.y = d.wall || d.flat ? -.22 : -.45; if (d.flat) { m.rotation.set(-.75, 0, 0); } m.position.y = -c.y; if (d.wall) m.position.x = -c.x;
+window.prop = async (id) => {
+  const d = PROPS[id]; scene.clear(); const m = new THREE.Mesh(await forge('p', id), propMaterial()); scene.add(m); if (d.poster) { await document.fonts.load('38px "Bagel Fat One"', '디저트 도감'); const ims = await Promise.all(['mochi', 'pudding', 'berry', 'matcha', 'sesame', 'bungeo'].map(i => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.src = `../assets/img/f/${i}-0.webp`; }))), t = new THREE.Texture(poster(ims)); t.needsUpdate = true; const q = new THREE.Mesh(new THREE.PlaneGeometry(d.photo[0] * 2, d.photo[1] * 2), plain('#ffffff', t)); q.position.z = .045; m.add(q); } m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()); m.rotation.y = d.wall || d.flat ? -.22 : -.45; if (d.flat) { m.rotation.set(-.75, 0, 0); } m.position.y = -c.y; if (d.wall) m.position.x = -c.x;
   const r = d.slot === 'hang' ? 1.05 : Math.max(s.x, s.y, s.z * .8) * (d.wall ? .53 : .6); if (d.slot === 'hang') m.position.y -= .1; return url(fit(diecut(shot(800, 0, r / Math.tan(10 * Math.PI / 180) * 1.12, d.wall || d.flat ? .02 : .32), 200, 5, '#FFFFFF'), 200));
 };
 window.ids = { f: Object.keys(SHAPES), p: Object.keys(PROPS).filter(k => PROPS[k].slot !== '_') }; window.ready = true;

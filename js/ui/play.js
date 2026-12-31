@@ -7,9 +7,11 @@ import { BoardWorld } from '../gfx/board3d.js';
 import { friend } from '../gfx/forge.js';
 import { SPR } from '../gfx/fx.js';
 import { JELLY_HEX } from '../gfx/jelly.js';
+import { Hand } from './hand.js';
 import { Run, SKILL_NEED } from '../game/run.js';
 import { SHAPES, solve, bestPlan, mobility } from '../game/logic.js';
 import { FRIENDS, SKILLS } from '../data/friends.js';
+import { skinOf } from './home.js';
 import { PRAISE, COMBO, MATE } from '../data/text.js';
 import { pick, clamp, comma, sleep, dayKey, esc } from '../core/util.js';
 import { VOICE, boardTheme } from '../data/theme.js';
@@ -21,15 +23,15 @@ export const world = () => W || (W = new BoardWorld());
 export const playing = () => P;
 
 export async function startPlay({ mode = 'classic', stage = null, resume = null, day = null, vs = null, onEnd, onExit }) {
-  const w = world(), run = resume || new Run({ mode, stage, day: mode === 'daily' ? day || dayKey() : null }), f = FRIENDS[S.partner], st = S.friends[S.partner] || { skin: 0 };
+  const w = world(), run = resume || new Run({ mode, stage, day: mode === 'daily' ? day || dayKey() : null }), f = FRIENDS[S.partner];
   const p = P = { run, mode, stage, vs, w, onEnd, onExit, f, busy: false, aim: null, hints: 3, idle: 0, tight: false, end: false, shown: run.score, best0: S.best, beaten: false, t0: Date.now(), last: '' };
   w.calm = !!S.opt.calm; w.theme({ ...boardTheme(stage), fruit: stage ? FR[stage.fruit] || stage.fruit : 'berry', now: view.world !== w }); w.mood = 0; w.out = 0; w.celebrate?.(false);
   buildHud(p); w.onLayout = (l) => layout(p, l); w.cb = callbacks(p);
-  useWorld(w); w.load(run); const fig = await friend(S.partner, { res: 40, skin: st.skin }); if (P !== p) return; fig.setMood('idle'); w.setPartner(fig); fig.hop(3); p.fig = fig; w.resize(view.W, view.H, view.safe);
+  useWorld(w); w.load(run); const fig = await friend(S.partner, { skin: skinOf(S.partner) }); if (P !== p) return; fig.setMood('idle'); w.setPartner(fig); fig.hop(3); p.fig = fig; w.resize(view.W, view.H, view.safe);
   audio.bgm(w.night ? 'night' : 'play'); audio.mood(0); hudAll(p, true);
   setTimeout(() => { if (P === p && !S.seen.play) tutorial(p); else if (!p.stage || !w.tight) mate(p, pick(MATE.start), 1800); }, 700);
 }
-export function leavePlay() { if (!P) return; P.end = true; P.hud.remove(); P.endResult?.(); P.aim = null; const p = P; P = null; W.onLayout = null; W.cb = {}; W.hint(null); return p; }
+export function leavePlay() { if (!P) return; P.end = true; P.hud.remove(); P.endResult?.(); HD.drop(); P.aim = null; const p = P; P = null; W.onLayout = null; W.cb = {}; W.hint(null); return p; }
 
 // ---------- HUD ----------
 function buildHud(p) {
@@ -52,7 +54,7 @@ function hudAll(p, now) {
   const on = r.combo >= 2 || (r.combo === 1 && r.hearts < 3 && false); p.cb.classList.toggle('in', on); if (on) { $('b', p.cb).textContent = `${r.combo} 콤보`; $('span', p.cb).innerHTML = [0, 1, 2].map(i => icon('heartI', i < r.hearts ? 'on' : '')).join(''); } p.cb.classList.toggle('last', on && r.hearts === 1);
   r.goals.forEach((g, i) => { const e = p.gl.children[i]; if (!e) return; const left = Math.max(0, g.n - g.got), txt = left ? (g.t === 'combo' ? `${g.n}콤보` : comma(left)) : ''; if (e._t !== txt) { if (e._t !== undefined) boing(e, 'bump'); e._t = txt; $('span', e).innerHTML = left ? txt : icon('check'); } e.classList.toggle('ok', !left); });
 }
-export function mate(p, text, hold = 1900) { if (!p || p.end) return; speak(p.say, text, VOICE[p.f.id] || 1, hold); p.fig?.squish(-2); }
+export function mate(p, text, hold = 1900) { if (!p || p.end) return; speak(p.say, text.replace('{나}', p.f.kind.split(' × ')[0]), VOICE[p.f.id] || 1, hold); p.fig?.squish(-2); }
 function pop(p, x, y, html, col, big) { const [px, py] = W.px(x, y), e = h('div.pop' + (big ? '.big' : ''), { html, style: { left: clamp(px, 90, view.W - 90) + 'px', top: py + 'px', '--pc': col } }); p.hud.append(e); setTimeout(() => e.remove(), 1200); }
 
 // ---------- 월드에서 오는 신호 ----------
@@ -65,16 +67,23 @@ function callbacks(p) {
     aim: (pv) => { if (pv) { audio.tick(); if (pv.n) { haptic('light'); p.fig?.express('sparkle', 'open', .8); } } }, frame: (dt) => frame(p, dt),
   };
 }
-function frame(p, dt) { if (p.end || p.busy) return; p.idle += dt; if (W.drag) p.idle = 0; if (p.idle > 16) { p.idle = -8; mate(p, p.tight ? pick(MATE.tight) : pick(MATE.idle)); } }
+function frame(p, dt) { HD.update(dt); if (p.end || p.busy) return; p.idle += dt; if (W.drag) p.idle = 0; if (p.idle > 16) { p.idle = -8; mate(p, p.tight ? pick(MATE.tight) : pick(MATE.idle)); } }
 
 // ---------- 손끝 ----------
-export function pointer(type, x, y, touch) {
-  const p = P; if (!p || p.end || topLayer()) return; const w = W; p.idle = 0;
+// 짝꿍은 퍼즐 도중에도 결과 화면에서도 언제든 만질 수 있다. 톡 치면 힌트를 준다
+const HD = new Hand({
+  world: () => W, figs: () => P && P.fig && !P.told && !W.flight ? [P.fig] : [],
+  tap: (f) => { if (P.end) { f.hop(2.4); f.express('happy', 'open', 1.2); audio.say(pick(['hehe', 'hi'])); } else poke(P); },
+  stroke: (f, t) => { f.express('happy', 'cat', 1); if (t.rub % 4 === 3) { f.flutter(); W.spr.hearts(W.ph.x, W.ph.y + 1.1, 2, [1, .5, .65], 1.4, .18); } },
+});
+export function pointer(type, x, y, touch, id = 0) {
+  const p = P; if (!p || topLayer()) { HD.drop(); return; } if (HD.of(id)) { if (type === 'move') HD.move(id, x, y); else if (type !== 'down') HD.up(id, type === 'cancel'); return; }
+  if (p.end) { if (type === 'down' && p.rel) HD.down(id, x, y); return; } const w = W; p.idle = 0;
   if (p.aim) { aimPointer(p, type, x, y); return; }
   if (p.busy) { if (type === 'up' || type === 'cancel') w.drag && (w.drag.spot = null, w.drop()); return; }
   if (type === 'down') {
     const i = w.hitSlot(x, y); if (i >= 0) { if (w.grab(i, x, y, touch)) { audio.lift(); haptic('light'); p.guide?.(); } return; }
-    if (p.fig) { const [wx, wy] = w.wx(x, y), q = w.ph; if (Math.abs(wx - q.x) < q.s * .62 && wy > q.y - .1 && wy < q.y + q.s * 1.15) poke(p); }
+    HD.down(id, x, y);
   } else if (type === 'move') w.move(x, y); else if (w.drag) {
     if (type === 'cancel') w.drag.spot = null; const d = w.drop(); if (!d.spot) { audio.nope(); haptic('tick'); return; } act(p, d.i, d.spot[0], d.spot[1]);
   }
@@ -90,7 +99,7 @@ function react(p, ev, col) {
       if (p.end) return; const n = ev.n || 1, word = pick(PRAISE[Math.min(4, n)]), big = n >= 3 || ev.perfect; if (ev.n) audio.chord(Math.max(1, r.combo), n); haptic(n >= 2 ? 'pop' : 'mid');
       pop(p, mx, my, `${ev.perfect ? '몽글팡!' : word}<small>+${comma(ev.lineGain || ev.gain)}${ev.boosted ? ' ×2' : ''}</small>`, col || '#FF6E95', big); hudAll(p); boing(p.cb, 'bump');
       if (ev.perfect) { mate(p, pick(MATE.perfect)); audio.say('pang'); audio.win(); f?.setMood('happy'); f?.spin(); setTimeout(() => f?.setMood('idle'), 2600); }
-      else if (n >= 3) { audio.say(pick(['wow', 'best', 'daebak'])); mate(p, pick(MATE.multi)); f?.cheer(1.3); f?.hop(4); } else if (n === 2) { audio.say(pick(['jjondeuk', 'good', 'wow'])); f?.cheer(.8); f?.hop(3.2); if (Math.random() < .6) mate(p, pick(MATE.multi)); }
+      else if (n >= 3) { audio.say(pick(['wow', 'best', 'daebak'])); mate(p, pick(MATE.mega)); f?.cheer(1.3); f?.hop(4); } else if (n === 2) { audio.say(pick(['jjondeuk', 'good', 'wow'])); f?.cheer(.8); f?.hop(3.2); if (Math.random() < .6) mate(p, pick(MATE.multi)); }
       else { f?.hop(2.2 + Math.min(1.4, r.combo * .1)); f?.express('happy', 'open', .8); if (Math.random() < .2) { audio.say(pick(['good', 'malang', 'hehe'])); mate(p, pick(MATE.clear)); } }
       if (ev.revived) { mate(p, MATE.revive[0], 2200); W.spr.hearts(0, 0, 10, [1, .5, .66], 1, .3); } const c = COMBO[r.combo]; if (c && ev.n) { setTimeout(() => !p.end && pop(p, 0, .4, `${c}<small>${r.combo} 콤보</small>`, '#A98DF8', true), 420); f?.setMood('love'); setTimeout(() => f?.setMood('idle'), 2200); }
       if (p.mode === 'classic' && !p.beaten && p.best0 > 200 && r.score > p.best0) { p.beaten = true; setTimeout(() => { if (p.end) return; pop(p, 0, 1.6, '최고 기록!', '#FFB52E', true); audio.win(); W.finale(); mate(p, MATE.best[0]); audio.say('best'); }, 900); }
@@ -132,7 +141,7 @@ async function cast(p, id, arg) {
 }
 // 짝꿍을 콕 찌르면 힌트
 function poke(p) {
-  const f = p.fig, r = p.run; audio.squish(1.2); haptic('light'); f.squish(-6); f.express('happy', 'open', .9); W.spr.hearts(W.ph.x, W.ph.y + 1.2, 3, [1, .5, .65], 1.4, .2);
+  const f = p.fig, r = p.run; f.express('happy', 'open', .9); W.spr.hearts(W.ph.x, W.ph.y + 1.2, 3, [1, .5, .65], 1.4, .2);
   if (p.hints <= 0) { mate(p, pick(p.f.P)); return; } const [lo, hi] = r.bits, ids = r.tray.filter(Boolean).map(t => t.s), ok = solve(lo, hi, ids);
   if (!ok) { mate(p, '음… 하나만 되돌리면 길이 보이는데!'); return; } p.hints--; const m = bestPlan(lo, hi, ids, 10)[0], s = SHAPES[m.s], i = r.tray.findIndex(t => t && t.s === m.s); W.hint(s.cells.map(([a, b]) => (m.y + b) * 8 + m.x + a), r.tray[i].c); W.slots[i]?.jels.forEach(j => { j.sq.kick(6); j.lx.kick(5); }); mate(p, p.hints ? `여기는 어때? (힌트 ${p.hints}번 남음)` : '여기! 이게 마지막 힌트야.'); clearTimeout(p.ht); p.ht = setTimeout(() => W.hint(null), 4200);
 }

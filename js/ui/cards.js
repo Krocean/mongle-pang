@@ -1,8 +1,8 @@
 // 자랑 카드: 1080×1350 종이 한 장
 import { portrait, diecut } from '../gfx/snap.js';
 import { FRIENDS } from '../data/friends.js';
-import { S } from '../core/store.js';
 import { rr } from './mini.js';
+import { skinOf } from './home.js';
 import { fonts } from './share.js';
 import { you } from '../game/meta.js';
 import { comma, dateLabel, dayKey, rng } from '../core/util.js';
@@ -18,7 +18,7 @@ function paper(g, [a, b, c], seed) { const l = g.createLinearGradient(0, 0, W * 
 export async function scoreCard({ title, score, id, best, stats = [], stars = 0, note = '', sky }) {
   await fonts(title, note, you(), FRIENDS[id].name, '몽글팡점지운줄최고콤보놓은조각월일요', stats.flat().join('')); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = rng(score + 7); paper(g, sky || ['#FFD0DE', '#FFE6E6', '#FFF3DC']);
   g.save(); g.shadowColor = 'rgba(160,58,96,.22)'; g.shadowBlur = 50; g.shadowOffsetY = 18; rr(g, 70, 130, W - 140, H - 250, 74); g.fillStyle = '#FFFCF8'; g.fill(); g.restore(); g.fillStyle = '#F8E8EA'; for (let y = 175; y < H - 150; y += 40) for (let x = 115; x < W - 90; x += 40) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); } tape(g, W / 2, 132, 250, 62, -.035);
-  const me = diecut(await portrait(id, 760, { skin: S.friends[id]?.skin || null }), 15); g.save(); g.shadowColor = 'rgba(125,47,80,.25)'; g.shadowBlur = 26; g.shadowOffsetY = 12; g.drawImage(me, W / 2 - 330, 270, 660, 660); g.restore(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28 + r() * .4, q = 350 + r() * 80, x = W / 2 + Math.cos(a) * q, y = 610 + Math.sin(a) * q * .82, z = 18 + r() * 26; if (Math.abs(x - W / 2) > 250 || (y > 330 && y < 850)) star4(g, x, y, z, ['#FFC348', '#FF9DB8', '#C4AEFF', '#8FD3FF'][i % 4]); }   // 제목·별·점수 위에는 뿌리지 않는다
+  const me = diecut(await portrait(id, 760, { skin: skinOf(id) }), 15); g.save(); g.shadowColor = 'rgba(125,47,80,.25)'; g.shadowBlur = 26; g.shadowOffsetY = 12; g.drawImage(me, W / 2 - 330, 270, 660, 660); g.restore(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28 + r() * .4, q = 350 + r() * 80, x = W / 2 + Math.cos(a) * q, y = 610 + Math.sin(a) * q * .82, z = 18 + r() * 26; if (Math.abs(x - W / 2) > 250 || (y > 330 && y < 850)) star4(g, x, y, z, ['#FFC348', '#FF9DB8', '#C4AEFF', '#8FD3FF'][i % 4]); }   // 제목·별·점수 위에는 뿌리지 않는다
   text(g, title, W / 2, 245, { s: 82, c: best ? '#FFB02E' : '#FF6E95', st: 20 }); if (stars) for (let i = 0; i < 3; i++) star5(g, W / 2 + (i - 1) * 118, i === 1 ? 926 : 940, i === 1 ? 52 : 44, i < stars ? '#FFC348' : '#EFE1E6', '#fff'); text(g, comma(score), W / 2, stars ? 1042 : 1000, { s: stars ? 132 : 156, c: '#FF6E95', st: 26 });
   if (stats.length) { const w = 262; stats.forEach(([k, v], i) => { const x = W / 2 + (i - (stats.length - 1) / 2) * (w + 20); rr(g, x - w / 2, 1092, w, 100, 36); g.fillStyle = '#FFEFF3'; g.fill(); text(g, String(v), x, 1128, { s: 42 }); text(g, k, x, 1168, { f: BODY, w: 700, s: 23, c: '#8A6B7A' }); }); } else if (note) text(g, note, W / 2, 1140, { f: HAND, w: 700, s: 46, c: '#8A4A62', max: 840 });
   text(g, '몽글팡', 86, H - 62, { s: 56, a: 'left', c: '#FF6E95', st: 14 }); text(g, `${you() ? you() + ' · ' : ''}${dateLabel(dayKey())}`, W - 86, H - 60, { f: BODY, w: 700, s: 30, a: 'right', c: '#8A4A62' }); return c;

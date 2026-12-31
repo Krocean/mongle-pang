@@ -1,5 +1,4 @@
 /* 몽글팡 디자인 시스템: 말랑한 버튼, 다꾸 종이, 자두-코코아 잉크 */
-@import url(fonts.css);
 :root{
   --ink:#4A2F3C;--ink2:#8A6B7A;--ink3:#B79CA8;--paper:#FFFCF8;--cream:#FFF4EC;--line:#F5DFE3;--blush:#FFE9EE;
   --pink:#FF7A9F;--pink2:#FF9DB8;--pinkd:#DB5480;--lav:#A98DF8;--lavd:#7F61D6;--mint:#63D3A6;--mintd:#3FA97E;--butter:#FFC348;--butterd:#DE9620;--soda:#5FBBF8;--sodad:#3891CF;
@@ -45,7 +44,7 @@ button,input,textarea{font:inherit;color:inherit;border:0;background:none;outlin
 
 /* ── 말풍선 ── */
 .say{position:absolute;padding:9px 15px 10px;border-radius:19px;background:#fffffff5;box-shadow:0 5px 16px -3px #a03a6040;font:700 18.5px/1.22 var(--hand);color:var(--ink);max-width:220px;word-break:keep-all;transform-origin:0 100%;transform:scale(0);opacity:0;transition:transform .28s var(--ease),opacity .15s}.say.in{transform:none;opacity:1}
-.say::after{content:'';position:absolute;left:-7px;bottom:9px;width:16px;height:16px;background:inherit;clip-path:path('M16 0C12 9 7 14 0 14c5 3 12 3 16 0Z')}.say.up::after{left:26px;bottom:-9px;clip-path:path('M2 0h13c-1 6-3 10-9 13 1-5-1-9-4-13Z')}
+.say::after{content:'';position:absolute;left:-7px;bottom:9px;width:16px;height:16px;background:inherit;clip-path:path('M16 0C12 9 7 14 0 14c5 3 12 3 16 0Z')}.say.up::after{left:26px;bottom:-9px;clip-path:path('M2 0h13c-1 6-3 10-9 13 1-5-1-9-4-13Z')}.say.up.dn{transform-origin:14% 0}.say.up.dn::after{bottom:auto;top:-9px;transform:scaleY(-1)}
 
 /* ── 플레이 HUD ── */
 .hud{position:absolute;inset:0;color:var(--hud)}.hud .top{position:absolute;left:12px;right:12px;top:calc(var(--sat) + 8px);display:flex;align-items:flex-start;justify-content:space-between}

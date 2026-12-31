@@ -1,6 +1,6 @@
 // 몽글팡 시작점
 import { load, S, save, isNew, unpack, restore } from './core/store.js';
-import { initView, view } from './gfx/view.js';
+import { initView, view, prepare } from './gfx/view.js';
 import { applyTime } from './gfx/env.js';
 import { audio } from './audio/audio.js';
 import { go, goHome, at } from './ui/routes.js';
@@ -19,10 +19,13 @@ const done = () => { boot.classList.add('out'); setTimeout(() => boot.remove(), 
 const P = { play: play.pointer, home: home.pointer };
 export const onPointer = (name, fn) => { P[name] = fn; };
 window.__route = (name, fn) => onPointer(name, fn);
-let pid = null; const T = { pointerdown: 'down', pointermove: 'move', pointerup: 'up', pointercancel: 'cancel' };
+let pid = null, sid = null; const T = { pointerdown: 'down', pointermove: 'move', pointerup: 'up', pointercancel: 'cancel' };
 for (const t in T) gl.addEventListener(t, (e) => {
-  if (t === 'pointerdown') { audio.unlock(); if (pid !== null) { if (!e.isPrimary) return; const f = P[at()]; f && f('cancel', e.clientX, e.clientY, true); } pid = e.pointerId; try { gl.setPointerCapture(pid); } catch (x) {} } else if (e.pointerId !== pid) return;
-  if (t === 'pointerup' || t === 'pointercancel') pid = null; const f = P[at()] || P.intro; f && f(T[t], e.clientX, e.clientY, e.pointerType !== 'mouse');
+  const f = P[at()] || P.intro, end = t === 'pointerup' || t === 'pointercancel', say = (k, id) => f && f(k, e.clientX, e.clientY, e.pointerType !== 'mouse', id), grab = () => { try { gl.setPointerCapture(e.pointerId); } catch (x) {} };
+  if (t !== 'pointermove') view.touch = !end || (e.pointerId === sid ? pid : sid) !== null;                    // 만지는 동안에는 화면을 더 매끄럽게
+  if (e.pointerId === sid) { if (end) sid = null; say(T[t], 1); return; }                                   // 두 번째 손가락: 친구를 만지는 화면에서만
+  if (t === 'pointerdown') { audio.unlock(); if (pid !== null) { if (!e.isPrimary) { if (f && f.multi && sid === null) { sid = e.pointerId; grab(); say('down', 1); } return; } say('cancel', 0); } pid = e.pointerId; grab(); } else if (e.pointerId !== pid) return;
+  if (end) pid = null; say(T[t], 0);
 });
 document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.scroll')) e.preventDefault(); }, { passive: false }); document.addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => e.preventDefault()); document.addEventListener('contextmenu', (e) => { if (!e.target.closest?.('.savepic,textarea,input')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { audio.suspend(document.hidden); if (document.hidden && at() === 'play') play.pause(); else if (!document.hidden && at() === 'home' && S.seenDay && S.seenDay !== dayKey()) goHome(); });
@@ -46,11 +49,14 @@ async function start() {
   if (gift && !isNew()) { const { giftKnown } = await import('./game/meta.js'); if (giftKnown(gift)) gift = null; }
   if (isNew()) { const m = await import('./ui/intro.js'); await m.showIntro({ gift, ready: done }); torn(); return; }
   const vs = hash.startsWith('#vs='); if (gift || vs) hold(true);
-  await goHome({ greet: !gift && !vs }); done(); torn(); if (moved) setTimeout(() => toast('기록도 같이 이사 왔어요', 'home'), 900); if (gift) setTimeout(async () => { try { await (await import('./ui/letters.js')).receiveGift(gift, () => hold(false)); } catch (e) { hold(false); } }, 1200);
+  await goHome({ greet: !gift && !vs, boot: true }); done(); torn(); if (moved) setTimeout(() => toast('기록도 같이 이사 왔어요', 'home'), 900); if (gift) setTimeout(async () => { try { await (await import('./ui/letters.js')).receiveGift(gift, () => hold(false)); } catch (e) { hold(false); } }, 1200);
   const to = /^#go=(classic|daily|photo)$/.exec(hash); if (to) setTimeout(() => at() === 'home' && go(to[1]), 500);
   if (vs) { try { (await import('./ui/daily.js')).receiveVs(unpack(hash.slice(4))); } catch (e) { toast('도전장 링크가 중간에 잘린 것 같아요', 'gift'); } hold(false); }
 }
-start().catch((e) => { console.error(e); document.getElementById('boot-t') && (document.getElementById('boot-t').textContent = '앗, 반죽이 엎어졌어요. 새로고침해 주세요.'); });
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw')) && !/claude/.test(location.host)) addEventListener('load', async () => { try { await navigator.serviceWorker.register('sw.js'); const r = await navigator.serviceWorker.ready; setTimeout(() => r.active && r.active.postMessage('fill'), 9000); } catch (e) {} });
+// 한가할 때 퍼즐 화면을 미리 데워 둔다. 그래야 '퍼즐 하기'를 누르자마자 시작된다
+const quiet = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 5000 }) : setTimeout(f, 120));
+const warm = () => { if (at() !== 'home' || view.lost) return; play.world().warm(prepare); quiet(() => { import('./ui/result.js'); import('./ui/gacha.js'); }); };
+start().then(() => setTimeout(() => quiet(warm), 2400)).catch((e) => { console.error(e); document.getElementById('boot-t') && (document.getElementById('boot-t').textContent = '앗, 반죽이 엎어졌어요. 새로고침해 주세요.'); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw')) && !/claude/.test(location.host)) addEventListener('load', async () => { try { await navigator.serviceWorker.register('sw.js'); const r = await navigator.serviceWorker.ready; setTimeout(() => r.active && r.active.postMessage({ fill: document.documentElement.dataset.v }), 9000); } catch (e) {} });
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__inst = e; });
 window.__m = { get S() { return S; }, view, audio, go, at, play, home, save };

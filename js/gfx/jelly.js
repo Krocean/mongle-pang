@@ -1,44 +1,26 @@
-// 젤리 큐브: 말랑한 네모 한 알. 속에 하트·별·꽃이 들어 있다.
-import * as THREE from '../../vendor/three.slim.js';
-import { NOISE, ENV } from './env.js';
-import { faceAtlas } from './figure.js';
+// 젤리: 한 조각이 통째로 이어진 말랑한 한 덩어리. 칸마다 볼록하고, 줄이 지워지면 이음매가 톡 끊어진다.
+import * as THREE from '../../vendor/three-slim.js';
+import { ENV } from './env.js';
+import { faceAtlas } from './faceart.js';
 import { rgb } from './sdf.js';
 
 export const SLANT = .24;                                   // 아래에서 살짝 올려다본 듯한 두께감
-export const JELLY = ['#FF7DA2', '#A98DF8', '#63D3A6', '#FFC348', '#5FBBF8', '#FF9A6C'].map(rgb);
+// 맛마다 세 가지 톤: 두꺼운 속, 기본, 빛이 빠져나가는 얇은 쪽
+const TONE = [['#EE4F7E', '#FF8DAB', '#FFD9E3'], ['#8560EC', '#B79DFB', '#EADFFF'], ['#2BAA7F', '#79DBAF', '#D8FAE5'], ['#F59616', '#FFCB57', '#FFF3C2'], ['#2D8FEA', '#7AC8FB', '#DAF4FF'], ['#EF6540', '#FFA37C', '#FFE4D2']];
+export const JELLY_HEX = TONE.map(t => t[1]), JELLY = JELLY_HEX.map(rgb);
 export const JELLY_NAME = ['딸기', '포도', '메론', '망고', '소다', '자몽'];
-export const JELLY_HEX = ['#FF7DA2', '#A98DF8', '#63D3A6', '#FFC348', '#5FBBF8', '#FF9A6C'];
 export const ICON = { heart: 0, star: 1, clover: 2, flower: 3, drop: 4, slice: 5, candy: 6, berry: 7, shell: 8, leaf: 9, fish: 10, cloud: 11, none: 15 };
 
 // ---------- 모양 ----------
-export function jellyGeometry(seg = 7, segZ = 4) {
-  const P = [], Nn = [], I = [], a = .455, H = .8, r = .2;
-  const S = (x, y, z) => {                                  // x,y,z ∈ [-1,1] 큐브 표면 → 말랑한 표면
-    const h = H / 2, X = x * a, Y = y * a, Z = z * h, rx = r, rz = .24;
-    const ix = Math.max(-a + rx, Math.min(a - rx, X)), iy = Math.max(-a + rx, Math.min(a - rx, Y)), iz = Math.max(-h + rz * .5, Math.min(h - rz, Z));
-    let dx = X - ix, dy = Y - iy, dz = Z - iz; const rzz = dz > 0 ? rz : rz * .5; dx /= rx; dy /= rx; dz /= rzz;
-    const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;
-    let px = ix + dx * rx, py = iy + dy * rx, pz = iz + dz * rzz + h;
-    const t = pz / H, taper = 1.03 - t * t * .055 + Math.sin(t * 3.1) * .022;   // 아래가 살짝 통통
-    const dome = Math.max(0, t - .5) * 2 * (1 - (px / a) ** 2) * (1 - (py / a) ** 2) * .1;
-    return [px * taper, py * taper, pz + dome];
-  };
-  const faces = [[[0, 0, 1], [1, 0, 0], [0, 1, 0], seg, seg], [[1, 0, 0], [0, 1, 0], [0, 0, 1], seg, segZ], [[-1, 0, 0], [0, -1, 0], [0, 0, 1], seg, segZ], [[0, 1, 0], [-1, 0, 0], [0, 0, 1], seg, segZ], [[0, -1, 0], [1, 0, 0], [0, 0, 1], seg, segZ]];
-  const bend = (u) => Math.sin(u * Math.PI / 2) * .72 + u * .28;                // 모서리 쪽을 촘촘하게
-  for (const [n, U, V, su, sv] of faces) {
-    const off = P.length / 3, at = (u, v) => S(n[0] + U[0] * u + V[0] * v, n[1] + U[1] * u + V[1] * v, n[2] + U[2] * u + V[2] * v);
-    for (let j = 0; j <= sv; j++) for (let i = 0; i <= su; i++) {
-      const u = bend(i / su * 2 - 1), v = bend(j / sv * 2 - 1), e = .02, p = at(u, v);
-      const A = at(Math.min(1, u + e), v), B = at(Math.max(-1, u - e), v), C = at(u, Math.min(1, v + e)), D = at(u, Math.max(-1, v - e));
-      const t1 = [A[0] - B[0], A[1] - B[1], A[2] - B[2]], t2 = [C[0] - D[0], C[1] - D[1], C[2] - D[2]];
-      let nx = t1[1] * t2[2] - t1[2] * t2[1], ny = t1[2] * t2[0] - t1[0] * t2[2], nz = t1[0] * t2[1] - t1[1] * t2[0]; const l = Math.hypot(nx, ny, nz) || 1;
-      P.push(...p); Nn.push(nx / l, ny / l, nz / l);
-    }
-    for (let j = 0; j < sv; j++) for (let i = 0; i < su; i++) { const k = off + j * (su + 1) + i; I.push(k, k + 1, k + su + 2, k, k + su + 2, k + su + 1); }
+// 정육면체 겉면의 점만 넘기고, 볼록한 모양과 이음매는 셰이더가 빚는다
+export function jellyGeometry(seg = 8) {
+  const P = [], F = [], I = [], bend = (u) => Math.sign(u) * (1 - (1 - Math.abs(u)) ** 1.25), flat = Array.from({ length: seg + 1 }, (_, i) => bend(i / seg * 2 - 1)), wall = [-1, -.1, .42, .74, 1];
+  for (const [n, U, V, us, vs] of [[[0, 0, 1], [1, 0, 0], [0, 1, 0], flat, flat], ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => [[x, y, 0], [-y, x, 0], [0, 0, 1], flat, wall])]) {
+    const off = P.length / 3, w = us.length;
+    for (const v of vs) for (const u of us) { P.push(...[0, 1, 2].map(k => n[k] + U[k] * u + V[k] * v)); F.push(...n); }
+    for (let j = 0; j < vs.length - 1; j++) for (let i = 0; i < w - 1; i++) { const k = off + j * w + i; I.push(k, k + 1, k + w + 1, k, k + w + 1, k + w); }
   }
-  const g = new THREE.InstancedBufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); g.setIndex(I);
-  return g;
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(F, 3)); g.setIndex(I); return g;
 }
 
 // ---------- 속에 든 것들 ----------
@@ -68,18 +50,36 @@ export function iconAtlas() {
 
 // ---------- 재질 ----------
 const VERT = /* glsl */`
-attribute vec4 iPos, iDef, iCol, iKind, iFx;
-varying vec3 vN, vL, vW; varying vec4 vC, vK, vF;
+attribute vec4 iPos, iDef, iCol, iKind, iFx, iLnk, iDia, iJa, iJb; uniform vec3 uDeep[6], uMid[6], uGlow[6];
+varying vec3 vN, vL, vDeep, vMid, vGlow; varying vec4 vK, vF;
+const float A = .467, R = .27, T = .33, HH = .4;
+float vale(float x){ x = clamp((x - .2) / .3, 0., 1.); return x*x*(3. - 2.*x); }
+vec3 raw;
+vec3 form(vec3 c){
+  bvec2 m = lessThan(c.xy, vec2(0.)); vec2 k = vec2(m.x ? iLnk.z : iLnk.x, m.y ? iLnk.w : iLnk.y);          // 이쪽 변이 옆 칸과 이어진 정도
+  vec2 a = mix(vec2(A), vec2(.503), k), r = max(R * (1. - k), .001), X = abs(c.xy) * a, b = min(X, a - r), o = clamp(k, 0., 1.);
+  float Z = c.z * HH, rz = c.z > 0. ? T : .14, iz = clamp(Z, .14 - HH, HH - T);
+  vec3 d = vec3((X - b) / r * (1. - o), (Z - iz) / rz); d /= max(length(d), .0001);
+  vec2 p = mix(b, X, o) + d.xy * r, u = p / a; float z = iz + d.z * rz + HH;
+  z += .11 * mix(1. - u.x*u.x, 1., k.x) * mix(1. - u.y*u.y, 1., k.y) * smoothstep(.55, 1., z / .8);           // 가운데가 볼록
+  float wx = vale(p.x) * k.x, wy = vale(p.y) * k.y; z *= 1. - .2 * (1. - (1. - wx) * (1. - wy));              // 칸과 칸 사이는 잘록
+  float D = m.x ? (m.y ? iDia.z : iDia.y) : (m.y ? iDia.w : iDia.x); vec2 f = clamp((p - .24) / .27, 0., 1.); f *= f * f;
+  p += (1. - o) * u * mix(vec2(wy, wx) * -.065, vec2(f.y * k.y, f.x * k.x) * .1, D);                            // 바깥쪽은 잘록, 꺾인 안쪽은 살이 차오른다
+  float l = 1. - clamp(length(p - .503) / .3, 0., 1.); z *= 1. - .3 * l * l * k.x * k.y * (1. - D);
+  p *= mix(vec2(1.), vec2(-1.), vec2(m));
+  raw = vec3(p, z / .8); vec2 near = k * smoothstep(0., .5, abs(p));
+  p += (m.x ? iJb.xy : iJa.xy) * near.x + (m.y ? iJb.zw : iJa.zw) * near.y;                                    // 옆 칸이 밀리면 이음매도 따라 늘어난다
+  float s = iDef.x, q = iDef.w / sqrt(max(s, .2)), t = z / .8;
+  p *= mix(vec2(q), vec2(1.), clamp(near, 0., 1.)); z *= s * (.55 + .45 * iDef.w); return vec3(p + iDef.yz * t * t, z);
+}
 void main(){
-  float s = iDef.x, q = 1. / sqrt(max(s, .2)) * iDef.w;
-  vec3 p = position; float t = p.z / .8;
-  p.xy *= q; p.z *= s * (.55 + .45*iDef.w);
-  p.xy += iDef.yz * t * t;
-  vec3 n = vec3(normal.xy * s, normal.z / max(s,.3)); n.z -= dot(iDef.yz, normal.xy) * t * 1.6;
-  vL = vec3(position.xy, t); vN = normalize(n);
-  vec4 w = modelMatrix * vec4(iPos.xyz + p * iPos.w, 1.); vW = w.xyz;
-  vC = iCol; vK = iKind; vF = iFx;
-  gl_Position = projectionMatrix * viewMatrix * w;
+  vec3 c = position, U = abs(normal.z) > .5 ? vec3(1., 0., 0.) : vec3(-normal.y, normal.x, 0.), V = abs(normal.z) > .5 ? vec3(0., 1., 0.) : vec3(0., 0., 1.);
+  vec3 a = form(c + U*.03), b = form(c + V*.03), p = form(c); vN = normalize(cross(a - p, b - p)); vL = raw;
+  vec4 w = modelMatrix * vec4(iPos.xyz + p * iPos.w, 1.); int i = int(iCol.x + .5), j = int(iCol.y + .5); float k = iCol.z;
+  float w1 = i == j ? 0. : k * (1. - k) * 2.2;                                                               // 다른 색으로 물드는 도중에는 탁해지지 않게 하얗게 지나간다
+  vMid = mix(mix(uMid[i], uMid[j], k), vec3(1.), w1); vDeep = mix(mix(uDeep[i], uDeep[j], k), uGlow[j], w1); vGlow = mix(mix(uGlow[i], uGlow[j], k), vec3(1.), w1);
+  if (iCol.w > .01) { float l = dot(vMid, vec3(.3, .5, .2)); vMid = mix(vMid, vec3(l*.45 + .44), iCol.w*.62); vDeep = mix(vDeep, vec3(l*.4 + .36), iCol.w*.62); vGlow = mix(vGlow, vec3(l*.3 + .66), iCol.w*.62); }
+  vK = iKind; vF = iFx; gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 export const JELLY_GLSL = /* glsl */`
 vec4 iconAt(sampler2D t, float id, vec2 uv){ id = floor(id + .5); vec2 q = clamp(uv, .03, .97); vec2 m = step(vec2(.0), uv) * step(uv, vec2(1.)); return texture2D(t, (vec2(mod(id,4.), floor(id/4.)) + q) / 4.) * m.x * m.y; }
@@ -87,85 +87,64 @@ vec4 faceAt(sampler2D t, float id, vec2 uv){ id = floor(id + .5); vec2 q = clamp
 `;
 const FRAG = /* glsl */`
 precision highp float;
-uniform vec3 uKeyCol, uShade, uRim; uniform float uTime, uSlant; uniform sampler2D uFace, uIcon;
-varying vec3 vN, vL, vW; varying vec4 vC, vK, vF;
-${NOISE}${JELLY_GLSL}
+uniform vec3 uKeyCol, uShade, uRim; uniform float uSlant; uniform sampler2D uFace, uIcon;
+varying vec3 vN, vL, vDeep, vMid, vGlow; varying vec4 vK, vF;
+${JELLY_GLSL}
 void main(){
-  vec3 N = normalize(vN), V = normalize(vec3(0., -uSlant, 1.));
-  float ndv = max(dot(N, V), 0.), top = smoothstep(.35, .92, N.z), h = vL.z; vec2 q = vL.xy;
-  vec3 c = vC.rgb, deep = pow(c, vec3(1.8)) * 1.04, lite = mix(c, vec3(1.), .5);
-  // 빛은 왼쪽 위로 들어와 오른쪽 아래에 모인다. 젤리가 젤리로 보이는 이유
-  float g = dot(q, vec2(.56, -.83));
-  float inside = smoothstep(-.5, .6, g);
-  vec3 j = mix(mix(c, deep, .62), mix(c, lite, .72), inside);
-  float core = 1. - smoothstep(.1, .62, length(q * vec2(1., 1.) + vec2(.05, -.05)));
-  j = mix(j, mix(c, deep, .35), core * .3);
-  vec3 sd = mix(mix(c, deep, .85), mix(c, lite, .62), smoothstep(.75, .05, h)) * mix(vec3(1.), uShade, .28);
-  sd = mix(sd, lite, smoothstep(.2, 1., dot(N.xy, vec2(.56, -.83))) * smoothstep(.55, .1, h) * .5);
-  vec3 col = mix(sd, j, top);
-
-  // 속에 박힌 모양 (깊이만큼 어긋나 보인다)
-  vec2 par = q - V.xy / V.z * .16 * (1. - .5*h);
-  if (vK.x < 14.5) {
-    float big = vK.w > 1.5 ? .33 : .235; vec2 iu = vec2(par.x, -par.y) / big * .5 + .5; iu.y -= vK.y > .5 ? .0 : 0.;
-    float hide = vK.y > .5 && vK.w < 1.5 ? 0. : 1.;
-    vec4 sh = iconAt(uIcon, vK.x, iu - vec2(.05, .07)), ic = iconAt(uIcon, vK.x, iu);
-    col = mix(col, deep * .82, sh.a * .3 * top * hide);
-    if (vK.w > 1.5) col = col * (1. - ic.a * .96 * top) + ic.rgb * .96 * top;
-    else col = mix(col, mix(lite, vec3(1.), .55), ic.a * .68 * top * hide);
+  vec3 N = normalize(vN), V = normalize(vec3(0., -uSlant, 1.)); vec2 q = vL.xy; float h = vL.z, nv = max(dot(N, V), 0.), top = smoothstep(.12, .62, N.z);
+  // 빛은 왼쪽 위로 들어와 젤리를 지나 오른쪽 아래로 빠져나간다. 두꺼운 속은 진하고 얇은 쪽은 환하다
+  float g = dot(N.xy, vec2(.52, -.85));
+  vec3 c = mix(vMid, vDeep, .1 + .55 * smoothstep(.02, .7, -g));
+  c = mix(c, vGlow, smoothstep(-.05, .7, g) * .82);
+  c = mix(c, vGlow, .3 * smoothstep(.4, .0, length(q - vec2(.07, -.1))));
+  vec3 w = mix(mix(vMid, vDeep, .6), mix(vMid, vGlow, .72), smoothstep(.6, .06, h)); c = mix(w, c, top);
+  // 속에 박힌 과일: 깊이만큼 어긋나 보이고, 칸마다 조금씩 돌아가 있다
+  if (vK.x < 14.5 && (vK.y < .5 || vK.w > 1.5)) {
+    float big = vK.w > 1.5 ? .34 : .25, a = (vK.z - .5) * (vK.w > 1.5 ? .3 : .9); vec2 p = q + vec2(0., uSlant * .13) - (vK.w > 1.5 ? vec2(0.) : vec2(fract(vK.z * 7.3) - .5, fract(vK.z * 13.7) - .5) * .06);
+    p = mat2(cos(a), sin(a), -sin(a), cos(a)) * p; vec2 iu = vec2(p.x, -p.y) / big * .5 + .5; vec4 sh = iconAt(uIcon, vK.x, iu - vec2(.05, .07)), ic = iconAt(uIcon, vK.x, iu);
+    c = mix(c, vDeep, sh.a * .34 * top); if (vK.w > 1.5) c = c * (1. - ic.a * .97 * top) + ic.rgb * .97 * top; else c = mix(c, mix(vGlow, vec3(1.), .55), ic.a * .72 * top);
   }
-  // 기포
-  vec3 bq = vec3(q * 5.2, h * 2.) + vK.z * 17.; vec3 bc = floor(bq), bh = hash33(bc);
-  float bub = smoothstep(.13, .06, abs(length(fract(bq).xy - .3 - .4*bh.xy) - .1*bh.y)) * step(.78, bh.z);
-  col += bub * .2 * top;
-
-  // 왁스 코팅: 하얗고 매끈한 껍질
+  // 왁스 코팅: 하얗고 매끈한 껍질에 하트 도장
   if (vK.w > .5 && vK.w < 1.5) {
-    float n = vnoise(vec3(q * 5., vK.z * 9.)); vec3 wax = mix(vec3(1., .975, .94), mix(vec3(1.), c, .35), .22 + n * .22);
-    wax *= mix(mix(vec3(1.), uShade, .75), vec3(1.), top * .75 + inside * .25); wax += pow(max(dot(N, normalize(vec3(-.42, .6, .72))), 0.), 26.) * .3;
-    vec2 e = abs(q); float seal = 1. - smoothstep(.0, .035, abs(length(q) - .23)); wax = mix(wax, wax * .93, seal * top); vec4 s2 = iconAt(uIcon, 0., vec2(q.x, -q.y) / .17 * .5 + .5); wax = mix(wax, mix(wax * .9, c, .3), s2.a * .8 * top);
-    col = mix(col, wax, .93);
+    vec3 x = mix(vec3(1., .985, .955), vGlow, .22) * mix(mix(uShade, vec3(1.), .45), vec3(1.), smoothstep(.8, -.2, g)); x = mix(x * mix(vec3(.96, .93, .92), vGlow, .3), x, top);
+    float ring = 1. - smoothstep(.012, .04, abs(length(q) - .235)); x = mix(x, x * .93, ring * top); vec4 s2 = iconAt(uIcon, 0., vec2(q.x, -q.y) / .19 * .5 + .5); x = mix(x, mix(vMid, vec3(1.), .25), s2.a * .75 * top); c = mix(c, x, .95);
   }
-
-  // 테두리에 맺힌 빛, 창문 비친 하이라이트
-  float fr = pow(1. - ndv, 2.2); col = mix(col, mix(lite, uRim, .6), fr * .55 * smoothstep(-.1, .5, N.z));
-  vec2 hp = q - vec2(-.235, .275); float r1 = 1. - smoothstep(.55, 1., length(vec2(hp.x + hp.y * .82, hp.y - hp.x * .82) * vec2(4.6, 9.)));
-  vec2 hd = q - vec2(-.335, .1); float r2 = 1. - smoothstep(.5, 1., length(hd * 22.));
-  vec2 lp = q - vec2(.25, -.29); float r3 = 1. - smoothstep(.2, 1., length(vec2(lp.x + lp.y, lp.y - lp.x) * vec2(3., 11.)));
-  float sp = pow(max(dot(N, normalize(vec3(-.5, .62, .6))), 0.), 40.);
-  col = mix(col, vec3(1.), clamp(r1 * .9 + r2 * .8 + sp * .55, 0., 1.) * top); col = mix(col, mix(lite, vec3(1.), .5), r3 * .55 * top);
-
+  // 창문이 비친 자국과 테두리에 맺힌 빛
+  float rim = pow(1. - nv, 3.); c = mix(c, mix(vGlow, uRim, .7), rim * .7 * smoothstep(.0, .3, N.z));
+  vec2 b0 = q - vec2(-.27, .285), b1 = vec2(.21, .055); float s1 = smoothstep(.052, .03, length(b0 - b1 * clamp(dot(b0, b1) / dot(b1, b1), 0., 1.)) + .012 * smoothstep(-.1, .2, b0.x)), s2 = smoothstep(.034, .018, length(q - vec2(-.335, .165)));
+  float s3 = smoothstep(1., .1, length((N.xy - vec2(-.3, .42)) * vec2(1.9, 2.3))), s4 = smoothstep(1., .3, length((N.xy - vec2(.3, -.6)) * vec2(2.2, 5.)));
+  c = mix(c, vec3(1.), max(s3 * .3, s4 * .42) * top); c = mix(c, vec3(1.), max(s1 * .95, s2 * .9) * top);
   // 표정
   if (vK.y > .5) {
-    vec2 f = q - vF.xy * .035; float ex = .155; vec2 er = vec2(.082, .092) * 2.09;
-    float id = floor(vK.y - .5); float eye = mod(id, 32.), mouth = floor(id / 32.);
-    vec4 a = faceAt(uFace, eye, vec2((f.x + ex) / er.x, -(f.y - .015) / (er.y * max(vF.z, .08))) * .5 + .5);
-    a += faceAt(uFace, eye, vec2(-(f.x - ex) / er.x, -(f.y - .015) / (er.y * max(vF.z, .08))) * .5 + .5);
-    vec4 m = faceAt(uFace, mouth, vec2(f.x / .185, -(f.y + .115) / .185) * .5 + .5); a += m * (1. - a.a);
-    vec2 b = abs(vec2(abs(f.x) - .265, f.y + .085)) / vec2(.075, .05); col = mix(col, mix(c, vec3(1., .35, .45), .55), (1. - smoothstep(.3, 1., length(b))) * .5 * top);
-    a *= smoothstep(.6, .8, N.z); col = col * (1. - a.a * .94) + a.rgb * .94;
+    vec2 f = q - vF.xy * .035 - vec2(0., .0); float ex = .165; vec2 er = vec2(.092, .104) * 2.09; float id = floor(vK.y - .5), eye = mod(id, 32.), mouth = floor(id / 32.);
+    vec2 b = abs(vec2(abs(f.x) - .285, f.y + .09)) / vec2(.085, .058); c = mix(c, mix(vMid, vec3(1., .35, .47), .6), (1. - smoothstep(.2, 1., length(b))) * .62 * top);
+    vec4 a = faceAt(uFace, eye, vec2((f.x + ex) / er.x, -(f.y - .015) / (er.y * max(vF.z, .08))) * .5 + .5); a += faceAt(uFace, eye, vec2(-(f.x - ex) / er.x, -(f.y - .015) / (er.y * max(vF.z, .08))) * .5 + .5);
+    vec4 m = faceAt(uFace, mouth, vec2(f.x / .19, -(f.y + .1) / .19) * .5 + .5); a += m * (1. - a.a); a *= smoothstep(.3, .6, N.z); c = c * (1. - a.a * .95) + a.rgb * .95;
   }
-  col *= mix(vec3(1.), uKeyCol, .85); col = mix(col, col * mix(uShade, vec3(1.), .5), smoothstep(.3, 0., h) * .5 * (1.-top));
-  col = mix(col, vec3(1.), clamp(vF.w, 0., 1.) * .75);
-  gl_FragColor = vec4(col, vC.a);
+  c *= mix(vec3(1.), uKeyCol, .2);                                                                           // 밤에도 젤리는 등불처럼 맑은 색을 지킨다
+  c = mix(c, c * mix(uShade, vec3(1.), .45), smoothstep(.22, 0., h) * .6 * (1. - top)); c = mix(c, vec3(1.), clamp(vF.w, 0., 1.) * .75);
+  gl_FragColor = vec4(c, 1.);
 }`;
 
+const KEYS = ['iPos', 'iDef', 'iCol', 'iKind', 'iFx', 'iLnk', 'iDia', 'iJa', 'iJb'];
 export class Jellies {
-  constructor(max = 180) {
-    this.max = max; this.geo = jellyGeometry(); this.n = 0;
-    this.at = {}; for (const k of ['iPos', 'iDef', 'iCol', 'iKind', 'iFx']) { const b = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); b.setUsage(THREE.DynamicDrawUsage); this.geo.setAttribute(k, b); this.at[k] = b.array; this['_' + k] = b; }
-    this.mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, uniforms: { ...ENV.uniforms, uSlant: { value: SLANT }, uFace: { value: faceAtlas() }, uIcon: { value: iconAtlas() } } });
-    this.mesh = new THREE.Mesh(this.geo, this.mat); this.mesh.frustumCulled = false;
+  // from: 모양과 재질을 같이 쓸 다른 묶음
+  constructor(max = 180, from = null) {
+    this.max = max; this.geo = from ? new THREE.InstancedBufferGeometry() : jellyGeometry(); if (from) { for (const k of ['position', 'normal']) this.geo.setAttribute(k, from.geo.getAttribute(k)); this.geo.setIndex(from.geo.index); } this.n = 0; this.at = {}; this.buf = [];
+    for (const k of KEYS) { const b = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); b.setUsage(THREE.DynamicDrawUsage); this.geo.setAttribute(k, b); this.at[k] = b.array; this.buf.push(b); }
+    const tone = (k) => ({ value: TONE.map(t => new THREE.Vector3(...rgb(t[k]))) });
+    this.mat = from ? from.mat : new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...ENV.uniforms, uDeep: tone(0), uMid: tone(1), uGlow: tone(2), uSlant: { value: SLANT }, uFace: { value: faceAtlas() }, uIcon: { value: iconAtlas() } } });
+    this.mesh = new THREE.Mesh(this.geo, this.mat); this.mesh.frustumCulled = false; this.geo.instanceCount = 0;
   }
+  // 색 없이 깊이만 남기는 재질
+  get bare() { return this._bare || (this._bare = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }', uniforms: this.mat.uniforms })); }
   begin() { this.n = 0; }
-  // o: {x,y,z,scale, sq,lx,ly,puff, c:[r,g,b], a, icon, face(0|eye+mouth*32+1), seed, mode, gx,gy,open,flash}
-  push(o) {
-    if (this.n >= this.max) return; const i = this.n++ * 4, { iPos, iDef, iCol, iKind, iFx } = this.at;
-    iPos[i] = o.x; iPos[i + 1] = o.y; iPos[i + 2] = o.z; iPos[i + 3] = o.scale;
-    iDef[i] = o.sq; iDef[i + 1] = o.lx; iDef[i + 2] = o.ly; iDef[i + 3] = o.puff;
-    iCol[i] = o.c[0]; iCol[i + 1] = o.c[1]; iCol[i + 2] = o.c[2]; iCol[i + 3] = o.a;
-    iKind[i] = o.icon; iKind[i + 1] = o.face; iKind[i + 2] = o.seed; iKind[i + 3] = o.mode;
-    iFx[i] = o.gx; iFx[i + 1] = o.gy; iFx[i + 2] = o.open; iFx[i + 3] = o.flash;
+  // j: 젤리 한 칸(board3d.js의 Jel). j.out.face = 눈 + 입*32 + 1, 0이면 없음
+  push(j) {
+    if (this.n >= this.max || j.s <= .01) return; const { sq, lx, ly, face, open, flash } = j.out, i = this.n++ * 4, { iPos, iDef, iCol, iKind, iFx, iLnk, iDia, iJa, iJb } = this.at, k = j.link, o = j.joint;
+    iPos[i] = j.x; iPos[i + 1] = j.y; iPos[i + 2] = j.z; iPos[i + 3] = j.s; iDef[i] = sq; iDef[i + 1] = lx; iDef[i + 2] = ly; iDef[i + 3] = j.puff;
+    iCol[i] = j.ci; iCol[i + 1] = j.tint < 0 ? j.ci : j.tint; iCol[i + 2] = j.tk > .995 ? 1 : j.tk; iCol[i + 3] = j.dim; iKind[i] = j.icon; iKind[i + 1] = face; iKind[i + 2] = j.seed; iKind[i + 3] = j.mode;
+    iFx[i] = j.ox; iFx[i + 1] = j.oy; iFx[i + 2] = open; iFx[i + 3] = flash; for (let q = 0; q < 4; q++) { iLnk[i + q] = k[q]; iDia[i + q] = j.dia[q]; iJa[i + q] = o[q]; iJb[i + q] = o[q + 4]; }
   }
-  end() { this.geo.instanceCount = this.n; for (const k of ['iPos', 'iDef', 'iCol', 'iKind', 'iFx']) this['_' + k].needsUpdate = true; }
+  end() { this.geo.instanceCount = this.n; for (const b of this.buf) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * 4); b.needsUpdate = true; } }
 }

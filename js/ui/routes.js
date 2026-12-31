@@ -8,8 +8,8 @@ import { dayKey } from '../core/util.js';
 const lazy = {}; const use = (n) => lazy[n] || (lazy[n] = import(`./${n}.js`));
 let leave = null, where = '';
 export const at = () => where;
-async function swap(name, enter, exit, opt) { if (moving()) return; closeAll(); await wipe(async () => { if (leave) leave(); leave = exit; where = name; await enter(); }, opt); }
-export async function goHome(o) { const m = await use('home'); await swap('home', () => m.showHome(o), () => m.leaveHome()); }
+async function swap(name, enter, exit, opt) { if (moving()) return; closeAll(); const f = async () => { if (leave) leave(); leave = exit; where = name; await enter(); }; await (opt?.boot ? f() : wipe(f, opt)); }   // 앱을 켤 때는 로딩 화면이 이미 덮고 있으니 넘기는 연출이 필요 없다
+export async function goHome(o) { const m = await use('home'); await swap('home', () => m.showHome(o), () => m.leaveHome(), o); }
 async function play(o) { const p = await use('play'), r = await use('result'); await swap('play', () => p.startPlay({ onEnd: r.showResult, onExit: () => o.stage ? go('journey', o.stage.ch) : goHome(), ...o }), () => p.leavePlay()); }
 export async function go(to, arg) {
   if (moving()) return; const home = async () => (await use('home'));

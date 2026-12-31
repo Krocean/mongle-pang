@@ -7,7 +7,7 @@ export const easeBack = (t, s = 1.9) => { t = clamp(t) - 1; return t * t * ((s +
 export const pick = (a, r = Math.random) => a[Math.floor(r() * a.length)];
 export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 export const pad2 = (n) => String(n).padStart(2, '0');
-export const comma = (n) => Math.round(n).toLocaleString('ko-KR');
+export const comma = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');   // toLocaleString은 처음 부를 때 몇십 ms나 걸린다
 
 // 상태를 저장했다가 그대로 이어갈 수 있는 난수 (이어하기를 해도 같은 조각이 나온다)
 export function rng(seed) {

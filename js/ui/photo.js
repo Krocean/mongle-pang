@@ -7,13 +7,14 @@ import { BoothWorld, BACKS, CUTS } from '../gfx/booth3d.js';
 import { friend } from '../gfx/forge.js';
 import { FRIENDS, ORDER } from '../data/friends.js';
 import * as M from '../game/meta.js';
-import { pick, sleep, clamp, josa, dayKey, shuffle } from '../core/util.js';
+import { pick, sleep, josa, dayKey, shuffle } from '../core/util.js';
 import { fimg, skinOf, hung, hangPic, room, home } from './home.js';
 import { goHome } from './routes.js';
 import { rr } from './mini.js';
 import { text, BODY, HAND, star5 } from './cards.js';
 import { StickerBoard, drawer, drawItems } from './sticker.js';
 import { fonts, loadImg, toBlob, shareImage } from './share.js';
+import { Hand } from './hand.js';
 let W = null, G = null;
 const LAY = { grid: { W: 1200, H: 1700, m: 54, g: 30, cols: 2, cw: 531, ch: 664, sw: 798, sh: 998, name: '네모 네컷' }, strip: { W: 800, H: 2400, m: 48, g: 24, cols: 1, cw: 704, ch: 510, sw: 1056, sh: 765, name: '세로 네컷' } };
 
@@ -40,10 +41,10 @@ export async function compose({ lay, shots, frame, cap, date, items }, scale = 1
 export async function showPhoto(opt) {
   const o = opt || {};
   W = W || new BoothWorld(); const last = S.booth || {}, who = (o.who || last.who || [S.partner, ...S.room.here]).filter((id, i, a) => S.friends[id] && a.indexOf(id) === i).slice(0, 3); G = { who, lay: last.lay || 'grid', bg: last.bg || 0, step: 'set', shots: [], figs: {}, frame: 0 }; window.__route('photo', pointer); W.cb = { size: () => G && placeVf(), frame: () => {} }; W.back(G.bg);
-  G.el = h('div.booth', {}, G.vf = h('div.vf', {}, h('i'), h('i'), h('i'), h('i'), G.num = h('b.vfn'), G.fl = h('u')), h('div.htop', {}, rb('back', back, '뒤로'), h('div.grow.center', {}, G.tt = h('h1.bt', {}, '몽글네컷')), G.al = h('button.rb', { type: 'button', html: icon('photo'), on: { click: () => { audio.tap(); album(); } } })), G.pn = h('div.bpn')); G.al.setAttribute('aria-label', '앨범'); root().prepend(G.el); setup(); await cast(); useWorld(W); audio.bgm('home');
+  G.el = h('div.booth', {}, G.vf = h('div.vf', {}, h('i'), h('i'), h('i'), h('i'), G.num = h('b.vfn'), G.fl = h('u')), h('div.htop', {}, rb('back', back, '뒤로'), h('div.grow.center', {}, G.tt = h('h1.bt', {}, '몽글네컷')), G.al = h('button.rb', { type: 'button', html: icon('photo'), on: { click: () => { audio.tap(); album(); } } })), G.pn = h('div.bpn')); G.al.setAttribute('aria-label', '앨범'); root().prepend(G.el); setup(); await cast(); view.tick.add(tick); useWorld(W); audio.bgm('home');
 }
-export function leavePhoto() { if (!G) return; G.el.remove(); W.cb = {}; Object.values(G.figs).forEach(f => f.root.removeFromParent()); G = null; }
-async function cast() { const g = G, list = []; for (const id of g.who) list.push(g.figs[id] || (g.figs[id] = await friend(id, { res: 48, skin: skinOf(id) }))); if (G === g) W.setFigs(list.filter((_, i) => g.who[i])); }
+export function leavePhoto() { if (!G) return; view.tick.delete(tick); HD?.drop(); G.el.remove(); W.cb = {}; Object.values(G.figs).forEach(f => f.root.removeFromParent()); G = null; }
+async function cast() { const g = G, list = []; for (const id of g.who) list.push(g.figs[id] || (g.figs[id] = await friend(id, { skin: skinOf(id) }))); if (G === g) { HD?.drop(); W.setFigs(list.filter((_, i) => g.who[i])); } }
 async function back() { const g = G; if (g.step === 'set') return goHome({ greet: false }); if (g.step === 'deco' || g.shots.length) { if (!await ask('처음부터 다시 찍을까요?', '지금 찍은 사진은 사라져요', '다시 찍기', '아니요')) return; } if (!G) return; g.shots = []; g.dc?.remove(); g.el.classList.remove('dec'); view.rest = false; W.photo(null); W.pose('stand'); setup(); }
 function placeVf() { const g = G, L = LAY[g.lay], top = view.safe.t + 64, pn = g.pn.offsetHeight, ah = view.H - top - pn - 18, aw = Math.min(view.W - 36, 460), a = L.cw / L.ch, w = Math.min(aw, ah * a), hh = w / a, x = (view.W - w) / 2, y = top + Math.max(0, (ah - hh) / 2); Object.assign(g.vf.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: hh + 'px' }); W.frame({ x, y, w, h: hh }); }
 
@@ -66,10 +67,18 @@ async function click() {
   const g = G; if (g.busy || g.step !== 'shoot') return; g.busy = true; g.sb.classList.add('go'); for (let n = 3; n > 0; n--) { if (G !== g) return; g.num.textContent = n; boing(g.num, 'pin'); audio.tone(n === 1 ? 79 : 72, { g: .12, d: .14, wet: .1 }); haptic('tick'); if (n === 1) W.act(); await sleep(n === 1 ? 480 : 640); } if (G !== g) return; g.num.textContent = '';
   const L = LAY[g.lay]; audio.shutter(); haptic('heavy'); g.fl.classList.add('go'); const im = W.shoot(L.sw, L.sh); g.shots.push(im); const t = g.th.children[g.shots.length - 1], m = h('canvas', { width: 150, height: 150 * L.ch / L.cw }); m.getContext('2d').drawImage(im, 0, 0, m.width, m.height); t.append(m); t.classList.add('got'); setTimeout(() => g.fl.classList.remove('go'), 420); audio.say(pick(['hehe', 'good', 'wow', 'hi'])); await sleep(780); if (G !== g) return; W.photo(null); g.busy = false; g.sb.classList.remove('go'); if (g.shots.length < 4) next(); else decorate();
 }
-function pointer(type, x, y) {
-  const g = G; if (!g || topLayer() || g.step === 'deco') return; if (type === 'down') { const k = W.hit(x, y); if (!k) return; g.pp = { ...k, x, y }; const f = k.f; f.held = true; f.fig.grab({ x: k.dx * k.k, y: clamp(f.h * .45 - k.dy * k.k, .1, f.h), z: .34 }, .25); f.fig.pull(0, 0, 0, .12); audio.squish(1.2); haptic('light'); }
-  else if (type === 'move' && g.pp) { const p = g.pp, dx = (x - p.x) * p.k, dy = -(y - p.y) * p.k, m = Math.hypot(dx, dy), s = m ? .8 * (1 - Math.exp(-m / .5)) / m : 1; p.f.fig.pull(dx * s, dy * s, 0, 0); if (m > .1) p.f.fig.express(m > .35 ? 'squeeze' : 'wide', m > .35 ? 'wave' : 'o', .4); const q = Math.floor(m / .15); if (q !== p.q) { p.q = q; audio.squish(1.2); haptic('tick'); } } else if (g.pp) { const f = g.pp.f; g.pp = null; f.held = false; const m = f.fig.release(); if (m > .2) { audio.boing(m * 4); haptic('mid'); } else { f.face = pick([['heart', 'smile'], ['happy', 'open'], ['sparkle', 'cat'], ['happy', 'kiss'], ['happy', 'tongue']]); f.fig.squish(-5); f.fig.hop(2.6); f.fig.express(...f.face, 1.2); audio.say(pick(['hehe', 'ouch', 'hi'])); } }
+// 찍히기 전까지 마음껏 만지고 들어 올릴 수 있다
+let HD = null; const hand = () => HD || (HD = new Hand({
+  world: () => W, figs: () => W.figs.map(q => q.fig), high: .5, lift: () => {},
+  tap: (f) => { const q = W.figs.find(q => q.fig === f), e = pick([['heart', 'smile'], ['happy', 'open'], ['sparkle', 'cat'], ['happy', 'kiss'], ['happy', 'tongue']]); if (q) q.face = e; f.hop(2.6); f.express(...e, 1.2); audio.say(pick(['hehe', 'ouch', 'hi'])); },
+  stroke: (f, t) => { f.express('happy', 'cat', 1); if (t.rub % 4 === 3) f.flutter(); },
+}));
+const tick = (dt) => HD && HD.update(dt);
+function pointer(type, x, y, touch, id = 0) {
+  const g = G; if (!g || topLayer() || g.step === 'deco') { HD && HD.busy && HD.drop(); return; }
+  if (type === 'down') hand().down(id, x, y); else if (type === 'move') hand().move(id, x, y); else hand().up(id, type === 'cancel');
 }
+pointer.multi = true;
 // ---------- 3. 꾸미기 ----------
 async function decorate() {
   const g = G, L = LAY[g.lay]; g.step = 'deco'; g.tt.textContent = '꾸미기'; const me = M.you(), names = g.who.map(id => FRIENDS[id].name); g.cap = names.length > 1 || !me ? names.map(n => josa(n, '이랑/랑')).join(' ') + (me ? ' ' + josa(me, '이랑/랑') : '') : `${josa(me, '이랑/랑')} ${josa(names[0], '이랑/랑')}`; if (g.cap.length > 18) g.cap = '오늘의 우리'; g.date = dayKey().replace(/-/g, '.'); g.items = [];

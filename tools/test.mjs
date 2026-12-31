@@ -1,6 +1,6 @@
 // 규칙 시험: node tools/test.mjs   (화면 없이, 30초 안팎)
 // 공정함 · 이어하기 · 오늘의 몽글 · 여행 · 뽑기 약속 · 출석 · 편지 · 저장 · 예전 기록 이사 · 오프라인 목록
-import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { execFileSync } from 'node:child_process';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), box = new Map(); let full = false;
 globalThis.localStorage = { getItem: (k) => box.has(k) ? box.get(k) : null, setItem: (k, v) => { if (full && k === 'mongle3-pics' && v.length > 2000) throw new Error('quota'); box.set(k, String(v)); }, removeItem: (k) => box.delete(k) };
 const { Run } = await import('../js/game/run.js'), { SHAPES, solve, sweep, R, messy } = await import('../js/game/logic.js'), st = await import('../js/core/store.js'), M = await import('../js/game/meta.js'), U = await import('../js/core/util.js');
@@ -72,5 +72,5 @@ for (const [name, ms, want, most] of [
   ['저전력 모드(30프레임 제한)에서는 괜히 흐려지지 않게', () => 33.3, 2, 2], ['뜨거워져서 느려지면 그때 낮추기', (d, i) => i < 60 ? 16.7 : 14 + 9 * d * d, 1.25, 1]]) {
   const { view, tune } = await import('../js/gfx/view.js?' + encodeURIComponent(name)); test('화질: ' + name, () => { let ch = 0, d = 2; Object.assign(view, { dpr: 2, dprCap: 2, gl: { domElement: { parentElement: { clientWidth: 390, clientHeight: 844 } }, setPixelRatio() {}, setSize() {} } }); for (let i = 0; i < 300; i++) { tune(ms(view.dpr, i)); if (view.dpr !== d) { d = view.dpr; ch++; } } assert.equal(view.dpr, want); assert.ok(ch <= most, `해상도가 ${ch}번 바뀌었다`); });
 }
-test('오프라인 파일 목록이 지금 폴더와 같다', () => { const list = JSON.parse(/\/\*목록\*\/([\s\S]*?)\/\*끝\*\//.exec(fs.readFileSync(root + '/sw.js', 'utf8'))[1]), real = []; const walk = (d) => { for (const f of fs.readdirSync(path.join(root, d))) { const p = d + '/' + f; if (fs.statSync(path.join(root, p)).isDirectory()) walk(p); else if (!/og\.jpg$/.test(p)) real.push(p); } }; ['js', 'css', 'vendor', 'assets'].forEach(walk); assert.deepEqual(list.filter(f => f !== './' && f !== 'manifest.webmanifest').sort(), real.sort(), 'node tools/build-sw.mjs 를 다시 돌리세요'); });
+test('파일 표가 지금 폴더와 같다', () => { execFileSync(process.execPath, [root + '/tools/build-sw.mjs', '--check'], { stdio: 'pipe' }); });
 console.log(bad ? `\n${n}개 가운데 ${bad}개 실패` : `\n${n}개 모두 통과`); process.exit(bad ? 1 : 0);
