@@ -4,7 +4,7 @@ import { audio, haptic } from '../audio/audio.js';
 import { S, save } from '../core/store.js';
 import { view, useWorld } from '../gfx/view.js';
 import { RoomWorld } from '../gfx/room3d.js';
-import { applyTime, timeOfDay } from '../gfx/env.js';
+import { applyTime, timeOfDay, TIMES } from '../gfx/env.js';
 import { SPR } from '../gfx/fx.js';
 import { FRIENDS, ORDER, SKILLS } from '../data/friends.js';
 import { SHAPES } from '../gfx/shapes.js';
@@ -18,7 +18,7 @@ import { go } from './routes.js';
 let R = null, H = null;
 export const room = () => { if (!R) { R = new RoomWorld(); R.gl = view.gl; } return R; };
 export const home = () => H;
-export const timeName = () => new URLSearchParams(location.search).get('time') || timeOfDay();
+export const timeName = () => { const t = new URLSearchParams(location.search).get('time'); return TIMES[t] ? t : timeOfDay(); };
 export const fimg = (id, v = 0, cls = '') => `<img class="fi ${cls}" src="assets/img/f/${id}-${v}.webp" alt="" draggable="false">`;
 export const skinOf = (id) => S.friends[id]?.skin || SHAPES[id].skin || 0;
 
@@ -56,6 +56,7 @@ const dailySub = () => { const d = M.dailyOf(M.today()); return d ? '★'.repeat
 function fab(ic, name, fn) { const b = h('button.fab', { type: 'button', html: icon(ic) + `<span>${name}</span>`, on: { click: () => { audio.unlock(); audio.tap(); haptic('light'); boing(b); fn(); } } }); return b; }
 const nameTag = () => { const dd = M.dday(), k = M.you() + '|' + dd; if (H.nmk === k) return; H.nmk = k; H.nm.innerHTML = ''; H.nm.append(h('h1', {}, M.you() ? `${M.you()}의 몽글 하우스` : '몽글 하우스')); if (dd > 0) H.nm.append(h('button.chip.dd', { type: 'button', html: icon('heart') + `${josa(S.gift.f || '우리', '과/와')} 함께 ${comma(dd)}일`, on: { click: () => { audio.tap(); go('mail'); } } })); };
 export function refresh() {
+  const sk = H && H.el.querySelector('.strk b'), days = S.streak.n + '일'; if (sk && sk.textContent !== days) { sk.textContent = days; boing(sk.parentElement, 'bump'); }
   if (!H) return; nameTag(); const n = M.claimable(), u = M.unread(), l = M.missions(); H.fm.classList.toggle('dot', n > 0); $('span', H.fm).textContent = l.every(q => q.got) ? '미션 끝' : `미션 ${l.filter(q => q.done).length}/3`; H.fl.classList.toggle('dot', u > 0);
   const b = $('[data-k=ball]', H.el); b.classList.toggle('dot', M.canDraw()); R.ready = M.canDraw(); $('[data-k=diary]', H.el).classList.toggle('dot', !S.mood[M.today()]); H.candy.textContent = comma(S.candy); H.candy._n = S.candy;
 }

@@ -10,8 +10,11 @@ self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || r.headers.has('range')) return; const k = u.origin + u.pathname;
   e.respondWith(r.mode === 'navigate' || /\.(js|css|html|json|webmanifest)$/.test(u.pathname) && !u.pathname.includes('/vendor/') ? fresh(e, r, k) : stored(e, r, k));
 });
+// 한 번이라도 늦거나 끊기면, 그 뒤 1분은 기다리지 않고 저장본으로 바로 연다 (지하철에서 파일마다 3초씩 기다리지 않게)
+let slow = 0;
 async function fresh(e, r, k) {
   const net = fetch(r).then((x) => { e.waitUntil(keep(k, x.clone())); return x; }); net.catch(() => {}); const old = await caches.match(k); if (!old) return net;
-  try { return await Promise.race([net, new Promise((_, no) => setTimeout(no, 3000))]); } catch (x) { return old; }
+  if (Date.now() - slow < 6e4 && r.mode !== 'navigate') return old;
+  try { const x = await Promise.race([net, new Promise((_, no) => setTimeout(no, 2500))]); if (r.mode === 'navigate') slow = 0; return x.ok ? x : old; } catch (x) { slow = Date.now(); return old; }
 }
 async function stored(e, r, k) { const old = await caches.match(k); if (!old) { const x = await fetch(r); e.waitUntil(keep(k, x.clone())); return x; } const t = Date.parse(old.headers.get('date') || 0) || 0; if (Date.now() - t > DAY) e.waitUntil(fetch(r).then((x) => keep(k, x)).catch(() => {})); return old; }
