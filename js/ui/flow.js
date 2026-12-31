@@ -34,8 +34,8 @@ export function morning() {
   const a = M.attend(), sea = M.seasonal(), bd = ORDER.filter(id => S.friends[id] && M.isBirthday(id));
   if (H && sea.length) H.line = sea[0].d.hi; else if (H && bd.length) H.line = bd[0] === 'mochi' ? '오늘 내 생일이야! 케이크 먹자!' : `오늘 ${FRIENDS[bd[0]].name} 생일이래! 간식 주면 친밀도가 두 배야.`;
   if (a) later(() => new Promise(async ok => { const { openAttend } = await import('./panels.js'); audio.stamp(); openAttend({ ...a, done: ok }); setTimeout(() => { audio.candy(4); haptic('win'); if (a.used) toast(`못 온 날은 모찌 이불 ${a.used}장이 지켜줬어요`, 'sofa'); else if (a.broke) toast('괜찮아요. 다시 1일째부터! 별사탕 20개를 더 넣었어요', 'candy'); else if (a.gift === 'tix') toast('왁뿌볼 한 개를 받았어요!', 'ball'); else if (a.blanket) toast('5일 연속! 모찌 이불을 한 장 받았어요', 'sofa'); else toast(`별사탕 ${a.candy}개를 받았어요`, 'candy'); }, 900); }), 1500);
-  M.missions(); const late = S.mission.late; if (late) { S.mission.late = 0; save(); later(() => { toast(`깜빡한 미션 별사탕 ${late}개, 챙겨뒀어요`, 'candy'); refresh(); return sleep(700); }); }
+  M.missions(); const late = S.mission.late; if (late) { S.mission.late = 0; save(); later(() => { toast(`깜빡한 미션 별사탕 ${late}개, 챙겨뒀어요`, 'candy'); refresh(); return sleep(2000); }); }
   const an = M.anniv(); if (H && an) H.line = `오늘 ${josa(S.gift.f || '그 사람', '과/와')} 만난 지 ${an}이래! 축하해!`; for (const l of M.opensToday()) later(() => new Promise(async ok => { (await import('./letters.js')).arrive(l, ok); }), 700);
-  if (sea.length) later(() => { toast('편지함에 편지와 별사탕이 와 있어요', 'mail'); refresh(); return sleep(600); });
+  if (sea.length) later(() => { toast('편지함에 편지와 별사탕이 와 있어요', 'mail'); refresh(); return sleep(1600); });
   if (gap > 0 && S.runs > 2 && !S.seen.inst) later(async () => { const { installGuide, canInstall } = await import('./panels.js'); if (!canInstall()) return; S.seen.inst = 1; save(); await new Promise(ok => installGuide(ok)); }, 1600);
 }
