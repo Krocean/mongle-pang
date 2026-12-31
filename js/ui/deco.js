@@ -1,5 +1,5 @@
 // 방 꾸미기: 고르면 바로 방에 놓여 본다. 마음에 들면 데려온다.
-import { h, btn, rb, icon, toast, boing, $, root } from './ui.js';
+import { h, btn, icon, toast, boing, $, root } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { S, save } from '../core/store.js';
 import { PROPS, SLOTS, WALLS, FLOORS, defaults } from '../gfx/props.js';

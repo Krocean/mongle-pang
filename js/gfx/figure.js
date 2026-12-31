@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.slim.js';
 import { rgb, mixc, clamp } from './sdf.js';
 import { bake } from './bake.js';
-import { ENV, NOISE } from './env.js';
+import { NOISE, ENV } from './env.js';
 import { EYE, MOUTH } from './face.js';
 export { EYE, MOUTH };
 
@@ -254,7 +254,6 @@ export class Figure {
     const f = { y: .42, ex: .19, eh: .062, ew: .052, my: .345, ms: .062, bx: .3, by: .345, bw: .085, bh: .05, z: .05, ...def.face };
     this.f = f; this.H = def.h || .9;
     const pv = { ear: [.28, .72, 0], arm: [.36, .26, .3], tail: [0, .2, -.45], top: [0, .8, 0], ...def.piv };
-    const c = rgb(def.parts[0].c || '#ffffff');
     this.u = {
       ...ENV.uniforms, uFace: { value: faceAtlas() },
       uEarP: { value: V3(pv.ear) }, uArmP: { value: V3(pv.arm) }, uTailP: { value: V3(pv.tail) }, uTopP: { value: V3(pv.top) },

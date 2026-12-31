@@ -1,11 +1,11 @@
 // 편지: 왁스 봉인을 톡 깨면 봉투가 열린다
-import { h, btn, rb, icon, sheet, card, toast, boing, $, root, app } from './ui.js';
+import { h, btn, icon, sheet, card, toast, boing, $, root } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
-import { S, save } from '../core/store.js';
+import { S } from '../core/store.js';
 import { FRIENDS } from '../data/friends.js';
 import * as M from '../game/meta.js';
-import { comma, diffDays, josa, sleep, dateLabel } from '../core/util.js';
-import { fimg, home, refresh, syncPals } from './home.js';
+import { comma, josa, sleep } from '../core/util.js';
+import { fimg, refresh, syncPals } from './home.js';
 import { at } from './routes.js';
 const seal = (l) => l.gift ? '<svg viewBox="0 0 64 64" class="wx"><path d="M32 3c7 0 9 4 14 6s10 4 12 10-1 9 0 15 3 9-1 15-9 5-13 8-6 6-12 6-8-3-13-5-10-2-13-8-1-9-2-15-3-10 1-15 8-5 12-9 8-8 15-8Z" fill="#E94F78"/><circle cx="32" cy="32" r="20" fill="#D93E69"/><path d="M32 43C22 36.500 19 32 19 27.500c0-3.700 2.800-6 6-6 2.900 0 5.400 1.500 7 4 1.600-2.500 4.100-4 7-4 3.200 0 6 2.300 6 6 0 4.500-3 9-13 15.500Z" fill="#FF8FAC"/><path d="M14 20c3-6 8-10 15-11" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".55" fill="none"/></svg>' : `<i class="wx f">${fimg(l.id, 1)}</i>`;
 export function openMail(arg) {

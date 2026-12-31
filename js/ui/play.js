@@ -1,5 +1,5 @@
 // 플레이 화면: 손끝 → 규칙 → 젤리 → 소리 → 친구의 반응
-import { h, btn, rb, icon, card, toast, speak, count, boing, $, root, sheet, closeAll, topLayer, ask } from './ui.js';
+import { h, btn, rb, icon, card, toast, speak, count, boing, $, root, topLayer, ask } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { S, save } from '../core/store.js';
 import { view, useWorld } from '../gfx/view.js';
@@ -7,13 +7,12 @@ import { BoardWorld } from '../gfx/board3d.js';
 import { friend } from '../gfx/forge.js';
 import { SPR } from '../gfx/fx.js';
 import { JELLY_HEX } from '../gfx/jelly.js';
-import { EYE } from '../gfx/face.js';
-import { Run, SKILL_NEED, KIND } from '../game/run.js';
-import { SHAPES, popcount, solve, bestPlan, mobility } from '../game/logic.js';
+import { Run, SKILL_NEED } from '../game/run.js';
+import { SHAPES, solve, bestPlan, mobility } from '../game/logic.js';
 import { FRIENDS, SKILLS } from '../data/friends.js';
 import { PRAISE, COMBO, MATE } from '../data/text.js';
 import { pick, clamp, comma, sleep, dayKey, esc } from '../core/util.js';
-import { boardTheme, VOICE } from '../data/theme.js';
+import { VOICE, boardTheme } from '../data/theme.js';
 import { track } from '../game/meta.js';
 
 const FR = { starc: 'candy' };

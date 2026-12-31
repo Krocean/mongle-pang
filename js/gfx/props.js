@@ -1,5 +1,5 @@
 // 가구도 디저트처럼 빚는다. 단위는 친구 키가 약 0.9, 바닥 y=0, 앞이 +z.
-import { sph, ell, sup, cap, box, cyl, tor, spiral, mixc, rgb, sstep } from './sdf.js';
+import { sph, ell, sup, cap, box, cyl, tor, mixc, rgb, sstep } from './sdf.js';
 const part = (c, prims, o = {}) => ({ c, prims, gloss: .25, ...o });
 const mirr = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * Math.PI * 2, i));
 const heartLine = (x, y, s) => { const q = s * 1.4142; x = Math.abs(x / q); y = y / q + .5; const m = Math.max(x + y, 0) * .5; return (x + y > 1 ? Math.hypot(x - .25, y - .75) - .3535 : Math.sqrt(Math.min(x * x + (y - 1) ** 2, (x - m) ** 2 + (y - m) ** 2)) * Math.sign(x - y)) * q; };

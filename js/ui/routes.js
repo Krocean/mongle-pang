@@ -1,11 +1,10 @@
 // 어디로 갈까: 모든 화면 이동은 여기를 지난다
 import { wipe, moving } from './nav.js';
-import { S, save } from '../core/store.js';
-import { closeAll, toast } from './ui.js';
+import { S } from '../core/store.js';
+import { closeAll } from './ui.js';
 import { Run } from '../game/run.js';
 import { stageOf } from '../data/stages.js';
-import { dayKey, sleep } from '../core/util.js';
-import { audio } from '../audio/audio.js';
+import { dayKey } from '../core/util.js';
 const lazy = {}; const use = (n) => lazy[n] || (lazy[n] = import(`./${n}.js`));
 let leave = null, where = '';
 export const at = () => where;

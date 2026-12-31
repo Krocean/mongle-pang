@@ -2,11 +2,11 @@
 import * as THREE from '../../vendor/three.slim.js';
 import { SHAPES } from '../game/logic.js';
 import { KIND } from '../game/run.js';
-import { ENV } from './env.js';
 import { Spring, EYE, MOUTH } from './figure.js';
 import { Jellies, JELLY, ICON, SLANT } from './jelly.js';
 import { Bits, Sprites, Backdrop, SPR } from './fx.js';
 import { clamp, lerp } from '../core/util.js';
+import { ENV } from './env.js';
 import { rgb } from './sdf.js';
 
 const FACES = [[EYE.dot, MOUTH.cat], [EYE.dot, MOUTH.smile], [EYE.dot, MOUTH.small], [EYE.dot, MOUTH.o], [EYE.happy, MOUTH.cat], [EYE.dot, MOUTH.tri], [EYE.dot, MOUTH.tongue], [EYE.line, MOUTH.small]];

@@ -1,18 +1,16 @@
 // 다이어리: 기분 젤리 한 알, 한 줄, 스티커 몇 장. 답장은 모찌가 쓴다.
-import { h, btn, rb, icon, sheet, card, toast, boing, $, topLayer } from './ui.js';
+import { h, btn, rb, icon, sheet, toast, boing, $ } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { S, save } from '../core/store.js';
 import { view } from '../gfx/view.js';
 import { MOOD, MOODS, REPLY, CARE, PAPERS } from '../data/mood.js';
-import { FRIENDS } from '../data/friends.js';
 import * as M from '../game/meta.js';
-import { addDays, dateLabel, dayKey, diffDays, hashStr, pad2, WEEK } from '../core/util.js';
+import { addDays, dateLabel, hashStr, pad2, WEEK } from '../core/util.js';
 import { fimg, refresh } from './home.js';
 import { StickerBoard, drawer, drawItems } from './sticker.js';
-import { text, tape, DISP, BODY, HAND, star5 } from './cards.js';
+import { text, tape, BODY, HAND, star5 } from './cards.js';
 import { rr } from './mini.js';
 import { fonts, shareImage, loadImg } from './share.js';
-import { go } from './routes.js';
 const DARK = 5, ink = (p) => p === DARK ? '#FFF6EE' : '#4A2F3C';
 const rec = (d) => S.mood[d], uri = (m) => 'data:image/svg+xml,' + encodeURIComponent(MOOD[m].svg);
 const heavy = (d) => { let n = 0; for (let i = 0; i < 7; i++) { const r = rec(addDays(d, -i)); if (r && r.m === 'blue') n++; } return n >= 5; };

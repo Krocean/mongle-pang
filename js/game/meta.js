@@ -59,8 +59,11 @@ const MI = {
   pet: { icon: 'paw', n: [5, 8], t: (n) => `친구 ${n}번 만져주기` }, snack: { icon: 'cookie', n: [1, 2], t: (n) => `간식 ${n}번 나눠 주기` }, photo: { icon: 'camera', n: [1], t: () => '몽글네컷 찍기' }, mood: { icon: 'diary', n: [1], t: () => '오늘 기분 남기기' }, ball: { icon: 'ball', n: [1], t: () => '왁뿌볼 하나 깨기' },
 };
 export const MISSION = 20, ALLCLEAR = 40;
+// 다 해놓고 '받기'를 안 누른 채 날이 바뀌면: 사라지지 않게 대신 받아둔다
+const owed = (m) => { const ok = m.list.map(q => (m.prog[q.k] || 0) >= q.n); return ok.filter((d, i) => d && !m.got.includes(i)).length * MISSION + (ok.length && ok.every(Boolean) && !m.got.includes('all') ? ALLCLEAR : 0); };
 export function missions() {
   const m = S.mission, t = today(); if (m.day !== t) {
+    const left = owed(m); if (left) m.late = (m.late || 0) + earn(left);
     const r = rng(hashStr('mission' + t)), g = (list) => { const k = pick(list, r), d = MI[k]; return { k, n: d.n[Math.min(d.n.length - 1, Math.floor(r() * d.n.length))] }; }; const early = S.runs < 3;
     m.day = t; m.prog = {}; m.done = []; m.got = []; m.list = early ? [{ k: 'line', n: 30 }, { k: 'pet', n: 5 }, { k: 'ball', n: 1 }] : [g(['line', 'combo', 'score', 'multi', 'skill', 'piece']), g(['daily', 'stage', 'daily', 'stage', 'multi']), g(['pet', 'snack', 'photo', 'mood', 'ball'])]; save();
   }
@@ -98,7 +101,7 @@ export function finishRun(run, mode, won) {
 export const dailyOf = (day) => { const r = S.daily.results[day]; if (r == null) { const st = S.daily.stamps[day.slice(0, 7)]; return Array.isArray(st) && st.includes(+day.slice(8)) ? { s: 0, k: 1 } : null; } return typeof r === 'number' ? { s: r, k: 1 } : r; };
 // 봇 45일치 실험: 보통 한 판이 450점 안팎, 잘 풀린 날 600점 이상 (tools/sim.mjs daily)
 export const DAILY = [450, 600], dailyStars = (score) => score >= DAILY[1] ? 3 : score >= DAILY[0] ? 2 : 1;
-function dailyEnd(run, add) { const old = dailyOf(run.day), k = dailyStars(run.score), first = !old; const now = run.day === today(); if (first) { S.daily.results[run.day] = { s: run.score, k }; if (now) add(30 + k * 10, '오늘의 몽글'); track('daily', 1); } else if (run.score > old.s) { if (k > old.k) add((k - old.k) * 10, '도장 업그레이드'); S.daily.results[run.day] = { s: run.score, k: Math.max(k, old.k) }; } return { stars: k, first, prev: old && old.s, improved: !!old && run.score > old.s }; }
+function dailyEnd(run, add) { const old = dailyOf(run.day), k = dailyStars(run.score), first = !old; const now = diffDays(run.day, today()) <= 1; if (first) { S.daily.results[run.day] = { s: run.score, k }; if (now) add(30 + k * 10, '오늘의 몽글'); track('daily', 1); } else if (run.score > old.s) { if (k > old.k) add((k - old.k) * 10, '도장 업그레이드'); S.daily.results[run.day] = { s: run.score, k: Math.max(k, old.k) }; } return { stars: k, first, prev: old && old.s, improved: !!old && run.score > old.s }; }
 
 // ---------- 여행 ----------
 export const starsOf = (id) => S.stage.stars[id] || 0;
@@ -110,7 +113,9 @@ function stageEnd(run, won, add) {
   const st = run.stage; if (!won) return { stars: 0 }; const k = run.pieces <= st.par[0] ? 3 : run.pieces <= st.par[1] ? 2 : 1, old = starsOf(st.id), out = { stars: k, first: !old, won: true }; if (k > old) S.stage.stars[st.id] = k; track('stage', 1);
   add(old ? Math.max(0, k - old) * 8 + 2 : 10 + k * 5, old ? '다시 한 번' : '도착 기념'); if (!old && st.no === 5) { S.ball.tix = (S.ball.tix || 0) + 1; out.tix = 1; } if (!old && st.no === 10) out.chapter = st.ch; return out;
 }
-export function chapterReward(ch) { const c = CHAPTERS[ch - 1], out = { prize: c.prize, friend: c.friend, isNew: false }; if (!S.room.own.includes(c.prize)) S.room.own.push(c.prize); out.isNew = meet(c.friend); if (!out.isNew) addXp(c.friend, 60); S.ball.tix = (S.ball.tix || 0) + 1; S.stage.story['e' + ch] = 1; save(true); return out; }
+// 마지막 정거장까지 갔는데 아직 못 본 마지막 이야기 (선물도 그때 받는다)
+export const endingLeft = (ch) => starsOf(ch + '-10') > 0 && !S.stage.story['e' + ch];
+export function chapterReward(ch) { const c = CHAPTERS[ch - 1], out = { prize: c.prize, friend: c.friend, isNew: false }; if (S.stage.story['e' + ch]) return out; if (!S.room.own.includes(c.prize)) S.room.own.push(c.prize); out.isNew = meet(c.friend); if (!out.isNew) addXp(c.friend, 60); S.ball.tix = (S.ball.tix || 0) + 1; S.stage.story['e' + ch] = 1; save(true); return out; }
 
 // ---------- 편지함 ----------
 export function mailbox() {

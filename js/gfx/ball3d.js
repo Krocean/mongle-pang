@@ -2,11 +2,11 @@
 // 껍질은 구면 보로노이 조각 44개. 조각마다 두께가 있고, 금이 가고, 떨어지고, 굴러간다.
 // 조각의 위치·회전은 유니폼 배열로 넘긴다. (정점 셰이더에서 텍스처를 읽으면 사파리 계열에서 친구 얼굴 그림과 뒤바뀌는 일이 있었다)
 import * as THREE from '../../vendor/three.slim.js';
-import { ENV, NOISE } from './env.js';
+import { NOISE, ENV } from './env.js';
 import { rgb } from './sdf.js';
 import { Spring } from './figure.js';
 import { Backdrop, Sprites, Bits, SPR } from './fx.js';
-import { rng, lerp, clamp, easeBack } from '../core/util.js';
+import { rng, lerp, clamp } from '../core/util.js';
 const V3 = THREE.Vector3, N = 44, RAD = 1, TH = .085;
 
 // 구 위의 씨앗들 → 이등분면으로 잘라 조각 다각형 만들기
@@ -20,11 +20,11 @@ function cells(seed) {
   });
 }
 function shellGeo(seed) {
-  const cs = cells(seed), pos = [], nor = [], sid = [], edge = [], cen = [], idx = []; let r = rng(seed + 9);
+  const cs = cells(seed), pos = [], nor = [], sid = [], edge = [], cen = [], idx = [];
   cs.forEach((s, id) => {
     // 가장자리를 살짝 삐뚤빼뚤하게
     const rim = []; for (let k = 0; k < s.poly.length; k++) { const a = s.poly[k], b = s.poly[(k + 1) % s.poly.length], m = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) * 11)); for (let q = 0; q < m; q++) { const t = q / m; rim.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }
-    const M = rim.length, RG = 4, base = pos.length / 3; const put = (d, rad, n, e) => { pos.push(d.x * rad, d.y * rad, d.z * rad); nor.push(n.x, n.y, n.z); sid.push(id); edge.push(e); cen.push(s.c.x, s.c.y, s.c.z); };
+    const M = rim.length, RG = 4; const put = (d, rad, n, e) => { pos.push(d.x * rad, d.y * rad, d.z * rad); nor.push(n.x, n.y, n.z); sid.push(id); edge.push(e); cen.push(s.c.x, s.c.y, s.c.z); };
     for (const inn of [0, 1]) { const o = pos.length / 3, rad = inn ? RAD - TH : RAD; const d0 = s.at([0, 0]); put(d0, rad, inn ? d0.clone().negate() : d0, inn); for (let g = 1; g <= RG; g++) for (const p of rim) { const t = g / RG, d = s.at([p[0] * t, p[1] * t]), rr = rad - (g === RG && !inn ? .012 : 0); put(d, rr, inn ? d.clone().negate() : d, inn); }
       for (let k = 0; k < M; k++) { const a = o + 1 + k, b = o + 1 + (k + 1) % M; inn ? idx.push(o, b, a) : idx.push(o, a, b); for (let g = 0; g < RG - 1; g++) { const p = o + 1 + g * M + k, q = o + 1 + g * M + (k + 1) % M, P = p + M, Q = q + M; inn ? idx.push(p, q, P, q, Q, P) : idx.push(p, P, q, q, P, Q); } } }
     const o = pos.length / 3; for (let k = 0; k < M; k++) { const p = rim[k], q = rim[(k + 1) % M], A = s.at(p), B = s.at(q), n = B.clone().sub(A).cross(A).normalize().negate(); if (n.dot(A.clone().sub(s.c)) < 0) n.negate(); put(A, RAD - .012, n, .5); put(B, RAD - .012, n, .5); put(A, RAD - TH, n, .5); put(B, RAD - TH, n, .5); const j = o + k * 4; idx.push(j, j + 2, j + 1, j + 1, j + 2, j + 3); }

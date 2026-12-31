@@ -7,13 +7,13 @@ import { BoothWorld, BACKS, CUTS } from '../gfx/booth3d.js';
 import { friend } from '../gfx/forge.js';
 import { FRIENDS, ORDER } from '../data/friends.js';
 import * as M from '../game/meta.js';
-import { pick, sleep, clamp, josa, shuffle, dayKey } from '../core/util.js';
+import { pick, sleep, clamp, josa, dayKey, shuffle } from '../core/util.js';
 import { fimg, skinOf, hung, hangPic, room, home } from './home.js';
 import { goHome } from './routes.js';
 import { rr } from './mini.js';
-import { text, DISP, BODY, HAND, star5 } from './cards.js';
+import { text, BODY, HAND, star5 } from './cards.js';
 import { StickerBoard, drawer, drawItems } from './sticker.js';
-import { fonts, loadImg, toBlob, shareImage, saveCard } from './share.js';
+import { fonts, loadImg, toBlob, shareImage } from './share.js';
 let W = null, G = null;
 const LAY = { grid: { W: 1200, H: 1700, m: 54, g: 30, cols: 2, cw: 531, ch: 664, sw: 798, sh: 998, name: '네모 네컷' }, strip: { W: 800, H: 2400, m: 48, g: 24, cols: 1, cw: 704, ch: 510, sw: 1056, sh: 765, name: '세로 네컷' } };
 
@@ -80,7 +80,7 @@ async function decorate() {
 }
 async function finish(b) {
   const g = G; if (g.done) return; g.done = 1; b.disabled = true; g.sbd.select(null); const c = await compose({ ...g, items: g.sbd.data }), sm = document.createElement('canvas'), k = 420 / c.width; sm.width = 420; sm.height = c.height * k; const q = sm.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, sm.width, sm.height); const p = document.createElement('canvas'); p.width = p.height = 160; const s0 = g.shots[0], m = Math.min(s0.width, s0.height); p.getContext('2d').drawImage(s0, (s0.width - m) / 2, (s0.height - m) / 2, m, m, 0, 0, 160, 160);
-  const own = S.room.own.includes('frame_photo'), first = !S.photos && !own; if (first) { S.room.own.push('frame_photo'); S.room.set.frame = 'frame_photo'; } S.strips.forEach(s => { delete s.h; }); S.strips.unshift({ d: dayKey(), j: sm.toDataURL('image/jpeg', .8), p: p.toDataURL('image/jpeg', .78) }); if (S.strips.length > 12) S.strips.length = 12; savePics(); S.photos = (S.photos || 0) + 1; M.track('photo', 1); g.who.forEach(id => M.addXp(id, 4)); save(true); audio.star(5); haptic('win'); let L, sent = false; const url = URL.createObjectURL(await toBlob(c));
+  const own = S.room.own.includes('frame_photo'), first = !S.photos && !own; if (first) { S.room.own.push('frame_photo'); S.room.set.frame = 'frame_photo'; } S.strips.forEach(s => { delete s.h; }); S.strips.unshift({ d: dayKey(), j: sm.toDataURL('image/jpeg', .8), p: p.toDataURL('image/jpeg', .78) }); if (S.strips.length > 12) S.strips.length = 12; savePics(); S.photos = (S.photos || 0) + 1; M.track('photo', 1); g.who.forEach(id => M.addXp(id, 4)); save(true); audio.star(5); haptic('win'); let L; const url = URL.createObjectURL(await toBlob(c));
   L = card([h('h2', {}, '네컷 완성!'), h('img.savepic.pr', { src: url, alt: '몽글네컷' }), h('p', { html: first ? '첫 네컷 기념으로 <b>액자</b>를 선물할게요.<br>방에 걸어뒀으니 구경 가요!' : S.room.set.frame === 'frame_photo' ? '방 액자에도 걸어뒀어요' : '네컷 앨범에 잘 넣어뒀어요' }), h('div.btns', {}, btn('btn wide', icon('share') + '보내기 · 저장', () => shareImage(c, `mongle-${dayKey()}.png`, '몽글네컷 찍었어')), h('div.row.gap', {}, btn('btn cream sm grow', icon('camera') + '한 번 더', () => { L.again = 1; L.close(); }), btn('btn cream sm grow', icon('home') + '집으로', () => L.close())))], { onClose: () => { setTimeout(() => URL.revokeObjectURL(url), 3000); view.rest = false; if (L.again && G) { g.done = 0; g.shots = []; g.dc.remove(); g.el.classList.remove('dec'); W.pose('stand'); setup(); } else goHome({ greet: false }); } });
 }
 // ---------- 앨범 ----------

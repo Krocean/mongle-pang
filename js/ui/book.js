@@ -1,12 +1,12 @@
 // 도감과 띠부씰 앨범, 친구 프로필
-import { h, btn, rb, icon, sheet, card, toast, boing, $ } from './ui.js';
+import { h, btn, icon, sheet, card, toast, boing } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { S, save } from '../core/store.js';
 import { FRIENDS, ORDER, SKILLS } from '../data/friends.js';
 import { CHAPTERS } from '../data/stages.js';
 import * as M from '../game/meta.js';
 import { comma, diffDays, josa } from '../core/util.js';
-import { fimg, home, syncPals, refresh } from './home.js';
+import { fimg, syncPals, refresh } from './home.js';
 import { go, at } from './routes.js';
 const SETS = [[1, '디저트 가게'], [2, '겨울 골목'], ['s', '시크릿'], ['gift', '선물로 온 친구']];
 const full = (id) => [0, 1, 2, 3].every(v => S.stick[`${id}:${v}`]);

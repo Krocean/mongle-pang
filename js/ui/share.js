@@ -1,6 +1,5 @@
 // 이미지 만들고 자랑하기: 공유창 → 저장 → 꾹 눌러 저장, 되는 방법으로
 import { h, btn, card, toast, icon } from './ui.js';
-import { audio } from '../audio/audio.js';
 export const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 export async function fonts(...txt) { const t = txt.join('') + '0123456789'; try { await Promise.all([['400 40px "Bagel Fat One"'], ['700 30px NSR'], ['800 30px NSR'], ['700 30px Gaegu']].map(([f]) => document.fonts.load(f, t))); } catch (e) {} }
 export const toBlob = (c, type = 'image/png', q = .92) => new Promise(ok => c.toBlob(ok, type, q));

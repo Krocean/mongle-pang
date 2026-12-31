@@ -1,12 +1,11 @@
 // 몽글네컷 부스: 배경지 앞에 친구들을 세우고, 컷마다 구도를 바꿔 찍는다
 import * as THREE from '../../vendor/three.slim.js';
 import { ENV, applyTime } from './env.js';
-import { rgb } from './sdf.js';
-import { Sprites, SPR } from './fx.js';
+import { Sprites } from './fx.js';
 import { Spring } from './figure.js';
 import { snap } from './snap.js';
-import { view } from './view.js';
 import { clamp, lerp, pick } from '../core/util.js';
+import { rgb } from './sdf.js';
 const V3 = THREE.Vector3;
 // 배경지: [이름, 바탕색, 무늬색, 무늬(0 민무늬 1 줄 2 하트 3 물방울 4 체크 5 별 6 구름 7 꽃 8 커튼)]
 export const BACKS = [['복숭아', '#FFD3DC', '#FFBBCB', 8], ['우유', '#FFFDF9', '#F4E6E4', 0], ['딸기 체크', '#FFF3F4', '#FF9DB3', 4], ['하늘', '#BFE2FB', '#FFFFFF', 6], ['라벤더', '#DCD0FA', '#FFFFFF', 5], ['버터', '#FFE9A8', '#FFFFFF', 3], ['민트', '#C6EEDC', '#FFFFFF', 7], ['사랑', '#FFB9C9', '#FFFFFF', 2], ['밤', '#3D3A72', '#FFE08A', 5], ['초코', '#6B4A3E', '#8A6353', 1]];

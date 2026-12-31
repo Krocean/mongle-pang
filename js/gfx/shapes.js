@@ -17,7 +17,6 @@ const catEarIn = (x = .27, y = .7, c = '#FFB3C1') => part(c, [cap([x - .008, y +
 const roundEar = (x = .3, y = .74, r = .125, c, z = 0) => ell([x, y, z], [r, r, r * .62], { mir: 1, k: .07, bone: 'ear', c });
 const roundEarIn = (x = .3, y = .74, r = .07, c = '#FFC2C2', z = .062) => part(c, [ell([x, y, z], [r, r, .03], { mir: 1, k: 0, bone: 'ear' })], { gloss: .1 });
 const nose = (y = .395, z = .5, r = [.042, .03, .025], c = '#4A2F38') => part(c, [ell([0, y, z], r, { k: 0 })], { gloss: .9, ground: false });
-const grad = (lo, hi, y0 = 0, y1 = .8) => { lo = rgb(lo); hi = rgb(hi); return (x, y, z, c) => mixc(lo, hi, sstep(y0, y1, y)); };
 const warm = (tint, amt = .5, y1 = .34) => { tint = rgb(tint); return (x, y, z, c) => mixc(c, tint, (1 - sstep(0, y1, y)) * amt); };
 
 export const SHAPES = {

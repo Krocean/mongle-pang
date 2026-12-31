@@ -6,8 +6,9 @@ import { audio } from './audio/audio.js';
 import { go, goHome, at } from './ui/routes.js';
 import * as play from './ui/play.js';
 import * as home from './ui/home.js';
-import { toast, card, h, btn, topLayer, closeAll, app } from './ui/ui.js';
+import { toast, card, h, btn, topLayer, closeAll } from './ui/ui.js';
 import { hold } from './ui/flow.js';
+import { initBack } from './ui/back.js';
 import { dayKey } from './core/util.js';
 
 load(); const boot = document.getElementById('boot'), gl = document.getElementById('gl'), hash = location.hash;
@@ -26,6 +27,10 @@ for (const t in T) gl.addEventListener(t, (e) => {
 document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.scroll')) e.preventDefault(); }, { passive: false }); document.addEventListener('gesturestart', (e) => e.preventDefault()); document.addEventListener('dblclick', (e) => e.preventDefault()); document.addEventListener('contextmenu', (e) => { if (!e.target.closest?.('.savepic,textarea,input')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { audio.suspend(document.hidden); if (document.hidden && at() === 'play') play.pause(); else if (!document.hidden && at() === 'home' && S.seenDay && S.seenDay !== dayKey()) goHome(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { const l = topLayer(); if (l) l.close(); else if (at() === 'play') play.pause(); else if (at() && at() !== 'home') goHome(); } });
+
+initBack();
+// 이미 켜져 있는 앱에서 편지·도전장 링크를 누르면 주소만 바뀐다. 새로 열어서 받는다
+addEventListener('hashchange', () => { if (/^#(gift|vs|go|make)/.test(location.hash)) { save(true); location.reload(); } });
 
 // 카카오톡 안에서는 기록이 따로 저장된다. 진짜 브라우저로 한 번만 권한다
 const kakao = () => new Promise(ok => { done(); const ios = /iPhone|iPad/i.test(navigator.userAgent); let L; L = card([h('div', { html: '<img class="fi mid" src="assets/img/f/mochi-1.webp" alt="">' }), h('h2', {}, `${ios ? '사파리' : '크롬'}에서 만나요`), h('p', {}, '카카오톡 안에서 열면 기록이 여기에만 남아요. 밖에서 열면 홈 화면에 추가할 수도 있고, 기록도 더 안전해요.'), h('div.btns', {}, btn('btn wide', '밖에서 열기', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); setTimeout(() => toast(`안 열리면 ${ios ? '오른쪽 아래' : '오른쪽 위'} 메뉴에서 "다른 브라우저로 열기"를 눌러주세요`), 1800); }), btn('btn cream wide', '그냥 여기서 할래요', () => { S.seen.kk = 1; save(); L.close(); }))], { onClose: ok }); });

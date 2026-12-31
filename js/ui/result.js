@@ -1,21 +1,18 @@
 // 한 판이 끝난 뒤: 숫자보다 먼저, 친구의 한마디
-import { h, btn, rb, icon, card, toast, boing, count, speak, $, root, app, topLayer } from './ui.js';
+import { h, btn, icon, card, toast, boing, count, speak, root, app } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { S, save } from '../core/store.js';
 import { view } from '../gfx/view.js';
-import { FRIENDS } from '../data/friends.js';
 import { MATE } from '../data/text.js';
 import { VOICE } from '../data/theme.js';
-import { CHAPTERS, nextStage, goalText } from '../data/stages.js';
+import { nextStage } from '../data/stages.js';
 import { toBits, sweep, R, SHAPES } from '../game/logic.js';
 import { KIND } from '../game/run.js';
 import * as M from '../game/meta.js';
-import { pick, comma, sleep, clamp, josa, dateLabel, addDays, esc } from '../core/util.js';
+import { pick, comma, clamp, josa, dateLabel, addDays, esc } from '../core/util.js';
 import { board, cv } from './mini.js';
 import { fimg } from './home.js';
 import { go, goHome } from './routes.js';
-import { leavePlay, startPlay } from './play.js';
-import { PROPS } from '../gfx/props.js';
 
 const LINE = {
   daily: { 3: ['별 세 개! 오늘은 네가 주인공이야.', '오늘 치 귀여움, 만점!'], 2: ['오늘도 도장 쾅! 잘했어.', '별 두 개나! 간식 먹자.'], 1: ['오늘도 해냈다. 그게 제일 대단해.', '도장 쾅! 내일도 여기서 만나.'] },
@@ -45,12 +42,12 @@ export function showResult(p, won, answer) {
       const guide = S.guide === 1; foot = [guide ? btn('btn butter lg wide', `${icon('ball')}친구 깨우러 가기`, () => { S.guide = 2; save(); app.resting = false; go('gacha'); }) : out.chapter ? btn('btn lg wide', '이야기 마저 보기', () => chapterEnd(p, out.chapter)) : nx ? btn('btn mint lg wide', '다음 곳으로', () => { app.resting = false; nx.ch !== st.ch ? go('journey', nx.ch) : go('stage', nx.id); }) : btn('btn lg wide', '지도로', map), h('div.row.gap', {}, btn('btn cream sm grow', icon('map') + '지도', map), out.stars < 3 ? btn('btn cream sm grow', icon('retry') + '별 더 모으기', () => again(st.id)) : btn('btn cream sm grow', icon('home') + '집으로', home))];
     } else { main = [tag('거의 다 왔어요', '.dup'), h('p.rsub', { style: { marginTop: '10px' } }, st.label), h('div.rgoals', {}, gl), h('p.rtip', {}, '여행은 몇 번이든 다시 갈 수 있어요. 하트도, 기다림도 없어요.')]; foot = [btn('btn lg wide', icon('retry') + '다시 가보기', () => again(st.id)), h('div.row.gap', {}, btn('btn cream sm grow', icon('map') + '지도', map), btn('btn cream sm grow', icon('home') + '집으로', home))]; }
   }
-  function home() { app.resting = false; goHome({ greet: false }); } function map() { app.resting = false; go('journey', st.ch); }
+  function home() { app.resting = false; goHome({ greet: false }); } function map() { app.resting = false; go('journey', st.ch); } p.back = st ? map : home;
   if (mode === 'classic' && p.w.night !== undefined && ans) main.push(ans); body.append(...main.filter(Boolean), out.candy ? pay : '', meters, h('div.rfoot', {}, foot)); e.append(say, body); root().append(e); p.rel = e;
   // ----- 무대: 친구가 종이 위에 올라선다 -----
   const H = body.offsetHeight, top = view.H - H, room = top - view.safe.t - 20, bb = p.fig.mesh.geometry.boundingBox, FT = 25; let tall = clamp(room * .6, 84, view.H * .24); const side = room < FT + tall * bb.max.y + 72, cx = view.W / 2 - (side ? view.W * .2 : 0);
   if (side) { tall = clamp((room - 18) / bb.max.y * .92, 72, 150); const l = cx + tall * bb.max.x * .94 + 6; say.classList.remove('up'); say.classList.add('sd'); say.style.left = l + 'px'; say.style.maxWidth = view.W - l - 12 + 'px'; say.style.bottom = H + FT + tall * .4 + 'px'; }   // 낮은 화면: 머리 위에 자리가 없으면 말풍선은 옆으로
-  else say.style.bottom = H + FT + tall * bb.max.y + 5 + 'px'; p.w.celebrate(true, top - FT, tall, cx); const leave = p.end; p.endResult = () => { e.classList.remove('in'); setTimeout(() => e.remove(), 200); };
+  else say.style.bottom = H + FT + tall * bb.max.y + 5 + 'px'; p.w.celebrate(true, top - FT, tall, cx); p.endResult = () => { e.classList.remove('in'); setTimeout(() => e.remove(), 200); };
   requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('in')));
   const text = out.best ? pick(MATE.best) : mode === 'daily' ? pick(LINE.daily[out.stars]) : mode === 'stage' ? (won ? pick(LINE.win[out.stars]) : pick(LINE.lose)) : pick(MATE.over); setTimeout(() => { if (!e.isConnected) return; speak(say, M.fill(text), VOICE[F.id] || 1, 0); p.fig.express('happy', 'open', 1.6); p.fig.wave(); }, 420);
   if (mode !== 'stage') { cnt._n = 0; setTimeout(() => { count(cnt, run.score, 900); for (let i = 0; i < 9; i++) setTimeout(() => e.isConnected && audio.tick(), i * 95); }, 350); }
@@ -72,8 +69,7 @@ export function replay(ans) {
 
 // ---------- 동네의 마지막 이야기와 선물 ----------
 async function chapterEnd(p, ch) {
-  const c = CHAPTERS[ch - 1], { dialog } = await import('./dialog.js'); p.rel.classList.add('dimmed'); p.w.celebrate(false); p.w.placePartner && (p.w.show = { x: 0, y: -99, z: 2, s: .01 }); await dialog(c.end, { art: true }); const r = M.chapterReward(ch), F = FRIENDS[c.friend]; audio.secret(); audio.say(r.isNew ? 'new' : 'love'); haptic('win'); p.w.finale(); let L;
-  L = card([h('div.chgift', { html: `${fimg(c.friend, 1)}<img class="fi" src="assets/img/p/${c.prize}.webp" alt="">` }), h('h2', {}, `${c.name} 여행 끝!`), h('p', { html: `<b>${F.name}</b>${r.isNew ? josa(F.name, '이/가').slice(F.name.length) + ' 새 식구가 됐어요' : josa(F.name, '과/와').slice(F.name.length) + ' 더 친해졌어요'}<br><b>${PROPS[c.prize].name}</b>${josa(PROPS[c.prize].name, '을/를').slice(PROPS[c.prize].name.length)} 선물 받았어요<br>${icon('ball')} 왁뿌볼 한 개도 챙겼어요` }), h('div.btns', {}, btn('btn wide', '집에 데려가기', () => { L.go = 1; L.close(); }), ch < 6 ? btn('btn cream wide', '다음 동네로', () => { L.go = 2; L.close(); }) : null)], { onClose: () => { app.resting = false; if (L.go === 2) go('journey', ch + 1); else { if (!S.room.here.includes(c.friend) && S.room.here.length < 6) S.room.here.push(c.friend); save(); goHome(); } } });
+  if (p.told) return; p.told = true; p.rel.classList.add('dimmed'); p.w.celebrate(false); p.w.placePartner && (p.w.show = { x: 0, y: -99, z: 2, s: .01 }); (await import('./journey.js')).ending(ch, () => p.w.finale());
 }
 
 // ---------- 자랑 카드 / 도전장 ----------

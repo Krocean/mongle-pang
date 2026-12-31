@@ -1,5 +1,5 @@
 // 왁뿌볼: 고르고, 꾹꾹 눌러 부수고, 만난다
-import { h, btn, rb, icon, card, toast, boing, count, $, root, topLayer, app } from './ui.js';
+import { h, btn, rb, icon, card, toast, boing, count, root, topLayer } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { S, save } from '../core/store.js';
 import { view, useWorld } from '../gfx/view.js';

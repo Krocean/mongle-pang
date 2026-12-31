@@ -2,7 +2,7 @@
 //  1. 세 조각은 언제나 전부 놓을 수 있다 (솔버가 매번 증명한다)
 //  2. 최고 점수나 플레이 시간 같은 건 보지 않는다. 몰래 어렵게 만들지 않는다
 //  3. 힘들어 보이면 돕기만 한다: 줄을 지울 조각, 싹쓸이할 조각을 슬쩍 건넨다
-import { SHAPES, solve, freedom, sweep, R, canPlace, mobility, popcount, messy, shapeOf } from './logic.js';
+import { SHAPES, solve, freedom, sweep, R, canPlace, mobility, popcount, shapeOf } from './logic.js';
 import { weighted, lerp, clamp } from '../core/util.js';
 
 const sizeMul = (n, d) => n <= 2 ? lerp(1.25, .5, d) : n === 3 ? lerp(1.15, .85, d) : n === 4 ? 1.05 : n === 9 ? lerp(.45, 1.5, d) : lerp(.65, 1.45, d);

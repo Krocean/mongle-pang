@@ -1,5 +1,5 @@
 // 이야기 상자: 한 줄씩, 톡 치면 다음
-import { h, $, root } from './ui.js';
+import { h, root } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { FRIENDS } from '../data/friends.js';
 import { VOICE } from '../data/theme.js';

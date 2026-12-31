@@ -1,12 +1,11 @@
 // 몽글 하우스: 여기가 집. 친구들이 살고, 모든 게 여기서 시작된다.
-import { h, btn, rb, icon, card, sheet, toast, speak, count, boing, $, root, topLayer, ask } from './ui.js';
+import { h, btn, rb, icon, card, toast, speak, count, boing, $, root, topLayer } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { S, save } from '../core/store.js';
 import { view, useWorld } from '../gfx/view.js';
 import { RoomWorld } from '../gfx/room3d.js';
 import { applyTime, timeOfDay, TIMES } from '../gfx/env.js';
-import { SPR } from '../gfx/fx.js';
-import { FRIENDS, ORDER, SKILLS } from '../data/friends.js';
+import { FRIENDS } from '../data/friends.js';
 import { SHAPES } from '../gfx/shapes.js';
 import { VOICE } from '../data/theme.js';
 import { HELLO, RETURN } from '../data/season.js';

@@ -1,10 +1,9 @@
 // 오늘의 몽글: 온 세상이 같은 서른 조각. 둘이서 겨루는 도전장도 보낼 수 있다.
-import { h, btn, icon, sheet, card, toast, $ } from './ui.js';
-import { audio, haptic } from '../audio/audio.js';
+import { h, btn, icon, sheet, card, toast } from './ui.js';
+import { audio } from '../audio/audio.js';
 import { S, pack } from '../core/store.js';
-import { FRIENDS } from '../data/friends.js';
 import * as M from '../game/meta.js';
-import { comma, dateLabel, pad2, WEEK, sleep, josa } from '../core/util.js';
+import { comma, dateLabel, pad2, WEEK } from '../core/util.js';
 import { fimg } from './home.js';
 import { go } from './routes.js';
 import { stars } from './result.js';

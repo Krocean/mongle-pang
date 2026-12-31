@@ -1,7 +1,7 @@
 // 몽글 하우스: 케이크 한 조각 위에 지은 방. 창밖은 진짜 시간과 계절을 따라간다.
 import * as THREE from '../../vendor/three.slim.js';
-import { ENV, NOISE, skyNow, TIMES } from './env.js';
-import { rgb, mixc } from './sdf.js';
+import { ENV, NOISE, TIMES } from './env.js';
+import { rgb } from './sdf.js';
 import { Spring } from './figure.js';
 import { forge, friend } from './forge.js';
 import { PROPS, SLOTS, WALLS, FLOORS, defaults } from './props.js';

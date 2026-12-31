@@ -1,14 +1,14 @@
 // 미션, 출석, 운세, 설정
-import { h, btn, rb, icon, sheet, card, toast, boing, $, ask, count } from './ui.js';
+import { h, btn, icon, sheet, card, toast, boing, ask } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { S, save, backup, restore, reset, unpack } from '../core/store.js';
 import { FRIENDS } from '../data/friends.js';
 import { PROMISE } from '../data/text.js';
 import * as M from '../game/meta.js';
-import { fimg, home, refresh, room } from './home.js';
+import { fimg, refresh, room } from './home.js';
 import { copy } from './share.js';
-import { comma, sleep, esc } from '../core/util.js';
-import { go, goHome } from './routes.js';
+import { comma, esc } from '../core/util.js';
+import { goHome } from './routes.js';
 
 // ---------- 미션 ----------
 export function openMissions() {

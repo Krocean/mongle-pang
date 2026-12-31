@@ -1,6 +1,6 @@
 // 젤리 큐브: 말랑한 네모 한 알. 속에 하트·별·꽃이 들어 있다.
 import * as THREE from '../../vendor/three.slim.js';
-import { ENV, NOISE } from './env.js';
+import { NOISE, ENV } from './env.js';
 import { faceAtlas } from './figure.js';
 import { rgb } from './sdf.js';
 

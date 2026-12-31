@@ -1,5 +1,5 @@
 // 첫 만남: 설명보다 먼저, 손끝부터
-import { h, btn, rb, icon, card, toast, boing, root, topLayer } from './ui.js';
+import { h, boing, root, topLayer } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
 import { S, save } from '../core/store.js';
 import { view, useWorld } from '../gfx/view.js';
@@ -8,7 +8,7 @@ import { friend } from '../gfx/forge.js';
 import { dialog } from './dialog.js';
 import { askName } from './panels.js';
 import * as M from '../game/meta.js';
-import { sleep, pick } from '../core/util.js';
+import { sleep } from '../core/util.js';
 import { goHome } from './routes.js';
 let I = null;
 export async function showIntro({ gift, ready }) {
@@ -32,6 +32,6 @@ function pull(type, x, y) {
 }
 async function finish() {
   const g = I; if (!g || g.phase === 'end') return; clearTimeout(g.pt); g.phase = 'end'; g.fig.release(); g.el.classList.add('hide'); g.fig.express('happy', 'open', 2); g.fig.spin(); audio.say('hehe'); await dialog([['mochi', '으앙~ 늘어난다! 좋아, 이제 친구야.'], ['mochi', '우리 집 구경할래? 다들 왁스볼 안에서 자고 있어.']], { skip: false }); S.seen.intro = 1; if (!S.runs) S.guide = 1; S.ball.tix = (S.ball.tix || 0) + 1; save(true); const gift = g.gift; await goHome({ greet: false }); g.el.remove(); I = null;
-  const { home, room, talk } = await import('./home.js'), { morning } = await import('./flow.js'); if (gift) { await sleep(900); (await import('./letters.js')).receiveGift(gift, () => guide(talk, room)); } else setTimeout(() => guide(talk, room), 900);
+  const { room, talk } = await import('./home.js'); if (gift) { await sleep(900); (await import('./letters.js')).receiveGift(gift, () => guide(talk, room)); } else setTimeout(() => guide(talk, room), 900);
 }
 async function guide(talk, room) { if (S.runs) return; await dialog([['mochi', '여기가 몽글 하우스야. 앞으로 우리가 살 집!'], ['mochi', '줄을 맞추면 별사탕이 나오고, 별사탕으로 친구들을 깨울 수 있어.'], ['mochi', '일단 딸기밭부터 같이 가보자!']], { onLine: () => room().pals[0]?.f.express('happy', 'open', .9) }); S.guide = 1; save(); (await import('./routes.js')).go('stage', '1-1'); }

@@ -36,6 +36,23 @@ test('왁뿌볼 약속: 새 친구는 세 번 안에, 시크릿은 서른 번 �
 test('별사탕은 음수가 되지 않고, 모자라면 뽑을 수 없다', () => { const S = clean(); S.candy = 99; assert.equal(M.draw(1), null); assert.equal(S.candy, 99); S.ball.tix = 1; assert.ok(M.draw(1)); assert.equal(S.candy, 99); assert.equal(M.spend(100), false); });
 test('출석: 하루 한 번, 이불이 하루를 지켜주고, 오래 쉬면 1일부터 다시', () => { const S = clean(); assert.equal(M.attend().n, 1); assert.equal(M.attend(), null); S.streak.last = U.addDays(today, -2); S.streak.blanket = 1; S.streak.n = 4; const a = M.attend(); assert.equal(a.n, 5); assert.equal(a.used, 1); S.streak.last = U.addDays(today, -9); S.streak.blanket = 0; const b = M.attend(); assert.equal(b.n, 1); assert.ok(b.broke > 0 && b.sorry > 0); });
 test('미션: 세 개, 상은 한 번씩만', () => { const S = clean(); S.runs = 9; const l = M.missions(); assert.equal(l.length, 3); for (const q of l) M.track(q.k, q.n); assert.ok(M.missions().every(q => q.done)); const c = S.candy; l.forEach((_, i) => { assert.ok(M.claim(i) > 0); assert.equal(M.claim(i), 0); }); assert.ok(M.claim('all') > 0); assert.equal(M.claim('all'), 0); assert.equal(S.candy, c + M.MISSION * 3 + M.ALLCLEAR); });
+test('미션: 받기를 깜빡하고 자정이 지나도 별사탕은 남는다', () => {
+  const yest = U.addDays(today, -1), late = (f) => { const S = clean(); S.runs = 9; const l = M.missions(), c = S.candy; f(l); const paid = S.candy - c; S.mission.day = yest; M.missions(); return [paid, S.candy - c - paid, S.mission.late || 0]; };
+  assert.deepEqual(late(() => {}), [0, 0, 0]); assert.deepEqual(late(l => M.track(l[0].k, l[0].n)), [0, 20, 20]); assert.deepEqual(late(l => { l.forEach(q => M.track(q.k, q.n)); }), [0, 100, 100]);
+  assert.deepEqual(late(l => { l.forEach(q => M.track(q.k, q.n)); M.claim(0); M.claim(1); }), [40, 60, 60]); assert.deepEqual(late(l => { l.forEach(q => M.track(q.k, q.n)); [0, 1, 2, 'all'].forEach(i => M.claim(i)); }), [100, 0, 0]);
+});
+test('오늘의 몽글: 자정을 넘겨 끝내도 상을 받고, 오래된 날은 도장만', () => {
+  const end = (d) => { const S = clean(), r = new Run({ mode: 'daily', day: U.addDays(today, d) }); r.score = 500; const o = M.finishRun(r, 'daily', true); return [o.parts.some(p => p[0] === '오늘의 몽글'), !!M.dailyOf(r.day)]; };
+  assert.deepEqual(end(0), [true, true]); assert.deepEqual(end(-1), [true, true]); assert.deepEqual(end(-3), [false, true]);
+});
+test('동네의 마지막 이야기: 지나쳐도 남아 있고, 선물은 한 번만', () => {
+  for (const c of CHAPTERS) {
+    const S = clean(), id = c.id + '-10', win = () => { const r = new Run({ stage: stageOf(id), seed: 3 }); r.pieces = 40; return M.finishRun(r, 'stage', true); };
+    assert.equal(M.endingLeft(c.id), false); assert.equal(win().chapter, c.id); assert.ok(M.endingLeft(c.id), '깼는데 이야기가 없다'); assert.ok(!S.room.own.includes(c.prize)); assert.ok(!win().chapter); assert.ok(M.endingLeft(c.id), '다시 깨면 이야기가 사라진다');
+    const t = S.ball.tix || 0, a = M.chapterReward(c.id); assert.ok(a.isNew || c.friend === S.partner); assert.ok(S.friends[c.friend] && S.room.own.includes(c.prize)); assert.equal(S.ball.tix, t + 1); assert.equal(M.endingLeft(c.id), false);
+    const own = S.room.own.length; M.chapterReward(c.id); assert.equal(S.ball.tix, t + 1); assert.equal(S.room.own.length, own);
+  }
+});
 test('편지 선물: 날짜 봉인, 합치기, 다시 누르기, 다른 사람 편지', () => {
   const S = clean(), d = U.addDays(today, -299), one = { n: '지우', f: '민수', d, b: today.slice(5), l: [{ t: '바로', b: '안녕' }, { t: '백일', b: '축하', o: 'D400' }, { t: '생일', b: '축', o: 'b' }, { t: '힘든 날', b: '토닥', o: 'm' }, { t: '빈 편지', b: '   ' }] };
   assert.ok(M.acceptGift(one).isNew); assert.equal(M.dday(), 300); let box = M.mailbox().filter(l => l.gift); assert.equal(box.length, 4); assert.deepEqual(box.filter(l => l.locked).map(l => l.title).sort(), ['백일', '힘든 날']); assert.ok(M.giftKnown(one)); assert.deepEqual(M.opensToday().map(l => l.title), ['생일']);
