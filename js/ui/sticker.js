@@ -34,6 +34,6 @@ export class StickerBoard {
 // 스티커 서랍: 친구 / 그림 / 말
 export function drawer(onPick) {
   const list = h('div.stlist.scroll'), tabs = h('div.sttabs'), T = { f: ['친구', () => stickers().map(k => 'f:' + k)], i: ['그림', () => Object.keys(DECO).map(k => 'i:' + k)], t: ['말', () => WORDS.map((_, i) => 't:' + i)] };
-  const show = async (t) => { [...tabs.children].forEach(b => b.classList.toggle('on2', b.dataset.t === t)); if (t === 't') await ready(); list.innerHTML = ''; list.scrollLeft = 0; for (const k of T[t][1]()) { const b = h('button.stp' + (t === 't' ? '.w' : ''), { type: 'button', on: { click: () => { boing(b); onPick(k); } } }, el(k)); list.append(b); } };
+  let turn = 0; const show = async (t) => { const me = ++turn; [...tabs.children].forEach(b => b.classList.toggle('on2', b.dataset.t === t)); if (t === 't') { await ready(); if (me !== turn) return; } list.innerHTML = ''; list.scrollLeft = 0; for (const k of T[t][1]()) { const b = h('button.stp' + (t === 't' ? '.w' : ''), { type: 'button', on: { click: () => { boing(b); onPick(k); } } }, el(k)); list.append(b); } };
   for (const t in T) tabs.append(h('button', { type: 'button', on: { click: () => { audio.tap(); show(t); } }, html: T[t][0] })); [...tabs.children].forEach((b, i) => { b.dataset.t = Object.keys(T)[i]; }); show(stickers().length > 3 ? 'f' : 'i'); return h('div.stdr', {}, tabs, list);
 }

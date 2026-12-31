@@ -49,7 +49,7 @@ function build() {
     h('div.htop', {}, h('button.pill', { type: 'button', html: icon('candy'), on: { click: () => { audio.tap(); toast('퍼즐, 미션, 출석으로 모아요', 'candy'); } } }, H.candy), h('button.pill.strk', { type: 'button', html: `${icon('calendar')}<b>${S.streak.n}일</b>`, on: { click: () => { audio.tap(); go('attend'); } } }), h('div.grow'), rb('gear', () => go('settings'), '설정')),
     H.nm = h('div.hname'),
     h('div.fabs', {}, H.fm = fab('mission', '미션', () => go('mission')), H.fl = fab('mail', '편지', () => go('mail'))),
-    h('div.hbot', {}, h('div.modes', {}, mode('mint', 'map', '여행', M.starsOf('6-10') ? `별 ${M.totalStars()}개` : cur.label, () => go('journey')), mode('pink main', '', run ? '이어하기' : '퍼즐 하기', run ? '하던 판이 있어요' : S.best ? `${icon('crown')}${comma(S.best)}` : '첫 판 어때요?', () => go('classic')), mode('butter', 'star', '오늘의 몽글', dailySub(), () => go('daily'))),
+    h('div.hbot', {}, h('div.modes', {}, mode('mint', 'map', '여행', M.starsOf('6-10') ? `별 ${M.totalStars()}개` : cur.label, () => go('journey')), mode('pink main', '', run ? '이어하기' : '퍼즐 하기', run ? '하던 판 그대로' : S.best ? `${icon('crown')}${comma(S.best)}` : '첫 판 어때요?', () => go('classic')), mode('butter', 'star', '오늘의 몽글', dailySub(), () => go('daily'))),
       h('nav.tabs', {}, tab('sofa', '꾸미기', () => deco(), 'deco'), tab('book', '도감', () => go('book'), 'book'), tab('ball', '왁뿌볼', () => go('gacha'), 'ball'), tab('camera', '네컷', () => go('photo'), 'photo'), tab('diary', '다이어리', () => go('diary'), 'diary'))));
   H.say = h('div.say.up'); root().prepend(e, H.say); H.off = M.onNews((n) => { if (n.t === 'candy' && H) { count(H.candy, S.candy, 500); boing(H.candy.parentElement, 'bump'); } if (H) setTimeout(refresh, 30); });
 }

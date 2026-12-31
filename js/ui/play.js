@@ -41,7 +41,8 @@ function buildHud(p) {
   hud.append(h('div.top', {}, rb('pause', () => pause(p), '잠깐 멈춤'), h('div', { style: { width: '44px' } })), p.score, p.gl, p.cb, p.sk, p.say); root().prepend(hud); if (p.stage || p.mode === 'daily') p.score.classList.add('mini'); if (p.stage) p.bs.append(p.st = h('i.stm'));
 }
 function layout(p, l) {
-  const y = l.top; p.sk.style.top = y - (W.tight ? 66 : 78) + 'px'; p.cb.style.top = y - (W.tight ? 36 : 40) + 'px'; p.say.style.left = view.W / 2 - l.cell * 1.95 + 'px'; p.say.style.bottom = view.H - y + clamp(y - view.safe.t - 130, 8, 34) + 'px'; p.say.style.fontSize = view.H < 620 ? '16.5px' : ''; p.say.style.maxWidth = Math.min(210, view.W - (view.W / 2 - l.cell * 1.95) - 84) + 'px'; p.gl.style.top = view.safe.t + 62 + 'px'; p.gl.style.display = p.run.goals.length ? '' : 'none';
+  // 말풍선은 콤보 표시 위에. 점수나 목표를 가리게 되면 콤보 자리로 내려와 잠깐 대신한다
+  const y = l.top, k = W.tight, up = y - (k ? 84 : 110) >= view.safe.t + (p.run.goals.length ? 98 : 64); p.hud.classList.toggle('tight', k); p.hud.classList.toggle('low', !up); p.sk.style.top = y - (k ? 66 : 78) + 'px'; p.cb.style.top = y - (k ? 30 : 40) + 'px'; p.say.style.left = view.W / 2 - l.cell * 1.95 + 'px'; p.say.style.bottom = view.H - y + (up ? k ? 34 : 46 : 3) + 'px'; p.say.style.maxWidth = Math.min(210, view.W - (view.W / 2 - l.cell * 1.95) - 84) + 'px'; p.gl.style.top = view.safe.t + 62 + 'px'; p.gl.style.display = p.run.goals.length ? '' : 'none';
 }
 function hudAll(p, now) {
   const r = p.run; if (now) { p.sc._n = r.score; p.sc.textContent = comma(r.score); } else if (r.score !== p.shown) { count(p.sc, r.score, 420); boing(p.score, 'up'); } p.shown = r.score; p.score.classList.toggle('zero', !r.score);
