@@ -2,7 +2,7 @@
 // 껍질은 구면 보로노이 조각 44개. 조각마다 두께가 있고, 금이 가고, 떨어지고, 굴러간다.
 // 조각의 위치·회전은 유니폼 배열로 넘긴다. (정점 셰이더에서 텍스처를 읽으면 사파리 계열에서 친구 얼굴 그림과 뒤바뀌는 일이 있었다)
 import * as THREE from '../../vendor/three.slim.js';
-import { NOISE, ENV } from './env.js';
+import { NOISE, ENV, applyTime } from './env.js';
 import { rgb } from './sdf.js';
 import { Spring } from './figure.js';
 import { Backdrop, Sprites, Bits, SPR } from './fx.js';
@@ -80,6 +80,7 @@ export class BallWorld {
   drop(s, l, boom = 0) { s.gone = true; s.t = 0; const d = s.c.clone().applyQuaternion(this.ball.quaternion); s.v.copy(s.c).multiplyScalar(1.1 + boom * 3.4 + Math.random() * .9); s.v.y += 1 + boom * 2.6 + Math.random() * 1.2; s.w.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(9 + boom * 9); this.bits.shards(d.x, d.y + this.ball.position.y, d.z + .15, boom ? 1 : 3, 2.4, .06, this.shardCol); }
   // 마지막: 팡!
   burst(col = [1, .95, .8]) { this.state = 'burst'; this.u.uLeakC.value.set(...col); for (const s of this.sh) if (!s.gone) this.drop(s, null, 1); this.left = 0; const f = this.fig; for (let k = 0; k < 3; k++) this.spr.ring(0, 0, k === 1 ? col : [1, 1, 1], 2.6 + k * 1.2, 1.2); this.spr.sparkle(0, .1, 34, 2.1, col, 1.4); this.spr.add({ k: SPR.glow, x: 0, y: 0, z: 1.3, s0: 1.2, s1: 6, a: .95, life: .5, c: [1, 1, 1] }); if (f) { f.setMood('idle'); f.root.visible = true; f.hop(4.6); f.express('sparkle', 'open', 2.2); f.cheer(1.4); } }
+  enter() { this.old = ENV.name; applyTime('day'); } leave() { if (this.old) applyTime(this.old); }   // 분홍 접시 위에서는 밤에도 제 색으로 보이게
   resize(W, H) { this.W = W; this.H = H; const c = this.camera; c.aspect = W / H; c.updateProjectionMatrix(); this.back.u.uAsp.value = W / H; this.cb.size?.(); }
   // 세상의 y0~y1이 화면의 top~bot 사이에 들어오도록 거리와 높이를 정한다
   frameTo(y0, y1, top, bot) { const h2 = Math.tan(this.camera.fov * Math.PI / 360), D = Math.max(1.78 / (h2 * this.W / this.H), 2.9 / h2), ppu = this.H / 2 / (h2 * D * 1.02), z = this.zoom = Math.max(1, (y1 - y0) * ppu / Math.max(60, bot - top)); this.cy = (y0 + y1) / 2 - (this.H / 2 - (top + bot) / 2) / (ppu / z * .98); }

@@ -24,7 +24,7 @@ export const skinOf = (id) => S.friends[id]?.skin || SHAPES[id].skin || 0;
 export async function showHome({ greet = true } = {}) {
   const o = S.ball.open; if (o && o.n && S.friends[o.id] && !S.room.here.includes(o.id) && S.room.here.length < 6) S.room.here.push(o.id);
   const w = room(), t = timeName(); applyTime(t); w.time(t); w.lampOn = S.room.lamp !== 0; w.setLamp(); w.focus = null; w.edit = null; w.fk = 0;
-  H = { w, el: null, say: null, who: null, t: 0, chat: 6, press: null, tm: t }; build(); w.cb = { frame }; useWorld(w); layout();
+  H = { w, el: null, say: null, who: null, t: 0, chat: 6, press: null, tm: t }; build(); w.cb = { frame }; useWorld(w); applyTime(t); layout();
   w.dress(S.room.set, !H.first); hangPic(); const here = S.room.here.filter(id => S.friends[id]).slice(0, 6); await w.invite(here, Object.fromEntries(here.map(id => [id, skinOf(id)]))); if (w.cookie) w.cookie.visible = S.fortune !== M.today();
   audio.bgm(w.night ? 'night' : 'home'); audio.mood(0); refresh(); if (S.seen.intro && S.seenDay !== M.today() && (S.guide !== 1 || S.runs || S.born !== M.today())) (await import('./flow.js')).morning(); if (o) (await import('./flow.js')).missed(o); if (greet) setTimeout(() => H && hello(), 500);
 }
