@@ -36,7 +36,7 @@ function drawDay() {
     pn.append(pv, h('div.rep', {}, h('span', { html: fimg('mochi', { tired: 2, blue: 0, angry: 0 }[r.m] ?? 1) }), h('div', {}, h('small', {}, '모찌의 답장'), h('p', {}, reply(day))))); }
 }
 function setMood(m, b) {
-  const day = D.day, old = rec(day), first = !old; if (old && old.m === m) { audio.squish(1.2); boing(b); return; } S.mood[day] = { t: '', ...old, m }; save(); audio.pop(2, 5, 1); audio.squish(1.1); haptic('mid'); audio.say({ love: 'hehe', sunny: 'good', calm: 'ok', tired: 'sleepy', blue: 'hi', angry: 'ouch' }[m] || 'hi'); if (first && day === M.today()) M.track('mood', 1); drawCal(); drawDay(); const n = $('.mj.on2', D.pn); n && boing(n); D.L.body.scrollTo({ top: 9999, behavior: 'smooth' });
+  const day = D.day, old = rec(day), first = !old; if (old && old.m === m) { audio.squish(1.2); boing(b); return; } S.mood[day] = { t: '', ...old, m }; save(); audio.pop(2, 5, 1); audio.squish(1.1); haptic('mid'); audio.say({ love: 'hehe', sunny: 'good', calm: 'ok', tired: 'night', blue: 'hi', angry: 'ouch' }[m] || 'hi'); if (first && day === M.today()) M.track('mood', 1); drawCal(); drawDay(); const n = $('.mj.on2', D.pn); n && boing(n); D.L.body.scrollTo({ top: 9999, behavior: 'smooth' });
   const op = M.moodLetters(day); if (op.length) setTimeout(async () => { if (!D) return; (await import('./letters.js')).arrive(op[0]); }, 1300);
 }
 // ---------- 다꾸 페이지 ----------

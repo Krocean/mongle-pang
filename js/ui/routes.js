@@ -22,6 +22,7 @@ export async function go(to, arg) {
     case 'journey': { const m = await use('journey'); return swap('journey', () => m.showJourney(arg), () => m.leaveJourney()); }
     case 'gacha': { const m = await use('gacha'); return swap('gacha', () => m.showGacha(arg), () => m.leaveGacha()); }
     case 'photo': { const m = await use('photo'); return swap('photo', () => m.showPhoto(arg), () => m.leavePhoto()); }
+    case 'pic': { const p = await use('photo'), s = (await home()).hung(); return s && p.openPic(s); }
     case 'book': return (await use('book')).openBook(arg); case 'profile': return (await use('book')).openProfile(arg);
     case 'diary': return (await use('diary')).openDiary(arg);
     case 'mail': return (await use('letters')).openMail(arg);

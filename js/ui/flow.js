@@ -8,10 +8,11 @@ import { moving } from './nav.js';
 import { at } from './routes.js';
 import { fimg, home, talk, room, refresh } from './home.js';
 import { josa, diffDays, sleep } from '../core/util.js';
-const Q = []; let busy = false;
-export const later = (fn) => { Q.push(fn); };
-const calm = () => (at() === 'home' || app.resting) && !topLayer() && !moving() && !document.hidden;
-async function pump() { if (busy || !Q.length || !calm()) return; busy = true; try { await Q.shift()(); } catch (e) { console.error(e); } busy = false; }
+const Q = []; let busy = false, quiet = 0;
+export const later = (fn, wait = 0) => { Q.push({ fn, wait }); };
+let held = false; export const hold = (v) => { held = v; quiet = 0; };   // 선물처럼 먼저 보여야 할 것이 있을 때
+const calm = () => !held && (at() === 'home' || app.resting) && !topLayer() && !moving() && !document.hidden;
+async function pump() { if (busy || !Q.length) return; if (!calm()) { quiet = 0; return; } quiet += 380; if (quiet < Q[0].wait) return; quiet = 0; busy = true; try { await Q.shift().fn(); } catch (e) { console.error(e); } busy = false; }
 setInterval(pump, 380);
 
 M.onNews((n) => {
@@ -26,7 +27,8 @@ export function morning() {
   const last = S.seenDay || '', gap = last ? diffDays(last, M.today()) : 0; S.seenDay = M.today(); const H = home(); if (H) H.gap = gap; save();
   const a = M.attend(), sea = M.seasonal(), bd = ORDER.filter(id => S.friends[id] && M.isBirthday(id));
   if (H && sea.length) H.line = sea[0].d.hi; else if (H && bd.length) H.line = bd[0] === 'mochi' ? '오늘 내 생일이야! 케이크 먹자!' : `오늘 ${FRIENDS[bd[0]].name} 생일이래! 간식 주면 친밀도가 두 배야.`;
-  if (a) later(() => new Promise(async ok => { await sleep(1500); const { openAttend } = await import('./panels.js'); audio.stamp(); openAttend({ ...a, done: ok }); setTimeout(() => { audio.candy(4); haptic('win'); if (a.used) toast(`못 온 날은 모찌 이불 ${a.used}장이 지켜줬어요`, 'sofa'); else if (a.broke) toast('괜찮아요. 다시 1일째부터! 별사탕 20개를 더 넣었어요', 'candy'); else if (a.gift === 'tix') toast('왁뿌볼 한 개를 받았어요!', 'ball'); else if (a.blanket) toast('5일 연속! 모찌 이불을 한 장 받았어요', 'sofa'); else toast(`별사탕 ${a.candy}개를 받았어요`, 'candy'); }, 900); }));
-  const an = M.anniv(); if (H && an) H.line = `오늘 ${josa(S.gift.f || '그 사람', '과/와')} 만난 지 ${an}이래! 축하해!`; for (const l of M.opensToday()) later(() => new Promise(async ok => { await sleep(500); (await import('./letters.js')).arrive(l, ok); }));
+  if (a) later(() => new Promise(async ok => { const { openAttend } = await import('./panels.js'); audio.stamp(); openAttend({ ...a, done: ok }); setTimeout(() => { audio.candy(4); haptic('win'); if (a.used) toast(`못 온 날은 모찌 이불 ${a.used}장이 지켜줬어요`, 'sofa'); else if (a.broke) toast('괜찮아요. 다시 1일째부터! 별사탕 20개를 더 넣었어요', 'candy'); else if (a.gift === 'tix') toast('왁뿌볼 한 개를 받았어요!', 'ball'); else if (a.blanket) toast('5일 연속! 모찌 이불을 한 장 받았어요', 'sofa'); else toast(`별사탕 ${a.candy}개를 받았어요`, 'candy'); }, 900); }), 1500);
+  const an = M.anniv(); if (H && an) H.line = `오늘 ${josa(S.gift.f || '그 사람', '과/와')} 만난 지 ${an}이래! 축하해!`; for (const l of M.opensToday()) later(() => new Promise(async ok => { (await import('./letters.js')).arrive(l, ok); }), 700);
   if (sea.length) later(() => { const p = room().pals[0]; toast('편지함에 편지와 별사탕이 와 있어요', 'mail'); refresh(); return sleep(600); });
+  if (gap > 0 && S.runs > 2 && !S.seen.inst) later(async () => { const { installGuide, canInstall } = await import('./panels.js'); if (!canInstall()) return; S.seen.inst = 1; save(); await new Promise(ok => installGuide(ok)); }, 1600);
 }

@@ -28,7 +28,7 @@ export async function startPlay({ mode = 'classic', stage = null, resume = null,
   buildHud(p); w.onLayout = (l) => layout(p, l); w.cb = callbacks(p);
   useWorld(w); w.load(run); const fig = await friend(S.partner, { res: 40, skin: st.skin }); if (P !== p) return; fig.setMood('idle'); w.setPartner(fig); fig.hop(3); p.fig = fig; w.resize(view.W, view.H, view.safe);
   audio.bgm(w.night ? 'night' : 'play'); audio.mood(0); hudAll(p, true);
-  setTimeout(() => { if (P === p && !S.seen.play) tutorial(p); else mate(p, pick(MATE.start), 1800); }, 700);
+  setTimeout(() => { if (P === p && !S.seen.play) tutorial(p); else if (!p.stage || !w.tight) mate(p, pick(MATE.start), 1800); }, 700);
 }
 export function leavePlay() { if (!P) return; P.end = true; P.hud.remove(); P.endResult?.(); P.aim = null; const p = P; P = null; W.onLayout = null; W.cb = {}; W.hint(null); return p; }
 
@@ -41,12 +41,13 @@ function buildHud(p) {
   hud.append(h('div.top', {}, rb('pause', () => pause(p), '잠깐 멈춤'), h('div', { style: { width: '44px' } })), p.score, p.gl, p.cb, p.sk, p.say); root().prepend(hud); if (p.stage || p.mode === 'daily') p.score.classList.add('mini'); if (p.stage) p.bs.append(p.st = h('i.stm'));
 }
 function layout(p, l) {
-  const y = l.top; p.sk.style.top = y - (W.tight ? 66 : 78) + 'px'; p.cb.style.top = y - (W.tight ? 36 : 40) + 'px'; p.say.style.left = view.W / 2 - l.cell * 1.95 + 'px'; p.say.style.bottom = view.H - y + (W.tight ? 20 : 34) + 'px'; p.say.style.maxWidth = Math.min(210, view.W - (view.W / 2 - l.cell * 1.95) - 84) + 'px'; p.gl.style.top = view.safe.t + 58 + 'px'; p.gl.style.display = p.run.goals.length ? '' : 'none';
+  const y = l.top; p.sk.style.top = y - (W.tight ? 66 : 78) + 'px'; p.cb.style.top = y - (W.tight ? 36 : 40) + 'px'; p.say.style.left = view.W / 2 - l.cell * 1.95 + 'px'; p.say.style.bottom = view.H - y + clamp(y - view.safe.t - 130, 8, 34) + 'px'; p.say.style.fontSize = view.H < 620 ? '16.5px' : ''; p.say.style.maxWidth = Math.min(210, view.W - (view.W / 2 - l.cell * 1.95) - 84) + 'px'; p.gl.style.top = view.safe.t + 62 + 'px'; p.gl.style.display = p.run.goals.length ? '' : 'none';
 }
 function hudAll(p, now) {
-  const r = p.run; if (now) { p.sc._n = r.score; p.sc.textContent = comma(r.score); } else if (r.score !== p.shown) { count(p.sc, r.score, 420); boing(p.score, 'up'); } p.shown = r.score;
-  $('span', p.bs).textContent = p.mode === 'daily' ? `남은 조각 ${r.left}` : p.stage ? `${p.stage.label} · ${r.pieces}조각` : comma(Math.max(S.best, r.score)); $('.ic', p.bs).style.display = p.mode === 'classic' ? '' : 'none';
+  const r = p.run; if (now) { p.sc._n = r.score; p.sc.textContent = comma(r.score); } else if (r.score !== p.shown) { count(p.sc, r.score, 420); boing(p.score, 'up'); } p.shown = r.score; p.score.classList.toggle('zero', !r.score);
+  $('span', p.bs).textContent = p.mode === 'daily' ? `남은 조각 ${r.left}${p.vs ? ` · ${p.vs.n || '상대'} ${comma(p.vs.s)}점` : ''}` : p.stage ? `${p.stage.label} · ${r.pieces}조각` : comma(Math.max(S.best, r.score)); $('.ic', p.bs).style.display = p.mode === 'classic' ? '' : 'none';
   if (p.st) { const [a, b] = p.stage.par, k = r.pieces <= a ? 3 : r.pieces <= b ? 2 : 1; if (p.st._k !== k) { if (p.st._k) boing(p.st, 'bump'); p.st._k = k; p.st.innerHTML = [1, 2, 3].map(i => icon(i <= k ? 'star' : 'starOff')).join(''); } p.st.style.setProperty('--m', k === 3 ? 1 - r.pieces / (a + 1) * .34 : k === 2 ? .66 - (r.pieces - a) / (b - a + 1) * .33 : .33); }
+  if (p.vs && !p.passed && r.score > p.vs.s) { p.passed = true; if (!now) setTimeout(() => { if (p.end) return; pop(p, 0, 1.6, `${p.vs.n || '상대'} 추월!`, '#A98DF8', true); audio.win(); haptic('win'); W.finale(); mate(p, '넘었다! 이대로 쭉 가자!'); }, 700); }
   p.sk.style.setProperty('--g', r.charge / SKILL_NEED); const full = r.canSkill(); if (full && !p.sk.classList.contains('full')) { p.sk.classList.add('full'); if (!now) { mate(p, pick(MATE.ready)); audio.star(1); p.fig?.cheer(); } } else if (!full) p.sk.classList.remove('full');
   const on = r.combo >= 2 || (r.combo === 1 && r.hearts < 3 && false); p.cb.classList.toggle('in', on); if (on) { $('b', p.cb).textContent = `${r.combo} 콤보`; $('span', p.cb).innerHTML = [0, 1, 2].map(i => icon('heartI', i < r.hearts ? 'on' : '')).join(''); } p.cb.classList.toggle('last', on && r.hearts === 1);
   r.goals.forEach((g, i) => { const e = p.gl.children[i]; if (!e) return; const left = Math.max(0, g.n - g.got), txt = left ? (g.t === 'combo' ? `${g.n}콤보` : comma(left)) : ''; if (e._t !== txt) { if (e._t !== undefined) boing(e, 'bump'); e._t = txt; $('span', e).innerHTML = left ? txt : icon('check'); } e.classList.toggle('ok', !left); });
@@ -91,7 +92,7 @@ function react(p, ev, col) {
       if (ev.perfect) { mate(p, pick(MATE.perfect)); audio.say('pang'); audio.win(); f?.setMood('happy'); f?.spin(); setTimeout(() => f?.setMood('idle'), 2600); }
       else if (n >= 3) { audio.say(pick(['wow', 'best', 'daebak'])); mate(p, pick(MATE.multi)); f?.cheer(1.3); f?.hop(4); } else if (n === 2) { audio.say(pick(['jjondeuk', 'good', 'wow'])); f?.cheer(.8); f?.hop(3.2); if (Math.random() < .6) mate(p, pick(MATE.multi)); }
       else { f?.hop(2.2 + Math.min(1.4, r.combo * .1)); f?.express('happy', 'open', .8); if (Math.random() < .2) { audio.say(pick(['good', 'malang', 'hehe'])); mate(p, pick(MATE.clear)); } }
-      if (ev.revived) { toast(MATE.revive[0], 'heart'); } const c = COMBO[r.combo]; if (c && ev.n) { setTimeout(() => !p.end && pop(p, 0, .4, `${c}<small>${r.combo} 콤보</small>`, '#A98DF8', true), 420); f?.setMood('love'); setTimeout(() => f?.setMood('idle'), 2200); }
+      if (ev.revived) { mate(p, MATE.revive[0], 2200); W.spr.hearts(0, 0, 10, [1, .5, .66], 1, .3); } const c = COMBO[r.combo]; if (c && ev.n) { setTimeout(() => !p.end && pop(p, 0, .4, `${c}<small>${r.combo} 콤보</small>`, '#A98DF8', true), 420); f?.setMood('love'); setTimeout(() => f?.setMood('idle'), 2200); }
       if (p.mode === 'classic' && !p.beaten && p.best0 > 200 && r.score > p.best0) { p.beaten = true; setTimeout(() => { if (p.end) return; pop(p, 0, 1.6, '최고 기록!', '#FFB52E', true); audio.win(); W.finale(); mate(p, MATE.best[0]); audio.say('best'); }, 900); }
     }, delay);
   } else { hudAll(p); f?.squish(-1.4); if (ev.comboLost > 3) { mate(p, pick(MATE.lost)); f?.express('sad', 'sad', 1.2); } }
@@ -122,8 +123,8 @@ async function cast(p, id, arg) {
   else if (id === 'color') { f.spin(); audio.squish(.8); const o = ev.cleared.sort((a, b) => (b.i >> 3) - (a.i >> 3) || (a.i & 7) - (b.i & 7)); for (let k = 0; k < 3; k++) w.spr.add({ k: SPR.ring, x: w.ph.x, y: w.ph.y + .8, z: 1, s0: .4, s1: 9, life: .9, t: -k * .14, w: .03, a: .7, c: [1, 1, 1] }); o.forEach((c, k) => { c.k = k; kill(c, .25 + k * .035); }); w.cells.forEach((j, i) => j && w.at(.1 + (i & 7) * .03, () => j.lx.kick(5))); wait = 500 + o.length * 35 + 250; }
   else if (id === 'swap' || id === 'crumb') { f.spin(); f.hop(4); w.slots.forEach(s => s && s.jels.forEach(j => { j.gone = 1; w.dying.push(j); })); w.slots = [null, null, null]; audio.boing(3); w.at(.3, () => w.fillTray()); w.spr.sparkle(0, w.slotY, 12, 3.4, [1, .85, .5]); wait = 650; }
   else if (id === 'undo') { audio.noise(.5, { f: 700, g: .1, q: .5 }); f.express('happy', 'kiss', 1.2); w.resync(); wait = 500; }
-  else if (id === 'boost') { f.spin(); audio.secret(); w.spr.sparkle(0, 0, 26, 4.6, [1, .9, .55]); toast('다음 세 번은 점수가 두 배!', 'spark'); }
-  else if (id === 'guard') { f.setMood('love'); setTimeout(() => f.setMood('idle'), 1800); audio.chord(2, 1); w.spr.hearts(0, -1, 16, [1, .5, .65], 1, .34); toast('여섯 번 동안 콤보를 꼬옥 지켜줄게', 'heart'); }
+  else if (id === 'boost') { f.spin(); audio.secret(); w.spr.sparkle(0, 0, 26, 4.6, [1, .9, .55]); mate(p, '다음 세 번은 점수가 두 배야!', 2600); }
+  else if (id === 'guard') { f.setMood('love'); setTimeout(() => f.setMood('idle'), 1800); audio.chord(2, 1); w.spr.hearts(0, -1, 16, [1, .5, .65], 1, .34); mate(p, '여섯 번 놓을 동안 콤보를 꼬옥 지켜줄게.', 2600); }
   else if (id === 'tumble') { let t = .12; f.hop(5); audio.squish(.7); w.shake(4); ev.steps.forEach((s, q) => { w.tumble(s.moves, t); t += .42; w.at(t - .1, () => { audio.land(7); haptic('mid'); w.shake(3); }); if (s.cleared.length || s.cracked.length) { const tt = t; w.at(tt, () => w.burst({ ...s, n: 2, rows: 0, cols: 0 }, 0)); t += .5; } }); wait = t * 1000 + 250; }
   if (ev.cleared.length && id !== 'tumble') { const pts = ev.cleared, mx = pts.reduce((a, c) => a + (c.i & 7) - 3.5, 0) / pts.length, my = pts.reduce((a, c) => a + 3.5 - (c.i >> 3), 0) / pts.length; setTimeout(() => pop(p, mx, my, `${SKILLS[id].name}!<small>+${comma(ev.gain)}</small>`, '#FF6E95', true), wait * .6); }
   if (ev.perfect) setTimeout(() => { w.finale(); audio.win(); }, wait * .8);

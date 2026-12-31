@@ -1,5 +1,5 @@
 // 몽글팡 시작점
-import { load, S, save, isNew, unpack } from './core/store.js';
+import { load, S, save, isNew, unpack, restore } from './core/store.js';
 import { initView, view } from './gfx/view.js';
 import { applyTime } from './gfx/env.js';
 import { audio } from './audio/audio.js';
@@ -7,7 +7,7 @@ import { go, goHome, at } from './ui/routes.js';
 import * as play from './ui/play.js';
 import * as home from './ui/home.js';
 import { toast, card, h, btn, topLayer, closeAll, app } from './ui/ui.js';
-import './ui/flow.js';
+import { hold } from './ui/flow.js';
 import { dayKey } from './core/util.js';
 
 load(); const boot = document.getElementById('boot'), gl = document.getElementById('gl'), hash = location.hash;
@@ -33,13 +33,17 @@ async function start() {
   if (!initView(gl)) { document.getElementById('boot-t').textContent = '이 브라우저에서는 3D를 그릴 수 없어요. 사파리나 크롬에서 열어주세요.'; return; }
   if (hash.startsWith('#make')) { done(); (await import('./ui/make.js')).openMaker(); return; }
   if (/KAKAOTALK/i.test(navigator.userAgent) && !S.seen.kk) await kakao();
-  let gift = null; if (hash.startsWith('#gift=')) try { gift = unpack(hash.slice(6).split('&')[0]); } catch (e) { setTimeout(() => toast('선물 링크가 중간에 잘린 것 같아요. 다시 받아보세요', 'gift'), 3000); }
+  let moved = false; if (hash.startsWith('#save=') && isNew()) try { restore(hash.slice(6)); moved = true; } catch (e) {}   // 사파리 → 홈 화면 앱 이사
+  let gift = null, cut = false; const torn = () => cut && setTimeout(() => toast('링크가 중간에 잘렸어요. 다시 받아보세요', 'gift'), 1200); if (hash.startsWith('#gift=')) try { gift = unpack(hash.slice(6).split('&')[0]); } catch (e) { cut = true; }
   if (hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  if (isNew()) { const m = await import('./ui/intro.js'); await m.showIntro({ gift, ready: done }); return; }
-  await goHome({ greet: !gift }); done(); if (gift) setTimeout(async () => (await import('./ui/letters.js')).receiveGift(gift), 1200);
+  if (gift && !isNew()) { const { giftKnown } = await import('./game/meta.js'); if (giftKnown(gift)) gift = null; }
+  if (isNew()) { const m = await import('./ui/intro.js'); await m.showIntro({ gift, ready: done }); torn(); return; }
+  const vs = hash.startsWith('#vs='); if (gift || vs) hold(true);
+  await goHome({ greet: !gift && !vs }); done(); torn(); if (moved) setTimeout(() => toast('기록도 같이 이사 왔어요', 'home'), 900); if (gift) setTimeout(async () => { try { await (await import('./ui/letters.js')).receiveGift(gift, () => hold(false)); } catch (e) { hold(false); } }, 1200);
   const to = /^#go=(classic|daily|photo)$/.exec(hash); if (to) setTimeout(() => at() === 'home' && go(to[1]), 500);
-  if (hash.startsWith('#vs=')) try { const v = unpack(hash.slice(4)); (await import('./ui/daily.js')).receiveVs(v); } catch (e) {}
+  if (vs) { try { (await import('./ui/daily.js')).receiveVs(unpack(hash.slice(4))); } catch (e) { toast('도전장 링크가 중간에 잘린 것 같아요', 'gift'); } hold(false); }
 }
 start().catch((e) => { console.error(e); document.getElementById('boot-t') && (document.getElementById('boot-t').textContent = '앗, 반죽이 엎어졌어요. 새로고침해 주세요.'); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw')) && !/claude/.test(location.host)) addEventListener('load', async () => { try { await navigator.serviceWorker.register('sw.js'); const r = await navigator.serviceWorker.ready; setTimeout(() => r.active && r.active.postMessage('fill'), 9000); } catch (e) {} });
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__inst = e; });
 window.__m = { get S() { return S; }, view, audio, go, at, play, home, save };

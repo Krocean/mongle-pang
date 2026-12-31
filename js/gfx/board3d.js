@@ -89,11 +89,11 @@ export class BoardWorld {
   resize(W, H, safe) {
     const av = H - safe.t - safe.b, head = 54, tight = av < 700, tray = clamp(av * .165, 102, 138), pt = clamp(av * .115, 56, 104);
     const size = Math.min(W - 16, av - head - tray - pt - 8, 520), cell = size / 8.62, extra = Math.max(0, av - head - tray - pt - size - 8);
-    this.cell = cell; this.W = W; this.H = H; this.bx = W / 2; this.top = safe.t + head + pt + extra * .42; this.by = this.top + size / 2; this.ty = this.top + size + extra * .2 + tray * .5 + 4; this.trayH = tray; this.size = size; this.tight = tight;
+    this.cell = cell; this.W = W; this.H = H; this.bx = W / 2; this.top = safe.t + head + pt + extra * .42; this.by = this.top + size / 2; this.ty = this.top + size + extra * .2 + tray * .5 + 4; this.trayH = tray; this.size = size; this.tight = tight; const tw = this.tw = Math.min(W, Math.max(size + 16, 440));
     const vh = H / cell, f = 20, D = vh / 2 / Math.tan(f / 2 * Math.PI / 180), oy = (this.by - H / 2) / cell; const c = this.camera; c.fov = f; c.aspect = W / H; c.near = D * .4; c.far = D * 2;
     c.position.set(0, oy, D); c.rotation.set(0, 0, 0); c.updateProjectionMatrix();
     const sh = new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, SLANT, SLANT * D, 0, 0, 1, 0, 0, 0, 0, 1); c.projectionMatrix.multiply(sh); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-    this.back.u.uAsp.value = W / H; this.slotX = [-1, 0, 1].map(k => k * (W / cell - .56) / 3); this.slotY = (this.by - this.ty) / cell; this.tscale = (s) => Math.min(.64, (W / 3 - 32) / cell / Math.max(s.w, 3), tray * .8 / cell / Math.max(s.h, 3)); this.plate.position.set(0, this.slotY, -.02); this.pu.uSize.value.set(W / cell / 2 - .28, tray / cell / 2); this.slots.forEach((s, i) => { if (s) s.ts = this.tscale(s.s); });
+    this.back.u.uAsp.value = W / H; this.slotX = [-1, 0, 1].map(k => k * (tw / cell - .56) / 3); this.slotY = (this.by - this.ty) / cell; this.tscale = (s) => Math.min(.64, (tw / 3 - 32) / cell / Math.max(s.w, 3), tray * .8 / cell / Math.max(s.h, 3)); this.plate.position.set(0, this.slotY, -.02); this.pu.uSize.value.set(tw / cell / 2 - .28, tray / cell / 2); this.slots.forEach((s, i) => { if (s) s.ts = this.tscale(s.s); });
     this.onLayout?.({ cell, top: this.top, size, by: this.by, ty: this.ty, tray, pt, head });
     if (this.partner) this.placePartner();
   }
@@ -118,7 +118,7 @@ export class BoardWorld {
   checkSlots() { this.slots.forEach((s, i) => { if (s) s.ok = this.run.canUse(i); }); }
 
   // ---------- 드래그 ----------
-  hitSlot(px, py) { const [x, y] = this.wx(px, py); if (y > this.slotY + this.trayH / this.cell * .62 || y > -4.35) return -1; let b = -1, bd = 9; this.slotX.forEach((sx, i) => { if (!this.slots[i]) return; const d = Math.abs(x - sx); if (d < bd) { bd = d; b = i; } }); return bd < this.W / 6 / this.cell * 1.25 ? b : -1; }
+  hitSlot(px, py) { const [x, y] = this.wx(px, py); if (y > this.slotY + this.trayH / this.cell * .62 || y > -4.35) return -1; let b = -1, bd = 9; this.slotX.forEach((sx, i) => { if (!this.slots[i]) return; const d = Math.abs(x - sx); if (d < bd) { bd = d; b = i; } }); return bd < this.tw / 6 / this.cell * 1.25 ? b : -1; }
   grab(i, px, py, touch = true) { const s = this.slots[i]; if (!s) return false; const [x, y] = this.wx(px, py); this.drag = { i, s, x, y, tx: x, ty: y, k: 0, vx: 0, vy: 0, lift: touch ? 1.45 + s.s.h / 2 : .25 + s.s.h * .1, spot: null }; s.jels.forEach(j => { j.sq.kick(4); }); return true; }
   drop() { const d = this.drag; if (!d) return null; this.drag = null; const r = d.spot; this.clearGhost(); if (!r) { d.s.jels.forEach(j => { j.sq.kick(-3); j.lx.kick((Math.random() - .5) * 6); }); return { i: d.i, spot: null }; } return { i: d.i, spot: r }; }
   move(px, py) { const d = this.drag; if (!d) return; const [x, y] = this.wx(px, py); d.tx = x; d.ty = y; }

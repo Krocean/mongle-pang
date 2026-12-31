@@ -3,7 +3,7 @@ import { S } from '../core/store.js';
 let C = null, out, bgmG, sfxG, lp, rev, pack = null, buf = {}, bgmBuf = {}, cur = null, want = null, ready = false;
 const base = new URL('../../assets/audio/', import.meta.url).href;
 const now = () => C.currentTime;
-const PENTA = [0, 2, 4, 7, 9]; const deg = (i) => 60 + Math.floor(i / 5) * 12 + PENTA[((i % 5) + 5) % 5]; const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+const PENTA = [0, 2, 4, 7, 9]; const deg = (i) => { i = Math.round(i) || 0; return 60 + Math.floor(i / 5) * 12 + PENTA[((i % 5) + 5) % 5]; }; const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
 export const audio = {
   get on() { return ready && C.state === 'running'; },
@@ -33,7 +33,7 @@ export const audio = {
   },
   // 마림바와 오르골 사이의 톤
   tone(m, { t = 0, g = .2, d = .5, type = 'sine', bright = .3, wet = .3, slide = 0 } = {}) {
-    if (!ready || !S.opt.sfx) return; const f = hz(m), T = now() + t, e = C.createGain(); e.gain.setValueAtTime(0.0001, T); e.gain.linearRampToValueAtTime(g, T + .004); e.gain.exponentialRampToValueAtTime(.0004, T + d); e.connect(sfxG); if (wet) { const w = C.createGain(); w.gain.value = wet; e.connect(w); w.connect(rev); }
+    if (!ready || !S.opt.sfx || !Number.isFinite(m)) return; const f = hz(m), T = now() + t, e = C.createGain(); e.gain.setValueAtTime(0.0001, T); e.gain.linearRampToValueAtTime(g, T + .004); e.gain.exponentialRampToValueAtTime(.0004, T + d); e.connect(sfxG); if (wet) { const w = C.createGain(); w.gain.value = wet; e.connect(w); w.connect(rev); }
     const o = C.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, T); if (slide) o.frequency.exponentialRampToValueAtTime(hz(m + slide), T + d * .6); o.connect(e); o.start(T); o.stop(T + d + .02);
     if (bright) { const o2 = C.createOscillator(), g2 = C.createGain(); o2.frequency.value = f * 3.98; g2.gain.setValueAtTime(g * bright, T); g2.gain.exponentialRampToValueAtTime(.0003, T + d * .28); o2.connect(g2); g2.connect(e.context ? sfxG : sfxG); o2.start(T); o2.stop(T + d * .3); }
   },
@@ -80,6 +80,10 @@ export const audio = {
   mood(x) { if (C) lp.frequency.setTargetAtTime(x < 0 ? 900 : 18000, now(), .5); },
   duck(sec = .5, to = .25) { if (!C || !S.opt.bgm) return; const t = now(); bgmG.gain.cancelScheduledValues(t); bgmG.gain.setTargetAtTime(.5 * to, t, .05); bgmG.gain.setTargetAtTime(.5, t + sec, .35); },
 };
+
+// 소리가 말썽을 부려도 게임은 멈추지 않는다
+let told = false; const hush = (k, e) => { if (!told) { told = true; console.warn('소리 오류', k, e && e.message); } };
+for (const k of Object.keys(audio)) if (typeof audio[k] === 'function') { const f = audio[k]; audio[k] = function (...a) { try { const r = f.apply(this, a); return r && typeof r.catch === 'function' ? r.catch((e) => hush(k, e)) : r; } catch (e) { hush(k, e); return false; } }; }
 
 // ---------- 진동 ----------
 let sw = null;

@@ -1,6 +1,6 @@
 // 저장. 모든 기록은 이 기기에만 남는다.
 import { dayKey, addDays } from './util.js';
-const KEY = 'mongle3';
+const KEY = 'mongle3', PICS = 'mongle3-pics';
 let mem = {};
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] ?? null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { mem[k] = v; return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } } };
 export const local = ls;
@@ -21,6 +21,14 @@ export const isNew = () => !S.seen.intro;
 
 function deep(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) deep(a[k], b[k]); else a[k] = b[k]; } return a; }
 
+// 손상되었거나 모르는 값이 섞여 있어도 화면이 멈추지 않게
+const FEEL = ['love', 'sunny', 'calm', 'tired', 'blue', 'angry'];
+function clean(s) {
+  for (const d in s.mood) if (!s.mood[d] || !FEEL.includes(s.mood[d].m)) delete s.mood[d];
+  if (!s.friends.mochi) s.friends.mochi = newFriend(); if (!s.friends[s.partner]) s.partner = 'mochi'; s.room.here = (Array.isArray(s.room.here) ? s.room.here : []).filter(id => s.friends[id]); if (!s.room.here.length) s.room.here = ['mochi'];
+  for (const k of ['candy', 'best']) if (!Number.isFinite(s[k]) || s[k] < 0) s[k] = 0; for (const k of ['letters', 'strips']) if (!Array.isArray(s[k])) s[k] = []; return s;
+}
+
 // v2에서 쌓은 추억 옮기기
 function migrate() {
   const s = fresh(), j = (k) => { try { return JSON.parse(ls.get(k)); } catch (e) { return null; } }; const best = +ls.get('mgp-best') || 0, m = j('mgp-meta'); if (!best && !m) return null;
@@ -35,10 +43,14 @@ function migrate() {
 export function load() {
   let raw = null; try { raw = JSON.parse(ls.get(KEY)); } catch (e) {}
   if (raw && raw.v === 3) S = deep(fresh(), raw); else S = migrate() || fresh();
-  return S;
+  try { const p = JSON.parse(ls.get(PICS)); if (Array.isArray(p)) S.strips = p; } catch (e) {}
+  return clean(S);
 }
 let timer = 0;
-export function save(now) { if (now) { clearTimeout(timer); timer = 0; ls.set(KEY, JSON.stringify(S)); return; } if (!timer) timer = setTimeout(() => { timer = 0; ls.set(KEY, JSON.stringify(S)); }, 250); }
+// 네컷 사진은 무거워서(최대 1MB쯤) 따로 둔다. 조각을 놓을 때마다 함께 쓰지 않도록.
+const write = () => { const p = S.strips; S.strips = undefined; const j = JSON.stringify(S); S.strips = p; ls.set(KEY, j); };
+export function save(now) { if (now) { clearTimeout(timer); timer = 0; write(); return; } if (!timer) timer = setTimeout(() => { timer = 0; write(); }, 250); }
+export function savePics() { while (!ls.set(PICS, JSON.stringify(S.strips)) && S.strips.length > 1) S.strips.pop(); }   // 자리가 모자라면 가장 오래된 것부터
 if (typeof window !== 'undefined') { addEventListener('pagehide', () => save(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) save(true); }); }
 
 // ---------- 백업 코드 / 선물 코드: 한글이 짧게 들어가도록 16비트로 묶고 작은 LZ로 줄인다 ----------
@@ -60,6 +72,6 @@ export function unpack(code) {
   return JSON.parse(s);
 }
 export const backup = () => { const o = { ...S, run: {}, strips: [] }; return pack(o); };
-export function restore(code) { const o = unpack(code); if (!o || o.v !== 3 || !o.friends) throw new Error('내용'); S = deep(fresh(), o); save(true); return S; }
-export const reset = () => { S = fresh(); save(true); };
+export function restore(code) { const o = unpack(code), pics = S.strips; if (!o || o.v !== 3 || !o.friends) throw new Error('내용'); S = clean(deep(fresh(), o)); S.strips = pics; save(true); return S; }
+export const reset = () => { S = fresh(); ls.del(PICS); save(true); };
 export { addDays };

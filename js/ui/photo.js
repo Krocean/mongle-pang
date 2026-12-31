@@ -1,14 +1,14 @@
 // 몽글네컷: 고르고 → 찰칵 네 번 → 꾸미고 → 간직하기
 import { h, btn, rb, icon, card, sheet, toast, boing, ask, $, root, topLayer } from './ui.js';
 import { audio, haptic } from '../audio/audio.js';
-import { S, save } from '../core/store.js';
+import { S, save, savePics } from '../core/store.js';
 import { view, useWorld } from '../gfx/view.js';
 import { BoothWorld, BACKS, CUTS } from '../gfx/booth3d.js';
 import { friend } from '../gfx/forge.js';
 import { FRIENDS, ORDER } from '../data/friends.js';
 import * as M from '../game/meta.js';
 import { pick, sleep, clamp, josa, shuffle, dayKey } from '../core/util.js';
-import { fimg, skinOf } from './home.js';
+import { fimg, skinOf, hung, hangPic, room, home } from './home.js';
 import { goHome } from './routes.js';
 import { rr } from './mini.js';
 import { text, DISP, BODY, HAND, star5 } from './cards.js';
@@ -79,8 +79,12 @@ async function decorate() {
 }
 async function finish(b) {
   const g = G; if (g.done) return; g.done = 1; b.disabled = true; g.sbd.select(null); const c = await compose({ ...g, items: g.sbd.data }), sm = document.createElement('canvas'), k = 420 / c.width; sm.width = 420; sm.height = c.height * k; const q = sm.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, sm.width, sm.height); const p = document.createElement('canvas'); p.width = p.height = 160; const s0 = g.shots[0], m = Math.min(s0.width, s0.height); p.getContext('2d').drawImage(s0, (s0.width - m) / 2, (s0.height - m) / 2, m, m, 0, 0, 160, 160);
-  S.strips.unshift({ d: dayKey(), j: sm.toDataURL('image/jpeg', .8), p: p.toDataURL('image/jpeg', .78) }); if (S.strips.length > 12) S.strips.length = 12; S.photos = (S.photos || 0) + 1; M.track('photo', 1); g.who.forEach(id => M.addXp(id, 4)); save(true); audio.star(5); haptic('win'); let L, sent = false; const url = URL.createObjectURL(await toBlob(c));
-  L = card([h('h2', {}, '네컷 완성!'), h('img.savepic.pr', { src: url, alt: '몽글네컷' }), h('p', {}, '방 액자에도 걸어뒀어요'), h('div.btns', {}, btn('btn wide', icon('share') + '보내기 · 저장', () => shareImage(c, `mongle-${dayKey()}.png`, '몽글네컷 찍었어')), h('div.row.gap', {}, btn('btn cream sm grow', icon('camera') + '한 번 더', () => { L.again = 1; L.close(); }), btn('btn cream sm grow', icon('home') + '집으로', () => L.close())))], { onClose: () => { setTimeout(() => URL.revokeObjectURL(url), 3000); view.rest = false; if (L.again && G) { g.done = 0; g.shots = []; g.dc.remove(); g.el.classList.remove('dec'); W.pose('stand'); setup(); } else goHome({ greet: false }); } });
+  const own = S.room.own.includes('frame_photo'), first = !S.photos && !own; if (first) { S.room.own.push('frame_photo'); S.room.set.frame = 'frame_photo'; } S.strips.forEach(s => { delete s.h; }); S.strips.unshift({ d: dayKey(), j: sm.toDataURL('image/jpeg', .8), p: p.toDataURL('image/jpeg', .78) }); if (S.strips.length > 12) S.strips.length = 12; savePics(); S.photos = (S.photos || 0) + 1; M.track('photo', 1); g.who.forEach(id => M.addXp(id, 4)); save(true); audio.star(5); haptic('win'); let L, sent = false; const url = URL.createObjectURL(await toBlob(c));
+  L = card([h('h2', {}, '네컷 완성!'), h('img.savepic.pr', { src: url, alt: '몽글네컷' }), h('p', { html: first ? '첫 네컷 기념으로 <b>액자</b>를 선물할게요.<br>방에 걸어뒀으니 구경 가요!' : S.room.set.frame === 'frame_photo' ? '방 액자에도 걸어뒀어요' : '네컷 앨범에 잘 넣어뒀어요' }), h('div.btns', {}, btn('btn wide', icon('share') + '보내기 · 저장', () => shareImage(c, `mongle-${dayKey()}.png`, '몽글네컷 찍었어')), h('div.row.gap', {}, btn('btn cream sm grow', icon('camera') + '한 번 더', () => { L.again = 1; L.close(); }), btn('btn cream sm grow', icon('home') + '집으로', () => L.close())))], { onClose: () => { setTimeout(() => URL.revokeObjectURL(url), 3000); view.rest = false; if (L.again && G) { g.done = 0; g.shots = []; g.dc.remove(); g.el.classList.remove('dec'); W.pose('stand'); setup(); } else goHome({ greet: false }); } });
 }
 // ---------- 앨범 ----------
-export function album() { const body = h('div.abg'), L = sheet('네컷 앨범', body), draw = () => { body.innerHTML = ''; if (!S.strips.length) body.append(h('p.note', {}, '아직 사진이 없어요')); S.strips.forEach((s, i) => body.append(h('button', { type: 'button', on: { click: () => { audio.paper(); let c; c = card([h('img.savepic', { src: s.j, alt: '' }), h('p', {}, s.d.replace(/-/g, '.')), h('div.btns', {}, btn('btn wide', '닫기', () => c.close()), btn('btn cream sm', icon('trash') + '지우기', async () => { if (await ask('이 사진을 지울까요?', '되돌릴 수 없어요', '지우기', '아니요')) { S.strips.splice(i, 1); save(); c.close(); draw(); } }))], { soft: true }); } } }, h('img', { src: s.j, alt: '' }), h('small', {}, s.d.slice(5).replace('-', '.'))))); }; draw(); }
+export function openPic(s, redraw) {
+  audio.paper(); let c; const framed = S.room.set.frame === 'frame_photo', up = framed && hung() === s, can = S.room.own.includes('frame_photo');
+  c = card([h('img.savepic', { src: s.j, alt: '몽글네컷' }), h('p', {}, s.d.replace(/-/g, '.')), h('div.btns', {}, can && !up && btn('btn wide', icon('photo') + '방에 걸기', () => { S.strips.forEach(q => { delete q.h; }); s.h = 1; savePics(); S.room.set.frame = 'frame_photo'; save(); hangPic(); const w = room(); if (home()) w.dress(S.room.set, true); audio.stamp(); haptic('mid'); toast('방 벽에 걸었어요', 'photo'); c.close(); redraw?.(); }), h('div.row.gap', {}, btn('btn cream sm grow', icon('share') + '보내기', async () => { const im = await loadImg(s.j), q = document.createElement('canvas'); q.width = im.width; q.height = im.height; q.getContext('2d').drawImage(im, 0, 0); shareImage(q, `mongle-${s.d}.png`, '몽글네컷'); }), btn('btn cream sm grow', icon('trash') + '지우기', async () => { if (await ask('이 사진을 지울까요?', '되돌릴 수 없어요', '지우기', '아니요')) { S.strips.splice(S.strips.indexOf(s), 1); savePics(); hangPic(); c.close(); redraw?.(); } })), btn('btn cream wide', '닫기', () => c.close()))], { soft: true });
+}
+export function album() { const body = h('div.abg'), draw = () => { body.innerHTML = ''; if (!S.strips.length) body.append(h('p.note', {}, '아직 사진이 없어요')); S.strips.forEach((s) => body.append(h('button' + (hung() === s && S.room.set.frame === 'frame_photo' ? '.up' : ''), { type: 'button', on: { click: () => openPic(s, draw) } }, h('img', { src: s.j, alt: '' }), h('small', {}, s.d.slice(5).replace('-', '.'))))); }; sheet('네컷 앨범', body); draw(); }
