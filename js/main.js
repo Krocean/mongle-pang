@@ -37,8 +37,9 @@ async function start() {
   if (hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   if (isNew()) { const m = await import('./ui/intro.js'); await m.showIntro({ gift, ready: done }); return; }
   await goHome({ greet: !gift }); done(); if (gift) setTimeout(async () => (await import('./ui/letters.js')).receiveGift(gift), 1200);
+  const to = /^#go=(classic|daily|photo)$/.exec(hash); if (to) setTimeout(() => at() === 'home' && go(to[1]), 500);
   if (hash.startsWith('#vs=')) try { const v = unpack(hash.slice(4)); (await import('./ui/daily.js')).receiveVs(v); } catch (e) {}
 }
 start().catch((e) => { console.error(e); document.getElementById('boot-t') && (document.getElementById('boot-t').textContent = '앗, 반죽이 엎어졌어요. 새로고침해 주세요.'); });
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.host)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw')) && !/claude/.test(location.host)) addEventListener('load', async () => { try { await navigator.serviceWorker.register('sw.js'); const r = await navigator.serviceWorker.ready; setTimeout(() => r.active && r.active.postMessage('fill'), 9000); } catch (e) {} });
 window.__m = { get S() { return S; }, view, audio, go, at, play, home, save };

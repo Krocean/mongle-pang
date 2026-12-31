@@ -26,19 +26,19 @@ export function openAttend(res) {
     h('p.note', { html: `${icon('sofa')} 모찌 이불 <b>${S.streak.blanket}장</b> · 하루 못 와도 이불이 출석을 지켜줘요` })); return sheet(res ? '오늘도 왔네요!' : '출석', body, res ? { onClose: res.done } : {});
 }
 
-// ---------- 포춘쿠키 ----------
+// ---------- 운세 쿠키 ----------
 export function openFortune() {
   const f = M.fortune(), done = f.opened; let hits = 0, L; const ck = h('button.cookie', { type: 'button', html: '<i class="a"></i><i class="b"></i>' }), slip = h('div.slip'), tip = h('p.ctip', {}, done ? '' : '톡톡, 세 번 두드려 보세요');
-  const reveal = (quick) => { ck.classList.add('open'); slip.innerHTML = `<small>오늘의 말랑 운세</small><b>${f.text}</b><p>${f.tip}</p><div class="lk3"><span><i style="background:${f.hex}"></i>${f.color}</span><span>${icon('cookie')}${f.dessert}</span><span>${fimg(f.friend)}${FRIENDS[f.friend].name}</span></div>`; slip.classList.add('in'); tip.textContent = done ? '오늘 운세는 벌써 봤어요. 내일 새로 구워둘게요' : ''; if (!quick) setTimeout(() => tip.append(h('span', { html: `${icon('candy')} 별사탕 15개를 같이 받았어요` })), 900); };
+  const reveal = (quick) => { ck.classList.add('open'); ck.parentElement?.classList.add('op'); requestAnimationFrame(() => ck.parentElement?.classList.add('op')); slip.innerHTML = `<small>오늘의 말랑 운세</small><b>${f.text}</b><p>${f.tip}</p><div class="lk3"><span><i style="background:${f.hex}"></i>${f.color}</span><span>${icon('cookie')}${f.dessert}</span><span>${fimg(f.friend)}${FRIENDS[f.friend].name}</span></div>`; slip.classList.add('in'); tip.textContent = done ? '오늘 운세는 벌써 봤어요. 내일 새로 구워둘게요' : ''; if (!quick) setTimeout(() => tip.append(h('span', { html: `${icon('candy')} 별사탕 15개를 같이 받았어요` })), 900); };
   ck.addEventListener('click', () => { if (ck.classList.contains('open')) return; audio.unlock(); hits++; boing(ck); audio.crack(hits > 2); haptic(hits > 2 ? 'pop' : 'mid'); ck.style.setProperty('--gap', hits * 2 + 'px'); if (hits >= 3) { M.openFortune(); audio.paper(); audio.candy(4); reveal(); const w = room(); if (w.cookie) w.cookie.visible = false; refresh(); } });
-  L = card([h('h2', {}, '포춘쿠키'), h('div.cwrap', {}, ck, slip), tip, h('div.btns', {}, btn('btn cream wide', '닫기', () => L.close()))], { soft: true }); L.el.classList.add('fcard'); if (done) reveal(true);
+  L = card([h('h2', {}, '운세 쿠키'), h('div.cwrap', {}, ck, slip), tip, h('div.btns', {}, btn('btn cream wide', '닫기', () => L.close()))], { soft: true }); L.el.classList.add('fcard'); if (done) reveal(true);
 }
 
 // ---------- 설정 ----------
 export function openSettings() {
   const o = S.opt, tg = (k, ic, name, sub) => { const b = h('button.tgl' + (o[k] ? '.on2' : ''), { type: 'button', on: { click: () => { o[k] = o[k] ? 0 : 1; b.classList.toggle('on2', !!o[k]); audio.unlock(); audio.apply(); audio.tap(); haptic('mid'); save(); if (k === 'voice' && o[k]) audio.say('hi'); } } }, h('i', { html: icon(ic) }), h('div.grow', {}, h('b', {}, name), sub && h('small', {}, sub)), h('span.sw2')); return b; };
   const row = (ic, name, fn, sub) => btn('srow', `${icon(ic)}<span class="grow"><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</span>${icon('next')}`, fn, name);
-  const body = h('div.set', {}, h('h3', {}, '소리와 손맛'), tg('bgm', 'moon', '배경음악'), tg('sfx', 'sound', '효과음'), tg('voice', 'heart', '친구 목소리'), tg('haptic', 'hug', '진동', '아이폰은 iOS 버전에 따라 안 될 수 있어요'), tg('calm', 'leaf', '잔잔 모드', '화면 흔들림과 반짝임을 줄여요'),
+  const body = h('div.set', {}, h('h3', {}, '소리와 손맛'), tg('bgm', 'moon', '배경음악'), tg('sfx', 'sound', '효과음'), tg('voice', 'heart', '친구 목소리'), tg('haptic', 'vib', '진동', '아이폰은 iOS 버전에 따라 안 될 수 있어요'), tg('calm', 'leaf', '잔잔 모드', '화면 흔들림과 반짝임을 줄여요'),
     h('h3', {}, '나'), row('heart', '부르는 이름', rename, M.you() || '아직 안 정했어요'), row('mail', '편지 선물 만들기', async () => { (await import('./make.js')).openMaker({ back: () => {} }); }, '친구에게 편지를 담아 보내요'), row('gift', '선물 코드 넣기', giftCode, '누가 보내준 코드가 있다면'), row('home', '홈 화면에 추가하기', installGuide, '앱처럼 열리고, 기록도 더 안전해요'),
     h('h3', {}, '기록'), row('save', '기록 옮기기', moveData, '새 폰으로 이사 갈 때'), row('shine', '모찌의 약속', () => { card([h('div', { html: fimg('mochi', 0, 'mid') }), h('h2', {}, '모찌의 약속'), h('p', {}, PROMISE)], { soft: true }); }), row('retry', '처음부터 시작하기', wipeAll),
     h('p.note', {}, '기록은 전부 이 기기에만 저장돼요. 광고도, 결제도 없어요.'), h('p.note.cr', {}, '글꼴 Bagel Fat One · 나눔스퀘어라운드 · Gaegu'));

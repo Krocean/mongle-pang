@@ -56,7 +56,7 @@ const MI = {
   line: { icon: 'line', n: [30, 50, 80], t: (n) => `줄 ${n}개 지우기` }, combo: { icon: 'combo', n: [5, 8, 10], max: 1, t: (n) => `${n}콤보 만들기` }, score: { icon: 'crown', n: [3000, 6000, 9000], max: 1, t: (n) => `한 판에 ${comma(n)}점` },
   multi: { icon: 'shine', n: [3, 6, 9], t: (n) => `두 줄 이상 한 번에 ${n}번` }, skill: { icon: 'heart', n: [2, 3, 5], t: (n) => `짝꿍 스킬 ${n}번 쓰기` }, piece: { icon: 'plus', n: [80, 120, 160], t: (n) => `조각 ${n}개 놓기` },
   daily: { icon: 'calendar', n: [1], t: () => '오늘의 몽글 하기' }, stage: { icon: 'map', n: [1, 2], t: (n) => `여행 ${n}곳 다녀오기` },
-  pet: { icon: 'hug', n: [5, 8], t: (n) => `친구 ${n}번 만져주기` }, snack: { icon: 'cookie', n: [1, 2], t: (n) => `간식 ${n}번 나눠 주기` }, photo: { icon: 'camera', n: [1], t: () => '몽글네컷 찍기' }, mood: { icon: 'diary', n: [1], t: () => '오늘 기분 남기기' }, ball: { icon: 'ball', n: [1], t: () => '왁뿌볼 하나 깨기' },
+  pet: { icon: 'paw', n: [5, 8], t: (n) => `친구 ${n}번 만져주기` }, snack: { icon: 'cookie', n: [1, 2], t: (n) => `간식 ${n}번 나눠 주기` }, photo: { icon: 'camera', n: [1], t: () => '몽글네컷 찍기' }, mood: { icon: 'diary', n: [1], t: () => '오늘 기분 남기기' }, ball: { icon: 'ball', n: [1], t: () => '왁뿌볼 하나 깨기' },
 };
 export const MISSION = 20, ALLCLEAR = 40;
 export function missions() {
